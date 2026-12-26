@@ -3,7 +3,8 @@
 [简体中文](./README.md) | **English**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements)
+[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements--security)
+[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-orange.svg)](https://linux.do)
 
 An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 13 platforms** in one command—or pick any subset on demand.
 
@@ -99,6 +100,13 @@ node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --
   - CLI platforms use their own official OAuth / QR login flows; API platforms read secrets strictly from environment variables (`ROBLOX_API_KEY`, `META_APP_ID`, `META_APP_SECRET`).
   - The built-in ZIP packager automatically excludes `.env*`, `.git`, `node_modules`, and `publish.config.json`.
 - **Disclaimer**: This tool orchestrates official CLIs, documented Open APIs, and standard local packaging without bypassing platform authentication or review gates. All platform names and trademarks belong to their respective owners.
+
+## Community (LINUX DO)
+
+Shared and discussed with the **[LINUX DO](https://linux.do)** developer community:
+
+- Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do) or [GitHub Issues](https://github.com/paipiange2/ai-minigame-publisher/issues).
+- Pull requests adding new official platform CLIs or packaging checks are always welcome.
 
 ## License
 

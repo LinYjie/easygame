@@ -3,7 +3,8 @@
 **简体中文** | [English](./README.en.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求)
+[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求与安全说明)
+[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-orange.svg)](https://linux.do)
 
 装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **13 个主流国内外平台**——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
 
@@ -97,6 +98,13 @@ node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --
   - CLI 平台登录统一走各平台官方 OAuth / 扫码流程；API 平台（如 Roblox、Meta）仅从本地环境变量（`ROBLOX_API_KEY`、`META_APP_ID`、`META_APP_SECRET`）读取。
   - 打包器默认自动排除 `.env*`、`.git`、`node_modules`、`publish.config.json` 等敏感或临时文件，防止密钥被打进游戏包。
 - **免责声明**：本工具仅编排各平台官方 CLI、公开 Open API 与本地标准打包，不绕过任何平台登录或审核机制；各平台名称与商标归对应厂商所有，上线规则与分成政策请以各平台官方最新公告为准。
+
+## 社区交流（LINUX DO）
+
+欢迎来自 **[LINUX DO](https://linux.do)** 社区的佬友们体验、反馈与共建：
+
+- 使用中遇到任意平台的 CLI 参数变更、打包报错或适配问题，欢迎在 [LINUX DO](https://linux.do) 讨论帖回复或提交 [GitHub Issue](https://github.com/paipiange2/ai-minigame-publisher/issues)。
+- 如果你手头有新的 AI 小游戏平台官方 CLI / 开放 API，欢迎直接提 PR 补充到 `resources/platforms.json` 与 `scripts/publish.mjs`。
 
 ## License
 
