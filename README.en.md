@@ -1,10 +1,11 @@
 # AI Mini-Game Multi-Platform Publisher Skill (`ai-minigame-publisher`)
 
-[简体中文](./README.md) | **English**
+[简体中文](./README.md) | **English** | [Live Online Site](https://paipiange2.github.io/ai-minigame-publisher/) | [Linux.do](https://linux.do)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements--security)
-[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-orange.svg)](https://linux.do)
+[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
+[![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do)
 
 An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 13 platforms** in one command—or pick any subset on demand.
 

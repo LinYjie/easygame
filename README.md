@@ -1,10 +1,11 @@
 # AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
 
-**简体中文** | [English](./README.en.md)
+**简体中文** | [English](./README.en.md) | [在线预览 / 平台选择器](https://paipiange2.github.io/ai-minigame-publisher/) | [Linux.do](https://linux.do)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求与安全说明)
-[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-orange.svg)](https://linux.do)
+[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
+[![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do)
 
 装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **13 个主流国内外平台**——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
 

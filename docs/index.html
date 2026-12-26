@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 小游戏多平台一键发布 Skill — ai-minigame-publisher</title>
+<meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 13 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox 等）。" />
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080c14;
+    --panel: #111827;
+    --panel2: #0f172a;
+    --border: #243045;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #c084fc;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(900px 480px at 15% -10%, rgba(56,189,248,.16), transparent 60%),
+                radial-gradient(760px 440px at 90% 0%, rgba(251,146,60,.12), transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--panel);
+    color: var(--text); font-size: 13px; cursor: pointer;
+  }
+  .pill-link:hover { border-color: var(--accent); text-decoration: none; }
+  .pill-link.linuxdo { border-color: rgba(251,146,60,.55); color: #fed7aa; }
+  .hero { padding: 38px 0 28px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+    color: var(--accent); background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.28);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  h1 { margin: 14px 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.2; letter-spacing: -.02em; }
+  .lead { margin: 0; max-width: 760px; color: var(--muted); font-size: 16px; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: #64748b; text-decoration: none; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.orange { background: linear-gradient(135deg, #ea580c, #f97316); border-color: transparent; color: #fff; }
+  .section { margin-top: 32px; }
+  .section h2 { margin: 0 0 12px; font-size: 20px; }
+  .box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }
+  .code-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 13px; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,.16); border-color: var(--accent); color: var(--text); font-weight: 600; }
+  pre {
+    margin: 0; padding: 14px; border-radius: 10px; background: #060a12; border: 1px solid #1e293b;
+    overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; color: #bae6fd; white-space: pre-wrap; word-break: break-word;
+  }
+  .copy-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(56,189,248,.4);
+    background: rgba(56,189,248,.12); color: #e0f2fe; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(56,189,248,.24); }
+  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .pcard {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    cursor: pointer; transition: border-color .15s, background .15s; user-select: none;
+  }
+  .pcard:hover { border-color: #475569; }
+  .pcard.selected { border-color: var(--accent); background: rgba(56,189,248,.09); }
+  .pcard-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pcard h3 { margin: 6px 0 4px; font-size: 15px; }
+  .pcard p { margin: 0; font-size: 12px; color: var(--muted); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .bA { background: rgba(52,211,153,.15); color: var(--green); }
+  .bB { background: rgba(56,189,248,.15); color: var(--accent); }
+  .bC { background: rgba(192,132,252,.15); color: var(--purple); }
+  .gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  footer {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px;
+  }
+  .toast {
+    position: fixed; right: 22px; bottom: 22px; background: #059669; color: #fff;
+    padding: 9px 14px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span><span>ai-minigame-publisher</span></div>
+    <div class="nav">
+      <a class="pill-link linuxdo" href="https://linux.do" target="_blank" rel="noopener">Linux.do 社区</a>
+      <a class="pill-link" href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill-link" href="https://github.com/paipiange2/ai-minigame-publisher/releases/latest" target="_blank" rel="noopener">Release ZIP</a>
+      <a class="pill-link" href="./demo/" target="_blank" rel="noopener" id="navDemo">在线试玩 Demo</a>
+      <button class="pill-link" id="langToggle">EN / 中文</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <span class="hero-tag" id="heroTag">MIT 开源 · 零外部依赖 · 覆盖 13 个 AI 小游戏平台</span>
+    <h1 id="heroTitle">一句话装给 AI Agent，一键发布 13 个 AI 小游戏平台</h1>
+    <p class="lead" id="heroLead">
+      兼容 Antigravity、Claude Code、Codex、Cursor 等 Agent。自动识别游戏工程、一键补装缺失的官方 CLI、支持官方 CLI / Open Cloud API 自动上传与二次确认送审，并为无 CLI 的网页平台自动生成本地可视化一键发布台。
+    </p>
+    <div class="cta-row">
+      <button class="btn primary" id="quickCopyAgent">复制「一句话发给 Agent 安装」</button>
+      <a class="btn orange" href="https://linux.do" target="_blank" rel="noopener" id="ctaLinuxdo">前往 Linux.do 交流讨论</a>
+      <a class="btn" href="./demo/" target="_blank" rel="noopener" id="ctaDemo">试玩内置示例小游戏</a>
+      <a class="btn" href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">Star on GitHub</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id="secInstall">10 秒安装（选一种方式复制即可）</h2>
+    <div class="box">
+      <div class="code-head">
+        <div class="tabs" id="installTabs">
+          <button class="tab active" data-install="agent">发一句话给 Agent（推荐）</button>
+          <button class="tab" data-install="win">Windows PowerShell</button>
+          <button class="tab" data-install="unix">macOS / Linux</button>
+        </div>
+        <button class="copy-btn" id="copyInstallBtn">一键复制</button>
+      </div>
+      <pre id="installCode"></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id="secPick">交互式选择平台（自动生成 Agent 口令 & CLI 命令）</h2>
+    <div class="box">
+      <div class="preset-bar" id="presetBar"></div>
+      <div class="grid" id="platformGrid"></div>
+      <div class="gen-grid">
+        <div>
+          <div class="code-head">
+            <strong id="lblAgentPrompt">直接发给 AI Agent：</strong>
+            <button class="copy-btn" id="copyAgentCmd">复制口令</button>
+          </div>
+          <pre id="genAgentPrompt"></pre>
+        </div>
+        <div>
+          <div class="code-head">
+            <strong id="lblCliCmd">命令行直接执行（预览 / 打包）：</strong>
+            <button class="copy-btn" id="copyCliCmd">复制命令</button>
+          </div>
+          <pre id="genCliCmd"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>MIT License · 零隐私密钥收集 · 仅调用各平台官方 CLI、公开 API 与本地标准打包</div>
+    <div>
+      <a href="https://linux.do" target="_blank" rel="noopener">Linux.do</a> ·
+      <a href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">GitHub Repo</a> ·
+      <a href="https://github.com/paipiange2/ai-minigame-publisher/issues" target="_blank" rel="noopener">Issues &amp; PRs</a>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast">已复制</div>
+<script>
+const PLATFORMS = [
+  { id: "douyin-xiaozhan", name: "抖音小站", en: "Douyin Xiaozhan", tier: "A", note: "官方 CLI check/pack/upload/publish", noteEn: "Official CLI check/pack/upload/publish" },
+  { id: "douyin-interest-card", name: "抖音兴趣卡", en: "Douyin Interest Card", tier: "A", note: "官方 CLI push/verify/publish submit", noteEn: "Official CLI push/verify/publish submit" },
+  { id: "bilibili-toy", name: "Bilibili Toy", en: "Bilibili Toy", tier: "A", note: "官方 toy CLI 预览 + --yes 送审", noteEn: "Official toy CLI preview + --yes submit" },
+  { id: "taptap-maker", name: "TapTap Maker", en: "TapTap Maker", tier: "A", note: "taptap-cli upload-mini-app-package", noteEn: "taptap-cli upload-mini-app-package" },
+  { id: "taptap-play", name: "TapTap Play", en: "TapTap Play", tier: "A", note: "taptap-cli upload-h5-package", noteEn: "taptap-cli upload-h5-package" },
+  { id: "roblox-build", name: "Roblox Build", en: "Roblox Build", tier: "A", note: "内置 Open Cloud HTTPS 直发 .rbxl", noteEn: "Built-in Open Cloud API for .rbxl" },
+  { id: "meta-horizon", name: "Meta Horizon Create", en: "Meta Horizon Create", tier: "A", note: "APK 走 ovr-platform-util / H5 交接包", noteEn: "ovr-platform-util for APK / H5 handoff" },
+  { id: "xiaohongshu-widget", name: "小红书小工具", en: "Xiaohongshu Widget", tier: "B", note: "合规 ZIP + 浏览器辅助 / 一键台", noteEn: "Validated ZIP + Browser / Launchpad" },
+  { id: "youtube-playables", name: "YouTube Playables", en: "YouTube Playables", tier: "B", note: "检查 ytgame SDK + 合规 ZIP", noteEn: "ytgame SDK scan + compliant ZIP" },
+  { id: "google-playground", name: "Google Playground", en: "Google Playground", tier: "B", note: "静态 Web ZIP + Cloud Run 指引", noteEn: "Static web ZIP + Cloud Run guide" },
+  { id: "tencent-youdianling", name: "腾讯游点灵", en: "Tencent Youdianling", tier: "C", note: "云端工作台交接包 + Launchpad", noteEn: "Studio handoff bundle + Launchpad" },
+  { id: "netease-xingxia", name: "网易星匣", en: "NetEase Xingxia", tier: "C", note: "剧情源码归档 + 内测协同清单", noteEn: "Narrative archive + onboarding guide" },
+  { id: "unity-spark", name: "Unity Spark", en: "Unity Spark", tier: "C", note: "浏览器引擎交接包 + Unity Play 入口", noteEn: "Web engine handoff + Unity Play portal" }
+];
+
+const PRESETS = [
+  { id: "cn-h5", zh: "国内 H5（6）", en: "CN H5 (6)", list: ["douyin-xiaozhan","bilibili-toy","taptap-maker","taptap-play","xiaohongshu-widget","douyin-interest-card"] },
+  { id: "cli-auto", zh: "官方 CLI 直发（7）", en: "CLI/API Auto (7)", list: ["douyin-xiaozhan","douyin-interest-card","bilibili-toy","taptap-maker","taptap-play","roblox-build","meta-horizon"] },
+  { id: "global", zh: "出海全球（5）", en: "Global (5)", list: ["google-playground","youtube-playables","unity-spark","roblox-build","meta-horizon"] },
+  { id: "all", zh: "全部 13 个", en: "All 13", list: PLATFORMS.map(p => p.id) }
+];
+
+const INSTALL_SNIPPETS = {
+  zh: {
+    agent: "帮我安装 GitHub 仓库 https://github.com/paipiange2/ai-minigame-publisher 里的 ai-minigame-publisher Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后帮我检查哪些游戏平台已就绪。",
+    win: "irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex",
+    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash"
+  },
+  en: {
+    agent: "Install the ai-minigame-publisher skill from https://github.com/paipiange2/ai-minigame-publisher by running install.ps1 (Windows) or install.sh (macOS/Linux), then run doctor to show which game platforms are ready.",
+    win: "irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex",
+    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash"
+  }
+};
+
+let lang = "zh";
+let activeInstall = "agent";
+let selected = new Set(["bilibili-toy", "taptap-play", "douyin-xiaozhan", "xiaohongshu-widget"]);
+
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toastEl.textContent = lang === "zh" ? "已复制到剪贴板" : "Copied to clipboard";
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
+}
+
+function renderInstall() {
+  document.getElementById("installCode").textContent = INSTALL_SNIPPETS[lang][activeInstall];
+  document.querySelectorAll("#installTabs .tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.install === activeInstall);
+  });
+}
+
+function renderPresets() {
+  const bar = document.getElementById("presetBar");
+  bar.innerHTML = "";
+  PRESETS.forEach(pr => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.textContent = lang === "zh" ? pr.zh : pr.en;
+    b.onclick = () => { selected = new Set(pr.list); renderPlatforms(); renderOutputs(); };
+    bar.appendChild(b);
+  });
+}
+
+function renderPlatforms() {
+  const grid = document.getElementById("platformGrid");
+  grid.innerHTML = "";
+  PLATFORMS.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "pcard" + (selected.has(p.id) ? " selected" : "");
+    const tierText = p.tier === "A" ? "Tier A · CLI/API" : (p.tier === "B" ? "Tier B · ZIP" : "Tier C · Studio");
+    card.innerHTML = `
+      <div class="pcard-top">
+        <span class="badge b${p.tier}">${tierText}</span>
+        <span>${selected.has(p.id) ? "✓" : ""}</span>
+      </div>
+      <h3>${lang === "zh" ? p.name : p.en}</h3>
+      <p>${lang === "zh" ? p.note : p.noteEn}</p>
+    `;
+    card.onclick = () => {
+      if (selected.has(p.id)) {
+        if (selected.size > 1) selected.delete(p.id);
+      } else {
+        selected.add(p.id);
+      }
+      renderPlatforms();
+      renderOutputs();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderOutputs() {
+  const list = PLATFORMS.filter(p => selected.has(p.id));
+  const ids = list.map(p => p.id).join(",");
+  const names = list.map(p => lang === "zh" ? p.name : p.en).join(lang === "zh" ? "、" : ", ");
+  document.getElementById("genAgentPrompt").textContent = lang === "zh"
+    ? `用 ai-minigame-publisher 帮我把当前小游戏发布到：${names}（先检查环境、打包并上传预览，等我确认后再正式送审）。`
+    : `Use ai-minigame-publisher to publish this mini-game to: ${names} (check environment, pack and upload preview first, and wait for my confirmation before final submit).`;
+  document.getElementById("genCliCmd").textContent =
+    `node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "${ids}" --execute --open`;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.getElementById("heroTag").textContent = lang === "zh"
+    ? "MIT 开源 · 零外部依赖 · 覆盖 13 个 AI 小游戏平台"
+    : "MIT Open Source · Zero Dependencies · 13 AI Mini-Game Platforms";
+  document.getElementById("heroTitle").textContent = lang === "zh"
+    ? "一句话装给 AI Agent，一键发布 13 个 AI 小游戏平台"
+    : "One Sentence to Install, One Click to Publish Across 13 Mini-Game Platforms";
+  document.getElementById("heroLead").textContent = lang === "zh"
+    ? "兼容 Antigravity、Claude Code、Codex、Cursor 等 Agent。自动识别游戏工程、一键补装缺失的官方 CLI、支持官方 CLI / Open Cloud API 自动上传与二次确认送审，并为无 CLI 的网页平台自动生成本地可视化一键发布台。"
+    : "Works with Antigravity, Claude Code, Codex, and Cursor. Detects your game project, installs missing official CLIs, uploads previews via official CLIs/APIs with a safety gate, and generates a local visual launchpad for web portals.";
+  document.getElementById("quickCopyAgent").textContent = lang === "zh" ? "复制「一句话发给 Agent 安装」" : "Copy One-Sentence Agent Prompt";
+  document.getElementById("ctaLinuxdo").textContent = lang === "zh" ? "前往 Linux.do 交流讨论" : "Discuss on Linux.do";
+  document.getElementById("ctaDemo").textContent = lang === "zh" ? "试玩内置示例小游戏" : "Play Live Demo Game";
+  document.getElementById("navDemo").textContent = lang === "zh" ? "在线试玩 Demo" : "Live Demo";
+  document.getElementById("secInstall").textContent = lang === "zh" ? "10 秒安装（选一种方式复制即可）" : "10-Second Install";
+  document.getElementById("secPick").textContent = lang === "zh" ? "交互式选择平台（自动生成 Agent 口令 & CLI 命令）" : "Interactive Platform Picker (Generates Agent Prompt & CLI Command)";
+  document.getElementById("lblAgentPrompt").textContent = lang === "zh" ? "直接发给 AI Agent：" : "Send to your AI Agent:";
+  document.getElementById("lblCliCmd").textContent = lang === "zh" ? "命令行直接执行（预览 / 打包）：" : "Run directly via CLI (preview / pack):";
+  renderInstall();
+  renderPresets();
+  renderPlatforms();
+  renderOutputs();
+}
+
+document.querySelectorAll("#installTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => { activeInstall = btn.dataset.install; renderInstall(); });
+});
+document.getElementById("copyInstallBtn").onclick = () => copyText(document.getElementById("installCode").textContent);
+document.getElementById("quickCopyAgent").onclick = () => copyText(INSTALL_SNIPPETS[lang].agent);
+document.getElementById("copyAgentCmd").onclick = () => copyText(document.getElementById("genAgentPrompt").textContent);
+document.getElementById("copyCliCmd").onclick = () => copyText(document.getElementById("genCliCmd").textContent);
+document.getElementById("langToggle").onclick = () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); };
+
+applyLang();
+</script>
+</body>
+</html>
