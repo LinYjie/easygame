@@ -84,17 +84,23 @@ Try it immediately with the included `examples/demo-h5` sample game:
 # List all 13 platforms and 7 presets
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 
-# Check installed CLIs and environment variables
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
+# Check installed CLIs, env vars, and live login state (--auth)
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --auth
 
 # Auto-install missing official CLIs
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
+
+# Guided login for unauthenticated platforms (skips already logged-in ones)
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs login --preset cli-auto
 
 # Scan a parent folder containing multiple mini-game subprojects
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs scan ./my-games-folder
 
 # Pack all platforms for the demo game and open launchpad.html
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# Inspect multi-platform publish history & live auth status
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs status ./dist-publish --live
 
 # Dry-run / create a new TapTap draft app to obtain an appId
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <devId>

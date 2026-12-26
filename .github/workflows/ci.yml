@@ -24,6 +24,10 @@ jobs:
           node --check .agents/skills/ai-minigame-publisher/scripts/publish.mjs
           node --check .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
 
+      - name: Run unit tests (node:test)
+        shell: bash
+        run: node --test tests/publish.test.mjs
+
       - name: Verify CLI list, doctor, scan, inspect, and pack on demo game
         shell: bash
         run: |

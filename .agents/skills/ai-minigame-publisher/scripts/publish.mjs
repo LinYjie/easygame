@@ -2,7 +2,7 @@
 /**
  * AI Mini-Game Multi-Platform Publisher Orchestrator
  * Zero external dependencies (Node.js 18+ built-ins only).
- * Supports: list | doctor | setup | scan | inspect | plan | pack | run | open | create-taptap-draft
+ * Supports: list | doctor [--auth] | setup | login | scan | inspect | plan | pack | run | status | open | create-taptap-draft
  */
 
 import fs from "node:fs";
@@ -594,7 +594,89 @@ function scanDirectoryForProjects(rootDir, { maxDepth = 2, includeSelf = true } 
 // Doctor & Auto-Setup
 // ============================================================================
 
-function runDoctor(registry, platforms) {
+function probePlatformAuth(platform, binPath, cache) {
+  if (platform.id === "roblox-build") {
+    const ok = Boolean(process.env.ROBLOX_API_KEY && String(process.env.ROBLOX_API_KEY).trim());
+    return { status: ok ? "api_key_set" : "missing_env", loggedIn: ok, detail: ok ? "ROBLOX_API_KEY 已设置" : "未设置 ROBLOX_API_KEY" };
+  }
+  if (platform.id === "meta-horizon") {
+    const ok = Boolean(process.env.META_APP_ID && process.env.META_APP_SECRET);
+    return { status: ok ? "env_set" : "missing_env", loggedIn: ok, detail: ok ? "META_APP_ID/SECRET 已设置" : "未设置 META_APP_ID / META_APP_SECRET" };
+  }
+  if (!binPath || binPath === "builtin-http") {
+    return { status: "no_cli", loggedIn: null, detail: "未安装 CLI" };
+  }
+
+  if (platform.id === "bilibili-toy") {
+    const res = runCommandSafe(binPath, ["whoami", "--json"], { timeoutMs: 15000 });
+    if (res.exitCode === 0) {
+      try {
+        const d = JSON.parse(res.stdout);
+        return { status: "logged_in", loggedIn: true, account: `${d.name || "unknown"} (uid:${d.uid || "?"})` };
+      } catch {
+        return { status: "logged_in", loggedIn: true, account: "已登录" };
+      }
+    }
+    return { status: "not_logged_in", loggedIn: false, detail: "未登录（运行 `toy login`）" };
+  }
+
+  if (platform.id === "taptap-maker" || platform.id === "taptap-play") {
+    if (!cache.taptapAuth) {
+      const res = runCommandSafe(binPath, ["overview", "--json"], { timeoutMs: 20000 });
+      if (res.exitCode === 0) {
+        try {
+          const d = JSON.parse(res.stdout);
+          const authed = Boolean(d?.data?.authentication?.authenticated);
+          const dev = d?.data?.selectedDeveloper;
+          cache.taptapAuth = authed
+            ? { status: "logged_in", loggedIn: true, account: dev ? `${dev.name} (dev:${dev.id})` : "已登录" }
+            : { status: "not_logged_in", loggedIn: false, detail: "未登录（运行 `taptap-cli auth login`）" };
+        } catch {
+          cache.taptapAuth = { status: "unknown", loggedIn: null, detail: "无法解析 taptap-cli overview 输出" };
+        }
+      } else {
+        cache.taptapAuth = { status: "not_logged_in", loggedIn: false, detail: "未登录或接口异常（运行 `taptap-cli auth login`）" };
+      }
+    }
+    return cache.taptapAuth;
+  }
+
+  if (platform.id === "douyin-xiaozhan") {
+    const res = runCommandSafe(binPath, ["auth", "status", "--require-access", "--json"], { timeoutMs: 20000 });
+    try {
+      const d = JSON.parse(res.stdout);
+      if (res.exitCode === 0 && d.logged_in) {
+        return {
+          status: d.access_granted ? "logged_in" : "needs_invite",
+          loggedIn: true,
+          accessGranted: Boolean(d.access_granted),
+          expireTime: d.expire_time || null,
+          account: d.access_granted ? "已授权且已开通资格" : "已登录但待开通资格"
+        };
+      }
+      return { status: "not_logged_in", loggedIn: false, detail: d.error || "未登录（运行 `douyin-interact-bridge-cli login --json`）" };
+    } catch {
+      return { status: res.exitCode === 4 ? "not_logged_in" : "unknown", loggedIn: false, detail: res.stdout || res.stderr || "未登录" };
+    }
+  }
+
+  if (platform.id === "douyin-interest-card") {
+    const res = runCommandSafe(binPath, ["list", "--json"], { timeoutMs: 20000 });
+    if (res.exitCode === 0) {
+      return { status: "logged_in", loggedIn: true, account: "已登录创作者中心" };
+    }
+    const text = `${res.stdout}\n${res.stderr}`;
+    if (/CARD_AUTH_EXPIRED|未登录|auth/i.test(text)) {
+      return { status: "not_logged_in", loggedIn: false, detail: "未登录（运行 `interest-card-cli login --platform creator --json`）" };
+    }
+    return { status: "unknown", loggedIn: null, detail: text.slice(0, 140) || "状态未知" };
+  }
+
+  return { status: "web_portal", loggedIn: null, detail: "网页后台登录" };
+}
+
+function runDoctor(registry, platforms, { checkAuth = false } = {}) {
+  const authCache = {};
   const results = platforms.map((p) => {
     const primaryBin = p.cli?.primary
       ? resolveBinary(p.cli.primary, p.cli.windowsFallbackPath, p.cli.unixFallbackPath)
@@ -630,12 +712,26 @@ function runDoctor(registry, platforms) {
       readiness = "handoff_ready";
     }
 
+    let auth = null;
+    if (checkAuth) {
+      if (p.tier === "A") {
+        auth = probePlatformAuth(p, uploadBin || primaryBin, authCache);
+        if (readiness === "ready" && auth.loggedIn === false) {
+          readiness = "needs_auth";
+          missing.push(auth.detail || "未登录");
+        }
+      } else {
+        auth = { status: "web_portal", loggedIn: null, detail: `网页端登录：${p.portalUrl}` };
+      }
+    }
+
     return {
       id: p.id,
       name: p.name,
       tier: p.tier,
       tierLabel: p.tierLabel,
       readiness,
+      auth,
       autoInstallSupported: Boolean(p.cli?.autoInstallSupported),
       primaryCli: p.cli?.primary ? { name: p.cli.primary, resolvedPath: primaryBin } : null,
       uploadCli: p.cli?.uploadBin ? { name: p.cli.uploadBin, resolvedPath: uploadBin } : null,
@@ -653,8 +749,170 @@ function runDoctor(registry, platforms) {
   return {
     nodeVersion: process.version,
     os: `${process.platform}-${process.arch}`,
+    authChecked: checkAuth,
     checkedAt: new Date().toISOString(),
     platforms: results
+  };
+}
+
+function runLoginHelper(registry, platforms, { dryRun = false } = {}) {
+  const doctor = runDoctor(registry, platforms, { checkAuth: true });
+  const seenBin = new Set();
+  const actions = [];
+
+  for (const item of doctor.platforms) {
+    if (item.tier !== "A") {
+      actions.push({ platformId: item.id, name: item.name, status: "web_portal", portalUrl: registry.platforms.find((x) => x.id === item.id)?.portalUrl });
+      continue;
+    }
+    if (item.auth?.loggedIn === true) {
+      actions.push({ platformId: item.id, name: item.name, status: "already_logged_in", account: item.auth.account || "已登录" });
+      continue;
+    }
+    if (item.readiness === "needs_cli") {
+      actions.push({ platformId: item.id, name: item.name, status: "needs_cli", installHint: item.installHint });
+      continue;
+    }
+    if (item.id === "roblox-build" || item.id === "meta-horizon") {
+      actions.push({ platformId: item.id, name: item.name, status: "needs_env", authCommand: item.authCommand });
+      continue;
+    }
+
+    const binPath = item.uploadCli?.resolvedPath || item.primaryCli?.resolvedPath;
+    if (!binPath) {
+      actions.push({ platformId: item.id, name: item.name, status: "needs_cli", installHint: item.installHint });
+      continue;
+    }
+    if (seenBin.has(binPath)) {
+      actions.push({ platformId: item.id, name: item.name, status: "shared_auth_handled" });
+      continue;
+    }
+    seenBin.add(binPath);
+
+    let loginArgs = [];
+    if (item.id === "bilibili-toy") loginArgs = ["login"];
+    else if (item.id === "taptap-maker" || item.id === "taptap-play") loginArgs = ["auth", "login"];
+    else if (item.id === "douyin-xiaozhan") loginArgs = ["login", "--json"];
+    else if (item.id === "douyin-interest-card") loginArgs = ["login", "--platform", "creator", "--json"];
+
+    if (dryRun) {
+      actions.push({ platformId: item.id, name: item.name, status: "planned_login", command: `${item.uploadCli?.name || binPath} ${loginArgs.join(" ")}` });
+    } else {
+      const res = runCommandSafe(binPath, loginArgs, { timeoutMs: 30000 });
+      actions.push({
+        platformId: item.id,
+        name: item.name,
+        status: (res.exitCode === 0 || res.exitCode === 7) ? "auth_initiated" : "failed",
+        exitCode: res.exitCode,
+        stdout: res.stdout,
+        stderr: res.stderr
+      });
+    }
+  }
+
+  return { ok: actions.every((a) => a.status !== "failed"), dryRun, actions };
+}
+
+function appendPublishHistory(outDir, report, config) {
+  const historyPath = path.join(outDir, "publish-history.json");
+  let history = { schemaVersion: "1.0.0", entries: [] };
+  if (fs.existsSync(historyPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(historyPath, "utf8").replace(/^\uFEFF/, ""));
+      if (parsed && Array.isArray(parsed.entries)) history = parsed;
+    } catch { /* reset corrupted history */ }
+  }
+
+  const platformsSummary = report.results.map((r) => {
+    let previewUrl = null;
+    if (r.platformId === "bilibili-toy" && r.commandResult?.stdout) {
+      try { previewUrl = JSON.parse(r.commandResult.stdout).preview_url || null; } catch { /* ignore */ }
+    }
+    return {
+      platformId: r.platformId,
+      name: r.name,
+      tier: r.tier,
+      status: r.status,
+      previewUrl,
+      zipPath: r.artifact?.zipPath || null,
+      zipSha256: r.artifact?.sha256 || null,
+      nextAction: r.nextAction || r.reason || null
+    };
+  });
+
+  history.entries.push({
+    timestamp: report.generatedAt,
+    mode: report.mode,
+    execute: report.execute,
+    confirmSubmit: report.confirmSubmit,
+    projectDir: report.inspection.projectDir,
+    title: config.title || path.basename(report.inspection.projectDir),
+    version: config.version || "1.0.0",
+    summary: report.summary,
+    platforms: platformsSummary
+  });
+  if (history.entries.length > 50) {
+    history.entries = history.entries.slice(-50);
+  }
+  fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), "utf8");
+  return historyPath;
+}
+
+function readPublishStatus(targetDir, { live = false } = {}) {
+  const abs = path.resolve(targetDir);
+  const candidates = [
+    path.join(abs, "publish-history.json"),
+    path.join(abs, "dist-publish", "publish-history.json"),
+    path.join(abs, "publish-report.json"),
+    path.join(abs, "dist-publish", "publish-report.json")
+  ];
+  const foundPath = candidates.find((c) => fs.existsSync(c)) || null;
+  let latest = null;
+  let totalRuns = 0;
+
+  if (foundPath) {
+    const raw = JSON.parse(fs.readFileSync(foundPath, "utf8").replace(/^\uFEFF/, ""));
+    if (Array.isArray(raw.entries)) {
+      totalRuns = raw.entries.length;
+      latest = raw.entries[raw.entries.length - 1] || null;
+    } else if (raw.results) {
+      totalRuns = 1;
+      latest = {
+        timestamp: raw.generatedAt,
+        mode: raw.mode,
+        execute: raw.execute,
+        confirmSubmit: raw.confirmSubmit,
+        projectDir: raw.inspection?.projectDir || abs,
+        title: path.basename(raw.inspection?.projectDir || abs),
+        summary: raw.summary,
+        platforms: raw.results.map((r) => ({
+          platformId: r.platformId,
+          name: r.name,
+          tier: r.tier,
+          status: r.status,
+          zipPath: r.artifact?.zipPath || null,
+          nextAction: r.nextAction || r.reason || null
+        }))
+      };
+    }
+  }
+
+  let liveChecks = null;
+  if (live) {
+    const registry = loadRegistry();
+    liveChecks = runDoctor(registry, registry.platforms.filter((p) => p.tier === "A"), { checkAuth: true }).platforms.map((p) => ({
+      platformId: p.id,
+      readiness: p.readiness,
+      auth: p.auth
+    }));
+  }
+
+  return {
+    ok: true,
+    sourcePath: foundPath,
+    totalRuns,
+    latest,
+    liveChecks
   };
 }
 
@@ -1487,10 +1745,13 @@ function printHumanList(registry) {
 }
 
 function printHumanDoctor(report) {
-  console.log(`环境诊断 | Node ${report.nodeVersion} | ${report.os}`);
+  console.log(`环境诊断 | Node ${report.nodeVersion} | ${report.os} | authChecked=${Boolean(report.authChecked)}`);
   for (const p of report.platforms) {
+    const authTag = p.auth
+      ? ` | auth=${p.auth.status}${p.auth.account ? ` (${p.auth.account})` : ""}`
+      : "";
     const detail = p.missing.length > 0 ? p.missing.join("; ") : (p.uploadCli?.resolvedPath || p.tierLabel);
-    console.log(`- [${p.tier}] ${p.id.padEnd(22)} ${p.readiness.padEnd(14)} ${detail}`);
+    console.log(`- [${p.tier}] ${p.id.padEnd(22)} ${p.readiness.padEnd(14)} ${detail}${authTag}`);
   }
 }
 
@@ -1518,13 +1779,15 @@ async function main() {
         "",
         "用法:",
         "  node publish.mjs list [--json]",
-        "  node publish.mjs doctor [--platforms a,b | --preset name] [--json]",
+        "  node publish.mjs doctor [--platforms a,b | --preset name] [--auth] [--json]",
         "  node publish.mjs setup  [--platforms a,b | --preset name] [--yes] [--json]",
+        "  node publish.mjs login  [--platforms a,b | --preset name] [--dry-run] [--json]",
         "  node publish.mjs scan <rootDir> [--depth 2] [--json]",
         "  node publish.mjs inspect <projectDir> [--config file] [--json]",
         "  node publish.mjs plan <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--json]",
         "  node publish.mjs pack <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--open] [--json]",
         "  node publish.mjs run  <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--execute] [--confirm-submit] [--open] [--json]",
+        "  node publish.mjs status <outDirOrProjectDir> [--live] [--json]",
         "  node publish.mjs open <outDir>",
         "  node publish.mjs create-taptap-draft <projectDir> --dev-id <id> [--title <name>] [--category casual] [--package-type h5] [--yes] [--json]"
       ].join("\n"));
@@ -1593,8 +1856,46 @@ async function main() {
 
     if (command === "doctor") {
       const selected = selectPlatforms(registry, flags);
-      const report = runDoctor(registry, selected);
+      const report = runDoctor(registry, selected, { checkAuth: Boolean(flags.auth) });
       asJson ? console.log(JSON.stringify(report, null, 2)) : printHumanDoctor(report);
+      process.exit(0);
+    }
+
+    if (command === "login") {
+      const selected = selectPlatforms(registry, flags);
+      const report = runLoginHelper(registry, selected, { dryRun: Boolean(flags["dry-run"]) });
+      if (asJson) {
+        console.log(JSON.stringify(report, null, 2));
+      } else {
+        console.log(`一键登录引导 | dryRun=${report.dryRun}`);
+        for (const a of report.actions) {
+          const extra = a.account || a.command || a.authCommand || a.installHint || a.portalUrl || "";
+          console.log(`- ${a.platformId.padEnd(22)} ${a.status.padEnd(20)} ${extra}`);
+        }
+      }
+      process.exit(report.ok ? 0 : 1);
+    }
+
+    if (command === "status") {
+      const target = positionals[0] || process.cwd();
+      const st = readPublishStatus(target, { live: Boolean(flags.live) });
+      if (asJson) {
+        console.log(JSON.stringify(st, null, 2));
+      } else {
+        console.log(`发布台账来源: ${st.sourcePath || "(暂无历史记录)"} | 历史次数: ${st.totalRuns}`);
+        if (st.latest) {
+          console.log(`最近一次: ${st.latest.timestamp} | 作品: ${st.latest.title} | mode=${st.latest.mode}`);
+          for (const p of st.latest.platforms || []) {
+            console.log(`- [${p.tier}] ${p.platformId.padEnd(22)} ${p.status.padEnd(15)} ${p.previewUrl || p.nextAction || ""}`);
+          }
+        }
+        if (st.liveChecks) {
+          console.log("\n实时 CLI 登录态:");
+          for (const l of st.liveChecks) {
+            console.log(`- ${l.platformId.padEnd(22)} ${l.readiness.padEnd(14)} ${l.auth?.account || l.auth?.detail || l.auth?.status || ""}`);
+          }
+        }
+      }
       process.exit(0);
     }
 
@@ -1691,6 +1992,7 @@ async function main() {
 
       if (command !== "plan") {
         report.launchpadPath = writeLaunchpadHtml(outDir, report, cfg);
+        report.historyPath = appendPublishHistory(outDir, report, cfg);
         fs.writeFileSync(path.join(outDir, "publish-report.json"), JSON.stringify(report, null, 2), "utf8");
         if (flags.open) openFileInBrowser(report.launchpadPath);
       }

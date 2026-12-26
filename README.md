@@ -82,17 +82,23 @@ Agent 会自动完成：
 # 查看全部 13 个平台与 7 组预设
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 
-# 检查本机官方 CLI 与环境变量就绪状态
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
+# 检查本机官方 CLI、环境变量以及真实账号登录态（加 --auth）
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --auth
 
 # 一键补装缺失的官方 CLI（先预览，加 --yes 执行）
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
+
+# 一键拉起未登录平台的官方授权（已登录的会自动跳过）
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs login --preset cli-auto
 
 # 扫描包含多个小游戏的父目录，自动发现全部可发布子工程
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs scan ./my-games-folder
 
 # 用自带示例小游戏试跑全平台打包，并打开一键发布台
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# 查看跨平台发布台账与实时登录状态
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs status ./dist-publish --live
 
 # TapTap 首次发布时一键干跑 / 创建新游戏草稿拿 appId
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <你的devId>

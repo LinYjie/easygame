@@ -102,6 +102,21 @@
   .bB { background: rgba(56,189,248,.15); color: var(--accent); }
   .bC { background: rgba(192,132,252,.15); color: var(--purple); }
   .gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  .dropzone {
+    border: 2px dashed #334155; border-radius: 14px; padding: 24px 18px; text-align: center;
+    background: rgba(15,23,42,.65); transition: border-color .15s, background .15s; cursor: pointer;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: rgba(56,189,248,.1); }
+  .dropzone p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .inspect-out {
+    margin-top: 14px; padding: 14px; border-radius: 10px; background: #060a12; border: 1px solid #1e293b;
+    font-size: 13px; display: none;
+  }
+  .inspect-out.show { display: block; }
+  .inspect-metrics { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .metric { background: var(--panel); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-size: 12px; }
+  .warn-list { margin: 8px 0 0; padding-left: 18px; color: var(--amber); font-size: 12px; }
+  .preview-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; margin-top: 10px; }
   footer {
     margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px;
@@ -156,6 +171,18 @@
   </section>
 
   <section class="section">
+    <h2 id="secDrop">本地小游戏一键体检（纯浏览器计算，绝不上传文件）</h2>
+    <div class="box">
+      <div class="dropzone" id="dropzone">
+        <strong id="dropTitle">把你的小游戏文件夹拖到这里，或点击选择文件夹</strong>
+        <p id="dropSub">纯前端本地扫描工程类型、体积、外链风险与 SDK 接入情况，自动勾选兼容平台并生成发布口令</p>
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+      </div>
+      <div class="inspect-out" id="inspectOut"></div>
+    </div>
+  </section>
+
+  <section class="section">
     <h2 id="secPick">交互式选择平台（自动生成 Agent 口令 & CLI 命令）</h2>
     <div class="box">
       <div class="preset-bar" id="presetBar"></div>
@@ -176,6 +203,13 @@
           <pre id="genCliCmd"></pre>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id="secPreview">离线一键发布台实拍预览（launchpad.html）</h2>
+    <div class="box">
+      <img class="preview-img" src="./assets/launchpad-preview.png" alt="AI Mini-Game Publisher Launchpad Preview" loading="lazy" />
     </div>
   </section>
 
@@ -319,6 +353,10 @@ function applyLang() {
   document.getElementById("ctaDemo").textContent = lang === "zh" ? "试玩内置示例小游戏" : "Play Live Demo Game";
   document.getElementById("navDemo").textContent = lang === "zh" ? "在线试玩 Demo" : "Live Demo";
   document.getElementById("secInstall").textContent = lang === "zh" ? "10 秒安装（选一种方式复制即可）" : "10-Second Install";
+  document.getElementById("secDrop").textContent = lang === "zh" ? "本地小游戏一键体检（纯浏览器计算，绝不上传文件）" : "Local Mini-Game Inspector (100% In-Browser, Zero Uploads)";
+  document.getElementById("dropTitle").textContent = lang === "zh" ? "把你的小游戏文件夹拖到这里，或点击选择文件夹" : "Drop your mini-game folder here, or click to pick a folder";
+  document.getElementById("dropSub").textContent = lang === "zh" ? "纯前端本地扫描工程类型、体积、外链风险与 SDK 接入情况，自动勾选兼容平台并生成发布口令" : "Scans project type, bundle size, external URLs, and SDK signals locally, then auto-selects compatible platforms below";
+  document.getElementById("secPreview").textContent = lang === "zh" ? "离线一键发布台实拍预览（launchpad.html）" : "Offline Launchpad Preview (launchpad.html)";
   document.getElementById("secPick").textContent = lang === "zh" ? "交互式选择平台（自动生成 Agent 口令 & CLI 命令）" : "Interactive Platform Picker (Generates Agent Prompt & CLI Command)";
   document.getElementById("lblAgentPrompt").textContent = lang === "zh" ? "直接发给 AI Agent：" : "Send to your AI Agent:";
   document.getElementById("lblCliCmd").textContent = lang === "zh" ? "命令行直接执行（预览 / 打包）：" : "Run directly via CLI (preview / pack):";
@@ -336,6 +374,140 @@ document.getElementById("quickCopyAgent").onclick = () => copyText(INSTALL_SNIPP
 document.getElementById("copyAgentCmd").onclick = () => copyText(document.getElementById("genAgentPrompt").textContent);
 document.getElementById("copyCliCmd").onclick = () => copyText(document.getElementById("genCliCmd").textContent);
 document.getElementById("langToggle").onclick = () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); };
+
+// Pure client-side local folder inspector (zero network upload)
+const ACCEPTED_BY_KIND = {
+  "h5-web": ["taptap-maker","taptap-play","bilibili-toy","douyin-xiaozhan","xiaohongshu-widget","tencent-youdianling","netease-xingxia","google-playground","unity-spark","youtube-playables","meta-horizon"],
+  "douyin-xiaozhan-standard": ["douyin-xiaozhan"],
+  "douyin-interest-card": ["douyin-interest-card"],
+  "roblox-place": ["roblox-build"],
+  "meta-apk": ["meta-horizon"],
+  "godot": ["douyin-xiaozhan","tencent-youdianling"],
+  "laya": ["douyin-xiaozhan","tencent-youdianling"],
+  "unity": ["unity-spark"],
+  "unknown": ["tencent-youdianling","netease-xingxia","unity-spark"]
+};
+
+const IGNORE_SEG = new Set([".git","node_modules","dist-publish",".DS_Store","Thumbs.db"]);
+
+async function inspectLocalFiles(fileList) {
+  const files = fileList.filter(f => {
+    const parts = (f.relPath || f.name).split("/");
+    return !parts.some(seg => IGNORE_SEG.has(seg) || seg === ".env" || seg.startsWith(".env."));
+  });
+  if (files.length === 0) return;
+
+  // Strip shared top folder name
+  const firstParts = (files[0].relPath || files[0].name).split("/");
+  const hasRootPrefix = firstParts.length > 1 && files.every(f => (f.relPath || f.name).startsWith(firstParts[0] + "/"));
+  const norm = files.map(f => ({
+    file: f.file,
+    rel: hasRootPrefix ? (f.relPath || f.name).slice(firstParts[0].length + 1) : (f.relPath || f.name),
+    size: f.file.size
+  }));
+  const relSet = new Set(norm.map(x => x.rel));
+  const totalBytes = norm.reduce((s, x) => s + x.size, 0);
+  const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
+
+  let kind = "unknown";
+  if (relSet.has(".dycard/project.json")) kind = "douyin-interest-card";
+  else if (relSet.has("game.js") && relSet.has("game.json") && relSet.has("project.config.json")) kind = "douyin-xiaozhan-standard";
+  else if (norm.some(x => /\.(rbxl|rbxlx)$/i.test(x.rel))) kind = "roblox-place";
+  else if (norm.some(x => /\.apk$/i.test(x.rel))) kind = "meta-apk";
+  else if (relSet.has("project.godot")) kind = "godot";
+  else if (norm.some(x => /\.laya$/i.test(x.rel))) kind = "laya";
+  else if (relSet.has("ProjectSettings/ProjectVersion.txt")) kind = "unity";
+  else if (relSet.has("index.html") || relSet.has("dist/index.html")) kind = "h5-web";
+
+  const extUrls = new Set();
+  let hasYt = false;
+  let hasCover = norm.some(x => /^(cover|icon)\.(png|jpe?g)$/i.test(x.rel));
+  let indexBytes = 0;
+
+  for (const item of norm) {
+    if (item.rel.toLowerCase() === "index.html" || item.rel.toLowerCase() === "dist/index.html") indexBytes = item.size;
+    if (/\.(html|js|mjs|css)$/i.test(item.rel) && item.size <= 1024 * 1024) {
+      try {
+        const text = await item.file.text();
+        const matches = text.match(/https?:\/\/[^\s"'`<>)]+/g);
+        if (matches) matches.slice(0, 20).forEach(u => { if (!u.includes("w3.org/")) extUrls.add(u); });
+        if (/\bytgame\b|firstFrameReady/.test(text)) hasYt = true;
+      } catch { /* ignore unreadable */ }
+    }
+  }
+
+  const compatible = ACCEPTED_BY_KIND[kind] || ACCEPTED_BY_KIND.unknown;
+  selected = new Set(compatible);
+  renderPlatforms();
+  renderOutputs();
+
+  const warns = [];
+  if (extUrls.size > 0) warns.push(lang === "zh" ? `检测到 ${extUrls.size} 个外部 URL（抖音/小红书/YouTube Playables 通常要求资源完全离线化）。` : `Found ${extUrls.size} external URLs (offline bundling recommended for Douyin / YouTube Playables).`);
+  if (!hasCover) warns.push(lang === "zh" ? "未发现默认封面图（cover.png / cover.jpg）。" : "No default cover image found (cover.png / cover.jpg).");
+  if (indexBytes > 1024 * 1024) warns.push(lang === "zh" ? `index.html 体积 ${(indexBytes / 1048576).toFixed(2)} MB，超过 Bilibili Toy 的 1 MB 上限。` : `index.html is ${(indexBytes / 1048576).toFixed(2)} MB (exceeds Bilibili Toy's 1 MB limit).`);
+  if (kind === "h5-web" && !hasYt) warns.push(lang === "zh" ? "未检测到 ytgame SDK，如发 YouTube Playables 需补接官方 SDK。" : "No ytgame SDK detected (required before submitting to YouTube Playables).");
+
+  const outEl = document.getElementById("inspectOut");
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  outEl.innerHTML = `
+    <div class="inspect-metrics">
+      <div class="metric">${lang === "zh" ? "项目" : "Folder"}: <strong>${esc(hasRootPrefix ? firstParts[0] : "local-project")}</strong></div>
+      <div class="metric">${lang === "zh" ? "识别类型" : "Kind"}: <strong>${esc(kind)}</strong></div>
+      <div class="metric">${lang === "zh" ? "文件数" : "Files"}: <strong>${norm.length}</strong></div>
+      <div class="metric">${lang === "zh" ? "总大小" : "Size"}: <strong>${totalMB} MB</strong></div>
+      <div class="metric">${lang === "zh" ? "已自动勾选兼容平台" : "Compatible Platforms"}: <strong>${compatible.length}</strong></div>
+    </div>
+    ${warns.length > 0 ? `<ul class="warn-list">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : `<div style="color:var(--green);font-size:12px;">${lang === "zh" ? "✓ 无明显阻塞告警，下方已为你自动勾选兼容平台并生成口令。" : "✓ No blocking warnings. Compatible platforms have been auto-selected below."}</div>`}
+  `;
+  outEl.classList.add("show");
+}
+
+async function readEntryFiles(entry, prefix = "") {
+  if (entry.isFile) {
+    return new Promise(resolve => entry.file(f => resolve([{ file: f, relPath: prefix ? prefix + "/" + f.name : f.name }]), () => resolve([])));
+  }
+  if (entry.isDirectory) {
+    if (IGNORE_SEG.has(entry.name)) return [];
+    const reader = entry.createReader();
+    const all = [];
+    const readBatch = () => new Promise(resolve => reader.readEntries(resolve, () => resolve([])));
+    let batch = await readBatch();
+    while (batch.length > 0) {
+      for (const child of batch) {
+        const sub = await readEntryFiles(child, prefix ? prefix + "/" + entry.name : entry.name);
+        all.push(...sub);
+      }
+      batch = await readBatch();
+    }
+    return all;
+  }
+  return [];
+}
+
+const dropzone = document.getElementById("dropzone");
+const folderInput = document.getElementById("folderInput");
+dropzone.onclick = () => folderInput.click();
+folderInput.onchange = (e) => {
+  const arr = Array.from(e.target.files || []).map(f => ({ file: f, relPath: f.webkitRelativePath || f.name }));
+  inspectLocalFiles(arr);
+};
+dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("dragover"); };
+dropzone.ondragleave = () => dropzone.classList.remove("dragover");
+dropzone.ondrop = async (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("dragover");
+  const items = Array.from(e.dataTransfer.items || []);
+  const collected = [];
+  for (const it of items) {
+    const entry = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+    if (entry) collected.push(...await readEntryFiles(entry));
+    else if (it.kind === "file") {
+      const f = it.getAsFile();
+      if (f) collected.push({ file: f, relPath: f.name });
+    }
+  }
+  inspectLocalFiles(collected);
+};
 
 applyLang();
 </script>
