@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>极速点星 Demo</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at top, #1e293b, #090d16); color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  }
+  .hud { display: flex; gap: 24px; font-size: 18px; margin-bottom: 18px; }
+  canvas { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; touch-action: manipulation; }
+  button {
+    margin-top: 16px; padding: 10px 26px; border: 0; border-radius: 999px;
+    background: #38bdf8; color: #082f49; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <div>得分: <strong id="score">0</strong></div>
+    <div>剩余: <strong id="time">15</strong>s</div>
+  </div>
+  <canvas id="stage" width="320" height="420"></canvas>
+  <button id="restart">重新开始</button>
+<script>
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+const timeEl = document.getElementById("time");
+const restartBtn = document.getElementById("restart");
+
+let score = 0;
+let timeLeft = 15;
+let playing = true;
+let timerId = null;
+const star = { x: 160, y: 210, r: 26 };
+
+function spawn() {
+  star.x = star.r + 12 + Math.random() * (canvas.width - (star.r + 12) * 2);
+  star.y = star.r + 12 + Math.random() * (canvas.height - (star.r + 12) * 2);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (playing) {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+    ctx.fillStyle = "#facc15";
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 16px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("★", star.x, star.y + 1);
+  } else {
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("本局得分: " + score, canvas.width / 2, canvas.height / 2);
+  }
+}
+
+function startGame() {
+  score = 0;
+  timeLeft = 15;
+  playing = true;
+  scoreEl.textContent = "0";
+  timeEl.textContent = "15";
+  spawn();
+  draw();
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    timeEl.textContent = String(Math.max(0, timeLeft));
+    if (timeLeft <= 0) {
+      playing = false;
+      clearInterval(timerId);
+      draw();
+    }
+  }, 1000);
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!playing) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  if (Math.hypot(x - star.x, y - star.y) <= star.r + 8) {
+    score += 1;
+    scoreEl.textContent = String(score);
+    spawn();
+    draw();
+  }
+});
+
+restartBtn.addEventListener("click", startGame);
+startGame();
+</script>
+</body>
+</html>

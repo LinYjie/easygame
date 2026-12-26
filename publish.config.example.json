@@ -1,0 +1,36 @@
+{
+  "title": "示例 AI 小游戏",
+  "summary": "一款 3 秒上手的轻度休闲挑战小游戏，支持点击交互、连击计分与单局快速重开。",
+  "cover": "./cover.png",
+  "version": "1.0.0",
+  "entryDir": "",
+  "exclude": [
+    "docs",
+    "raw-assets"
+  ],
+  "platforms": {
+    "douyin-xiaozhan": {
+      "pcMode": false
+    },
+    "douyin-interest-card": {
+      "scenes": ["sidebar", "feed", "search"]
+    },
+    "bilibili-toy": {
+      "mode": "create"
+    },
+    "taptap-maker": {
+      "devId": "",
+      "appId": ""
+    },
+    "roblox-build": {
+      "universeId": "",
+      "placeId": "",
+      "placeFile": ""
+    },
+    "meta-horizon": {
+      "apkPath": "",
+      "channel": "alpha",
+      "releaseNotes": "Initial build"
+    }
+  }
+}

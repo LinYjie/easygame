@@ -1,0 +1,433 @@
+{
+  "schemaVersion": "1.1.0",
+  "generatedAt": "2026-12-25",
+  "presets": {
+    "all": {
+      "label": "全部 13 个平台",
+      "description": "对全部 13 个平台一键执行兼容性匹配、环境补装、打包或直发",
+      "platforms": [
+        "taptap-maker",
+        "taptap-play",
+        "bilibili-toy",
+        "douyin-interest-card",
+        "douyin-xiaozhan",
+        "xiaohongshu-widget",
+        "tencent-youdianling",
+        "netease-xingxia",
+        "google-playground",
+        "unity-spark",
+        "youtube-playables",
+        "roblox-build",
+        "meta-horizon"
+      ]
+    },
+    "cli-auto": {
+      "label": "官方 CLI / API 全自动直发（7 个）",
+      "description": "支持命令行或开放 API 直接上传与提审的平台",
+      "platforms": [
+        "douyin-xiaozhan",
+        "douyin-interest-card",
+        "bilibili-toy",
+        "taptap-maker",
+        "taptap-play",
+        "roblox-build",
+        "meta-horizon"
+      ]
+    },
+    "cn-h5": {
+      "label": "国内 H5 / 轻互动平台（6 个）",
+      "description": "适合单个 HTML5 / Canvas 2D / Three.js 轻游戏一稿多发国内主流入口",
+      "platforms": [
+        "douyin-xiaozhan",
+        "bilibili-toy",
+        "taptap-maker",
+        "taptap-play",
+        "xiaohongshu-widget",
+        "douyin-interest-card"
+      ]
+    },
+    "global": {
+      "label": "出海与全球化平台（5 个）",
+      "description": "面向海外市场与全球分发的小游戏和 UGC 平台",
+      "platforms": [
+        "google-playground",
+        "youtube-playables",
+        "unity-spark",
+        "roblox-build",
+        "meta-horizon"
+      ]
+    },
+    "traffic-viral": {
+      "label": "强裂变 / 涨粉流量平台（4 个）",
+      "description": "适合测试题、解压、社区梗、晒图裂变",
+      "platforms": [
+        "douyin-interest-card",
+        "douyin-xiaozhan",
+        "xiaohongshu-widget",
+        "bilibili-toy"
+      ]
+    },
+    "monetize-ads": {
+      "label": "广告变现优先（3 个）",
+      "description": "主打广告流水分成的小游戏分发渠道",
+      "platforms": [
+        "taptap-maker",
+        "taptap-play",
+        "youtube-playables"
+      ]
+    },
+    "story-narrative": {
+      "label": "剧情 / 文字冒险类（3 个）",
+      "description": "适合互动小说、恋爱剧情、人生模拟",
+      "platforms": [
+        "netease-xingxia",
+        "douyin-xiaozhan",
+        "bilibili-toy"
+      ]
+    }
+  },
+  "platforms": [
+    {
+      "id": "taptap-maker",
+      "order": 1,
+      "name": "TapTap Maker",
+      "region": "cn",
+      "tier": "A",
+      "tierLabel": "官方 CLI 自动直发",
+      "acceptedProjectKinds": ["h5-web", "taptap-maker"],
+      "maxBundleSizeMB": 50,
+      "cli": {
+        "primary": "taptap-cli",
+        "uploadBin": "taptap-cli",
+        "autoInstallSupported": true,
+        "installHintWindows": "npm install -g @taptap/cli",
+        "installHintUnix": "npm install -g @taptap/cli",
+        "authCommand": "taptap-cli auth login",
+        "verifyCommand": "taptap-cli doctor",
+        "uploadCommand": "taptap-cli upload-mini-app-package <zip> --dev-id <devId> --app-id <appId> --yes --json",
+        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data '{\"release_schedule\":{\"kind\":\"immediate\"}}' --yes --json"
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["devId", "appId"],
+      "portalUrl": "https://developer.taptap.cn/",
+      "bestFor": "三消、塔防、肉鸽、放置、模拟经营，已有广告变现",
+      "notes": "经实测本机 taptap-cli 支持 upload-mini-app-package 上传小游戏包（包路径须在当前工作目录内）与 audit:submit 提审；也可配合 npx -y @taptap/maker init 初始化。"
+    },
+    {
+      "id": "taptap-play",
+      "order": 2,
+      "name": "TapTap Play",
+      "region": "cn",
+      "tier": "A",
+      "tierLabel": "官方 CLI 上传 H5 包 / 网页回退",
+      "acceptedProjectKinds": ["h5-web", "taptap-maker"],
+      "maxBundleSizeMB": 30,
+      "cli": {
+        "primary": "taptap-cli",
+        "uploadBin": "taptap-cli",
+        "autoInstallSupported": true,
+        "installHintWindows": "npm install -g @taptap/cli",
+        "installHintUnix": "npm install -g @taptap/cli",
+        "authCommand": "taptap-cli auth login",
+        "verifyCommand": "taptap-cli doctor",
+        "uploadCommand": "taptap-cli upload-h5-package <zip> --dev-id <devId> --app-id <appId> --screen-orientation <0|1> --yes --json",
+        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data '{\"release_schedule\":{\"kind\":\"immediate\"}}' --yes --json"
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["devId", "appId", "screenOrientation"],
+      "portalUrl": "https://developer.taptap.cn/",
+      "bestFor": "3秒看懂、30秒上瘾的滑动刷游戏、AI 试玩轻小游戏",
+      "notes": "经实测本机 taptap-cli 原生提供 upload-h5-package 上传 H5 ZIP 并创建版本；若暂未填写 devId/appId，自动产出标准 ZIP 与 Launchpad 网页一键上传清单。"
+    },
+    {
+      "id": "bilibili-toy",
+      "order": 3,
+      "name": "Bilibili Toy",
+      "region": "cn",
+      "tier": "A",
+      "tierLabel": "官方 CLI 自动直发",
+      "acceptedProjectKinds": ["h5-web", "bilibili-toy"],
+      "maxBundleSizeMB": 50,
+      "cli": {
+        "primary": "toy",
+        "uploadBin": "toy",
+        "autoInstallSupported": true,
+        "windowsFallbackPath": "%LOCALAPPDATA%\\Programs\\toy\\toy.exe",
+        "unixFallbackPath": "~/.local/bin/toy",
+        "installHintWindows": "irm https://boss.hdslb.com/toy-cli/toy/install.ps1 | iex",
+        "installHintUnix": "curl -fsSL https://boss.hdslb.com/toy-cli/toy/install.sh | bash",
+        "authCommand": "toy login",
+        "verifyCommand": "toy whoami --json",
+        "previewUploadCommand": "toy create <path> --category GAME --json",
+        "submitCommand": "toy create <path> --category GAME --yes --json",
+        "updatePreviewCommand": "toy update [id] <path> --json",
+        "updateSubmitCommand": "toy update [id] <path> --yes --json"
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["mode", "toyId", "category", "visibility", "icon", "poster", "theme", "watermark", "activity"],
+      "portalUrl": "https://member.bilibili.com/",
+      "bestFor": "UP主粉丝经营、社区梗、二次元、历史模拟器、人格测试",
+      "notes": "经实测 toy v0.9.0 要求 create <path>（目录/HTML/ZIP），入口 index.html 解压后须 <= 1MB；不带 --yes 生成预览链接，加 --yes 正式送审。"
+    },
+    {
+      "id": "douyin-interest-card",
+      "order": 4,
+      "name": "抖音兴趣卡",
+      "region": "cn",
+      "tier": "A",
+      "tierLabel": "官方 CLI 自动直发",
+      "acceptedProjectKinds": ["douyin-interest-card"],
+      "maxBundleSizeMB": 20,
+      "cli": {
+        "primary": "interest-card-cli",
+        "uploadBin": "interest-card-cli",
+        "autoInstallSupported": true,
+        "installHintWindows": "npx -y @open-dy/interest-card-cli@beta install --json",
+        "installHintUnix": "npx -y @open-dy/interest-card-cli@beta install --json",
+        "authCommand": "interest-card-cli login --platform creator --json",
+        "verifyCommand": "interest-card-cli verify --json",
+        "preSubmitCommand": "interest-card-cli publish check --json",
+        "submitCommand": "interest-card-cli publish submit --type card --json"
+      },
+      "companionSkill": "douyin-interest-card-cli",
+      "requiredEnv": [],
+      "optionalConfigFields": ["projectId", "scenes", "summary"],
+      "portalUrl": "https://creator.douyin.com/creator-micro/ai-application/creator?_withType=true&space=%22ai_ext_personal%22",
+      "bestFor": "测试、答题、抽签、计算器等信息流互动内容",
+      "notes": "安装 CLI 时会自动同步官方 douyin-interest-card-cli 技能；要求标准 .dycard/project.json 沙箱工程。"
+    },
+    {
+      "id": "douyin-xiaozhan",
+      "order": 5,
+      "name": "抖音小站",
+      "region": "cn",
+      "tier": "A",
+      "tierLabel": "官方 CLI 自动直发",
+      "acceptedProjectKinds": ["h5-web", "douyin-xiaozhan-standard", "laya", "cocos", "godot"],
+      "maxBundleSizeMB": 50,
+      "cli": {
+        "primary": "douyin-interact-bridge-cli",
+        "uploadBin": "douyin-interact-bridge-cli",
+        "autoInstallSupported": true,
+        "windowsFallbackPath": "%LOCALAPPDATA%\\Programs\\douyin-interact-bridge-cli\\douyin-interact-bridge-cli.exe",
+        "unixFallbackPath": "~/.local/bin/douyin-interact-bridge-cli",
+        "installHintWindows": "irm https://creator.douyin.com/doubridge/interact_bridge_cli/install.ps1 | iex",
+        "installHintUnix": "curl -fsSL https://creator.douyin.com/doubridge/interact_bridge_cli/install.sh | bash",
+        "authCommand": "douyin-interact-bridge-cli login --json",
+        "verifyCommand": "douyin-interact-bridge-cli check <dir> --json",
+        "packCommand": "douyin-interact-bridge-cli pack <dir> --json",
+        "uploadCommand": "douyin-interact-bridge-cli upload <dir> --json",
+        "submitCommand": "douyin-interact-bridge-cli publish <dir> --json"
+      },
+      "companionSkill": "douyin-interact-bridge-skill",
+      "requiredEnv": [],
+      "optionalConfigFields": ["taskId", "pcMode", "firstScreen"],
+      "portalUrl": "https://creator.douyin.com/",
+      "bestFor": "解压、互动短剧、人生模拟器、魔性挑战类互动内容",
+      "notes": "安装 CLI 时会联动安装官方 douyin-interact-bridge-skill；支持 check、pack、upload，publish 退出码 7 代表成功拉起网页投稿页。"
+    },
+    {
+      "id": "xiaohongshu-widget",
+      "order": 6,
+      "name": "小红书小工具",
+      "region": "cn",
+      "tier": "B",
+      "tierLabel": "自动打包 + 浏览器辅助/一键台上传",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 20,
+      "cli": {
+        "primary": "xhs-mp-compiler-cli",
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "无公开个人直发 CLI，使用自动打包 ZIP + 浏览器辅助或 Launchpad 上传至小红书创作者服务平台",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["coverPath", "tags"],
+      "portalUrl": "https://creator.xiaohongshu.com/",
+      "bestFor": "女性消费、情感测试、穿搭、旅行、治愈养成、高裂变晒图",
+      "notes": "自动校验 index.html 与相对资源路径并产出干净 H5 ZIP，通过浏览器辅助上传或 Launchpad 一键复制信息直达后台。"
+    },
+    {
+      "id": "tencent-youdianling",
+      "order": 7,
+      "name": "腾讯游点灵",
+      "region": "cn",
+      "tier": "C",
+      "tierLabel": "交接包 + 浏览器工作台辅助",
+      "acceptedProjectKinds": ["h5-web", "godot", "cocos", "laya", "unknown"],
+      "maxBundleSizeMB": 100,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "当前无公开第三方上传 CLI，生成标准交接包后通过浏览器打开游点灵工作台导入",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["competitionTrack"],
+      "portalUrl": "https://youdianling.qq.com/",
+      "bestFor": "策略、塔防、肉鸽、2D/3D 原型及赛事激励",
+      "notes": "自动整理源码压缩包、资产清单、玩法设定 Prompt 与参赛说明，配合 Launchpad 一键直达游点灵网页端。"
+    },
+    {
+      "id": "netease-xingxia",
+      "order": 8,
+      "name": "网易星匣",
+      "region": "cn",
+      "tier": "C",
+      "tierLabel": "交接包 + 内测通道协同",
+      "acceptedProjectKinds": ["h5-web", "unknown"],
+      "maxBundleSizeMB": 100,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "当前以创作者内测通道与 Git 协同为主，无公开上传 CLI",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["gitRepoUrl", "genre"],
+      "portalUrl": "https://game.163.com/",
+      "bestFor": "文字冒险、恋爱剧情、人生模拟、互动小说",
+      "notes": "自动整理剧情/源码归档包与 Git 提交清单，供内测对接和官方评审提交。"
+    },
+    {
+      "id": "google-playground",
+      "order": 9,
+      "name": "Google Playground",
+      "region": "global",
+      "tier": "B",
+      "tierLabel": "自动打包 + 浏览器辅助/Cloud Run",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 50,
+      "cli": {
+        "primary": "gcloud",
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "导出静态 Web ZIP 通过浏览器上传 Google Playground / AI Studio，或用 gcloud 部署 Cloud Run",
+        "authCommand": "gcloud auth login",
+        "verifyCommand": "gcloud --version",
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["gcpProject", "cloudRunService"],
+      "portalUrl": "https://aistudio.google.com/",
+      "bestFor": "全球化、创意休闲、低语言依赖小游戏",
+      "notes": "自动打包静态 Web ZIP 并检测外链，配合浏览器辅助或 Launchpad 一键跳转发布。"
+    },
+    {
+      "id": "unity-spark",
+      "order": 10,
+      "name": "Unity Spark",
+      "region": "global",
+      "tier": "C",
+      "tierLabel": "交接包 + 浏览器引擎发布",
+      "acceptedProjectKinds": ["unity", "h5-web", "unknown"],
+      "maxBundleSizeMB": 200,
+      "cli": {
+        "primary": "unity",
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "Unity Spark 为浏览器原生 AI 引擎，直接在网页编辑器内发布至 Unity Play / Google Playground",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["visibility", "unityPlayUrl"],
+      "portalUrl": "https://play.unity.com/",
+      "bestFor": "讲究美术、物理与操作体验的 Web 2D/3D 游戏",
+      "notes": "输出场景/美术提示词、源码包与资产清单，通过 Launchpad 一键打开 Unity Play / Spark 工作台。"
+    },
+    {
+      "id": "youtube-playables",
+      "order": 11,
+      "name": "YouTube Playables Builder",
+      "region": "global",
+      "tier": "B",
+      "tierLabel": "自动打合规 ZIP + 浏览器辅助上传",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 30,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "YouTube Playables 无公开第三方上传 CLI，产出合规 ZIP 后通过浏览器上传 Developer Portal",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["ytGameId", "privacyPolicyUrl"],
+      "portalUrl": "https://developers.google.com/youtube/gaming/playables",
+      "bestFor": "全球益智小游戏与海外创作者联动变现",
+      "notes": "自动检查 index.html、外链离线化、ytgame SDK 接入与 30MB 包体上限，输出合规 ZIP 与一键上传清单。"
+    },
+    {
+      "id": "roblox-build",
+      "order": 12,
+      "name": "Roblox Build",
+      "region": "global",
+      "tier": "A",
+      "tierLabel": "内置 Open Cloud API 自动直发",
+      "acceptedProjectKinds": ["roblox-place"],
+      "maxBundleSizeMB": 100,
+      "cli": {
+        "primary": null,
+        "uploadBin": "builtin-http",
+        "autoInstallSupported": false,
+        "installHint": "无需安装 CLI；在 Roblox Creator Dashboard 创建 Open Cloud API Key 后设置环境变量 ROBLOX_API_KEY",
+        "authCommand": "设置环境变量 ROBLOX_API_KEY",
+        "verifyCommand": "内置校验 universeId、placeId 与 .rbxl/.rbxlx 文件",
+        "uploadCommand": "POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published"
+      },
+      "companionSkill": null,
+      "requiredEnv": ["ROBLOX_API_KEY"],
+      "optionalConfigFields": ["universeId", "placeId", "placeFile"],
+      "portalUrl": "https://create.roblox.com/dashboard/credentials",
+      "bestFor": "全球最大 UGC 生态、跑酷街机、收集成长与虚拟道具变现",
+      "notes": "零外部依赖，脚本内置 HTTPS 直连官方 Open Cloud API：预览默认 Saved，确认提审后切换 Published。"
+    },
+    {
+      "id": "meta-horizon",
+      "order": 13,
+      "name": "Meta Horizon Create",
+      "region": "global",
+      "tier": "A",
+      "tierLabel": "原生 CLI 自动上传 / 网页工作台双模式",
+      "acceptedProjectKinds": ["meta-apk", "h5-web"],
+      "maxBundleSizeMB": 1024,
+      "cli": {
+        "primary": "ovr-platform-util",
+        "uploadBin": "ovr-platform-util",
+        "autoInstallSupported": false,
+        "installHint": "原生 APK 需下载 Meta 官方 ovr-platform-util 并设置 META_APP_ID / META_APP_SECRET；非 APK 自动切换 Horizon Create 交接包模式",
+        "authCommand": "设置环境变量 META_APP_ID 与 META_APP_SECRET",
+        "verifyCommand": "ovr-platform-util --version",
+        "uploadCommand": "ovr-platform-util upload-gear-build"
+      },
+      "companionSkill": null,
+      "requiredEnv": ["META_APP_ID", "META_APP_SECRET"],
+      "optionalConfigFields": ["apkPath", "channel", "releaseNotes"],
+      "portalUrl": "https://developer.oculus.com/",
+      "bestFor": "社交、多人互动、派对与 3D 世界",
+      "notes": "APK 产物走官方 ovr-platform-util 直传；H5 产物自动降级为 Horizon Create 交接包并在 Launchpad 提供一键入口。"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+name: Verify Skill & Packaging
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check scripts
+        run: |
+          node --check .agents/skills/ai-minigame-publisher/scripts/publish.mjs
+          node --check .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
+
+      - name: Verify CLI list, doctor, inspect, and pack on demo game
+        run: |
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json > /dev/null || node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json > /dev/null || node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect examples/demo-h5 --json
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs pack examples/demo-h5 --preset all --out ./tmp-ci-out
+
+      - name: Verify generated launchpad and skill archive
+        shell: bash
+        run: |
+          test -f ./tmp-ci-out/launchpad.html
+          test -f ./tmp-ci-out/publish-report.json
+          node .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
+          test -f ./dist/ai-minigame-publisher-skill.zip
+          python3 -c "import zipfile; z=zipfile.ZipFile('./dist/ai-minigame-publisher-skill.zip'); names=z.namelist(); assert 'ai-minigame-publisher/SKILL.md' in names; assert 'ai-minigame-publisher/scripts/publish.mjs' in names; print('Skill zip entries:', len(names))"
+          rm -rf ./tmp-ci-out

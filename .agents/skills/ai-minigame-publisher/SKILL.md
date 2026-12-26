@@ -1,0 +1,99 @@
+---
+name: ai-minigame-publisher
+description: >-
+  开箱即用的 AI 小游戏多平台一键发布与按需选择发布技能，覆盖全部 13 个主流平台：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、小红书小工具、腾讯游点灵、网易星匣、Google Playground、Unity Spark、YouTube Playables Builder、Roblox Build、Meta Horizon Create。安装本技能即可自动识别工程、自动补装缺失的官方 CLI、批量打包合规产物、对支持 CLI/API 的平台自动上传与提审，并通过浏览器辅助或本地一键发布台（launchpad.html）完成无 CLI 网页后台的快速上架。当用户说“一键发布小游戏”“多平台发布”“选几个平台发布”“帮我发到这几个平台”时启用本技能。
+---
+
+# AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
+
+本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 13 个平台统一收口到一条闭环流水线里：
+
+- **Tier A（官方 CLI / Open Cloud API 全自动直发，7 个）**：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、Roblox Build、Meta Horizon（原生 APK 模式）。
+- **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，3 个）**：小红书小工具、YouTube Playables Builder、Google Playground。
+- **Tier C（云端工作台交接包 + 浏览器辅助 / 一键发布台，3 个）**：腾讯游点灵、网易星匣、Unity Spark。
+
+**边界原则**：绝不绕过任何平台登录/验证码，绝不伪造未公开私有接口或抓取 Cookie；所有远端提审/上线动作必须经过一次明确的用户确认。
+
+---
+
+## 核心编排命令
+
+```text
+node <skill-dir>/scripts/publish.mjs <command> [args...]
+```
+
+| 子命令 | 用途 |
+| :--- | :--- |
+| `list [--json]` | 列出全部 13 个平台及 7 组一键发布预设（`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
+| `doctor [--platforms a,b \| --preset name] [--json]` | 体检本机官方 CLI、配套技能及环境变量是否就绪（不打印密钥明文） |
+| `setup [--platforms a,b \| --preset name] [--yes] [--json]` | **一键自动补装**缺失的官方 CLI（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap CLI）；不带 `--yes` 只打印安装计划，加 `--yes` 自动安装并复检 |
+| `inspect <projectDir> [--json]` | 自动探测游戏工程类型、入口文件、包体大小、外链风险和兼容平台 |
+| `plan <projectDir> (--platforms \| --preset) [--out dir] [--json]` | 只读预览发布计划 |
+| `pack <projectDir> (--platforms \| --preset) [--out dir] [--open] [--json]` | 批量打包合规 ZIP + 交接包 + 生成可视化 `launchpad.html` 一键发布台 |
+| `run <projectDir> (--platforms \| --preset) [--out dir] [--execute] [--confirm-submit] [--open] [--json]` | 统一发布入口（默认规划打包；`--execute` 上传草稿/预览；`--confirm-submit` 正式提审/上线） |
+| `open <outDir>` | 在系统默认浏览器打开 `<outDir>/launchpad.html` 一键发布台 |
+
+---
+
+## 开箱“一键发布”标准流程
+
+当用户说“一键发布这个小游戏”或“帮我选几个平台发出去”时，按以下 5 步一气呵成推进，不要把配置负担推给用户：
+
+### 第 1 步：零配置探测工程 + 诊断本机环境
+
+立刻执行两条只读命令（若用户没给目录，默认当前工作区目录）：
+
+```bash
+node <skill-dir>/scripts/publish.mjs inspect "<projectDir>" --json
+node <skill-dir>/scripts/publish.mjs doctor --json
+```
+
+如果工程目录下没有 `publish.config.json`，**不要停下来让用户手写 JSON**：直接根据目录名、HTML `<title>`、README 或用户一句话自动拟定标题、简介和版本号，并在第 3 步统一确认。
+
+### 第 2 步：确定目标平台（一键预设 / 按需多选）+ 自动补装缺失 CLI
+
+1. 若用户说了“全部发布”→ 用 `--preset all`；说了“国内 H5 全发”→ `--preset cn-h5`；说了“出海”→ `--preset global`；点了具体平台名→ 映射到 `--platforms`。
+2. 若用户未指定平台，列出与当前工程兼容的平台和推荐预设（详见 [references/platform-matrix.md](./references/platform-matrix.md)），让用户一次勾选确认。
+3. 如果所选平台中存在 `status: "needs_cli"` 且 `autoInstallSupported: true` 的官方 CLI（如 `toy`、`taptap-cli`、`douyin-interact-bridge-cli`、`interest-card-cli`）：
+   - 先用 `setup --platforms <ids> --json` 展示将执行的官方安装命令；
+   - 征得用户一句同意后，立刻执行 `setup --platforms <ids> --yes --json` **自动装齐所有官方 CLI**，并提示用户完成对应平台的浏览器登录授权（如 `toy login`、`taptap-cli auth login`、`douyin-interact-bridge-cli login --json`）。
+
+### 第 3 步：特殊平台深度适配委托
+
+- 选了 `douyin-xiaozhan` 且当前工程不是标准抖音产物（`detectedKind !== "douyin-xiaozhan-standard"`）：先按随 CLI 自动安装的 `douyin-interact-bridge-skill` 完成 Feed/详情拆页与双 DPR 无头自检。
+- 选了 `douyin-interest-card` 且工程根没有 `.dycard/project.json`：按随 CLI 自动安装的 `douyin-interest-card-cli` 走沙箱工程创建/拉取与审核流程，不要用普通 H5 ZIP 强塞。
+
+### 第 4 步：执行一键打包、CLI 预览上传，以及单次总确认后正式提审
+
+1. **先打通本地打包与草稿/预览上传（不正式送审）**：
+   ```bash
+   node <skill-dir>/scripts/publish.mjs run "<projectDir>" --platforms "<ids>" --out "<outDir>" --execute --json
+   ```
+   这一步会同步完成：
+   - 所有 Tier B / Tier C 平台的合规 ZIP 打包、清单生成和可视化 `<outDir>/launchpad.html` 一键发布台；
+   - 所有已登录 Tier A 平台的预览/草稿上传（Bilibili Toy 生成预览链接、TapTap 上传包体、抖音小站上传草稿、抖音兴趣卡跑 `publish check`、Roblox 上传 `Saved` 版本）。
+2. **仅需一次总确认，即可正式送审全部 CLI 平台**：
+   把本次将正式提交的平台名单、作品标题、简介、版本号和封面路径集中展示给用户确认；用户确认后执行：
+   ```bash
+   node <skill-dir>/scripts/publish.mjs run "<projectDir>" --platforms "<ids>" --out "<outDir>" --execute --confirm-submit --json
+   ```
+
+### 第 5 步：无 CLI 网页平台的最后一公里收口（浏览器辅助 / Launchpad）
+
+对于没有公开上传 CLI 的网页平台（小红书小工具、YouTube Playables、Google Playground、腾讯游点灵、网易星匣、Unity Spark，以及未填 AppID 的 TapTap）：
+1. **如果当前 Agent 具备浏览器操作能力（Browser 工具）且用户希望代填**：
+   - 打开该平台 `portalUrl`，若未登录则请用户在浏览器里自行完成账号登录（绝不索要密码、绝不绕过验证码）；
+   - 登录后自动填入标题、简介，上传 `<outDir>/<platformId>/` 里已打好的标准 ZIP 与封面图；
+   - 在最终「发布 / 提交审核」按钮前暂停，交由用户确认后点击提交。
+2. **如果当前 Agent 无浏览器工具，或用户选择自己点**：
+   - 执行 `node <skill-dir>/scripts/publish.mjs open "<outDir>"` 打开本地 **`launchpad.html` 一键发布台**，每个平台自带“打开官方后台”直达按钮与“一键复制 ZIP 路径 / 标题 / 简介”按钮。
+
+最后读取 `<outDir>/publish-report.json`，按平台逐条汇报真实结果（已提审、已上传草稿、已打包待网页点提交、缺登录/环境变量、不兼容及具体原因），绝不把打包成功写成已上线。
+
+---
+
+## 按需查阅的参考手册
+
+- [references/platform-matrix.md](./references/platform-matrix.md)：13 平台分级矩阵与 7 组一键预设。
+- [references/cli-adapters.md](./references/cli-adapters.md)：Tier A 官方 CLI/API 实测参数与授权细节。
+- [references/package-and-handoff.md](./references/package-and-handoff.md)：Tier B 打包体检项与 Tier C 工作台交接规范。

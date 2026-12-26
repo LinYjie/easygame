@@ -1,0 +1,95 @@
+# AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
+
+**简体中文** | [English](./README.en.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#环境要求)
+
+装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **13 个主流国内外平台**——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
+
+---
+
+## 30 秒安装（一行命令）
+
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex
+```
+
+### macOS / Linux
+```bash
+curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash
+```
+
+> 也可以先 `git clone https://github.com/paipiange2/ai-minigame-publisher.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
+> 脚本会自动安装到 `~/.agents/skills/ai-minigame-publisher`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/ai-minigame-publisher`）。
+
+---
+
+## 安装后怎么用（零配置）
+
+在任意小游戏工程目录里打开你的 AI Agent，直接用自然语言说：
+
+- **“一键发布我的小游戏”**
+- **“帮我选 Bilibili Toy、TapTap Play 和小红书小工具发布”**
+- **“先帮我把缺的官方发布 CLI 自动装好”**
+- **“先打包全部平台并打开一键发布台”**
+
+Agent 会自动完成：
+1. **识别项目**：自动检测 H5 / Canvas 2D / Three.js / 抖音工程 / Roblox `.rbxl` / Meta `.apk` / Godot / Cocos / Laya。
+2. **体检与自动补装**：查清本机缺哪些官方 CLI，经你同意后自动安装。
+3. **预览上传 + 二次确认门禁**：先打包和上传预览/草稿，经你明确确认后才正式送审上线，绝不静默误发。
+4. **网页后台一键收口**：没有官方 CLI 的平台，自动打包标准 ZIP 并生成 `launchpad.html`（一键复制标题/简介/ZIP 路径并直达后台），也支持 Agent 浏览器辅助上传。
+
+---
+
+## 支持的 13 个平台
+
+| 档位 | 平台 | 自动化能力 |
+| :--- | :--- | :--- |
+| **Tier A：官方 CLI / API 自动直发（7 个）** | **抖音小站**、**抖音兴趣卡**、**Bilibili Toy**、**TapTap Maker**、**TapTap Play**、**Roblox Build**、**Meta Horizon**（原生 APK） | 支持官方 CLI / Open Cloud API 自动校验、打包、预览上传与确认后提审 |
+| **Tier B：自动打合规包 + 浏览器/一键台（3 个）** | **小红书小工具**、**YouTube Playables Builder**、**Google Playground** | 自动扫描外链与 SDK 告警、过滤脏文件打出标准 ZIP，配 `launchpad.html` 一键上传 |
+| **Tier C：云端工作台交接包（3 个）** | **腾讯游点灵**、**网易星匣**、**Unity Spark** | 自动生成源码归档与导入清单（`HANDOFF_GUIDE.md`），通过 `launchpad.html` 直达工作台 |
+
+内置 7 组一键预设（`--preset`）：`all`（全部 13 个）、`cli-auto`（7 个官方直发）、`cn-h5`（国内 H5）、`global`（海外出海）、`traffic-viral`（强裂变流量）、`monetize-ads`（广告变现）、`story-narrative`（剧情互动）。
+
+---
+
+## 命令行直接使用（可选）
+
+除了让 AI Agent 调用，你也可以直接运行内置的零依赖 Node.js 编排器（先拿仓库自带的示例小游戏 `examples/demo-h5` 试跑）：
+
+```bash
+# 查看全部 13 个平台与 7 组预设
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
+
+# 检查本机官方 CLI 与环境变量就绪状态
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
+
+# 一键补装缺失的官方 CLI（先预览，加 --yes 执行）
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
+
+# 用自带示例小游戏试跑全平台打包，并打开一键发布台
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# 按需选择平台上传预览/草稿（不正式送审）
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,douyin-xiaozhan" --execute
+
+# 经人工确认后正式提审/上线
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,douyin-xiaozhan" --execute --confirm-submit
+```
+
+---
+
+## 环境要求与安全说明
+
+- **环境要求**：仅需 **Node.js 18+**，无任何第三方 npm 依赖。
+- **隐私与凭证安全**：
+  - 本技能**不收集、不上传、不硬编码**任何账号密码、Cookie 或 API 密钥。
+  - CLI 平台登录统一走各平台官方 OAuth / 扫码流程；API 平台（如 Roblox、Meta）仅从本地环境变量（`ROBLOX_API_KEY`、`META_APP_ID`、`META_APP_SECRET`）读取。
+  - 打包器默认自动排除 `.env*`、`.git`、`node_modules`、`publish.config.json` 等敏感或临时文件，防止密钥被打进游戏包。
+- **免责声明**：本工具仅编排各平台官方 CLI、公开 Open API 与本地标准打包，不绕过任何平台登录或审核机制；各平台名称与商标归对应厂商所有，上线规则与分成政策请以各平台官方最新公告为准。
+
+## License
+
+[MIT](./LICENSE)

@@ -1,0 +1,66 @@
+# Tier A 平台官方 CLI / Open API 适配器参考
+
+以下命令行参数均已按实测本机 CLI 输出（`--help` / `--help-json`）与官方文档核验，严禁编造未列出的参数。
+
+## 1. 抖音小站 (`douyin-xiaozhan`)
+
+- **官方 CLI**：`douyin-interact-bridge-cli`（安装时自动联动安装官方 `douyin-interact-bridge-skill`）
+- **一键安装**：`node <skill-dir>/scripts/publish.mjs setup --platforms douyin-xiaozhan --yes`
+  - Windows：`irm https://creator.douyin.com/doubridge/interact_bridge_cli/install.ps1 | iex`
+  - macOS / Linux：`curl -fsSL https://creator.douyin.com/doubridge/interact_bridge_cli/install.sh | bash`
+- **登录授权**：`douyin-interact-bridge-cli login --json`（退出码 `4` 表示未登录或过期）。
+- **执行链路**：
+  1. `douyin-interact-bridge-cli check <dir> --json`
+  2. `douyin-interact-bridge-cli pack <dir> --json`（PC 端用 `pack-pc`）
+  3. `douyin-interact-bridge-cli upload <dir> [--title ...] [--cover ...] --json`（存在旧 `state.json` 时防静默覆盖）
+  4. 仅用户二次确认后：`douyin-interact-bridge-cli publish <dir> --json`（退出码 `7` 代表成功拉起网页投稿页）。
+
+## 2. 抖音兴趣卡 (`douyin-interest-card`)
+
+- **官方 CLI**：`interest-card-cli`（安装时自动联动安装官方 `douyin-interest-card-cli`）
+- **一键安装**：`node <skill-dir>/scripts/publish.mjs setup --platforms douyin-interest-card --yes`
+  - 原始命令：`npx -y @open-dy/interest-card-cli@beta install --json`
+- **登录授权**：`interest-card-cli login --platform creator --json`（把返回的 `data.userMessage` 完整发给用户点击确认）。
+- **执行链路**（工程根须有 `.dycard/project.json`）：
+  1. `interest-card-cli upgrade --check --json`
+  2. `interest-card-cli push --message "<摘要>" --json`
+  3. `interest-card-cli verify --json`
+  4. `interest-card-cli publish check --json`
+  5. 仅用户二次确认后：`interest-card-cli publish submit --type card --json`
+
+## 3. Bilibili Toy (`bilibili-toy`)
+
+- **官方 CLI**：`toy`（实测版本 `v0.9.0`，Windows 默认安装于 `%LOCALAPPDATA%\Programs\toy\toy.exe`）
+- **一键安装**：`node <skill-dir>/scripts/publish.mjs setup --platforms bilibili-toy --yes`
+  - Windows：`irm https://boss.hdslb.com/toy-cli/toy/install.ps1 | iex`
+  - macOS / Linux：`curl -fsSL https://boss.hdslb.com/toy-cli/toy/install.sh | bash`
+- **登录检查与授权**：`toy whoami --json` / `toy login`
+- **执行链路**（实测参数）：
+  - 入口 `index.html` 解压后须 `<= 1MB`，包内图片单边 `< 10000px`。
+  - 预览上传（不送审）：`toy create <path> --category GAME [--title ...] [--poster ...] [--visibility link-only|public] --json`
+  - 确认后正式送审：`toy create <path> --category GAME ... --yes --json`
+  - 更新已有作品：`toy update [id] <path> ... [--yes] --json`
+
+## 4. TapTap Maker (`taptap-maker`) 与 TapTap Play (`taptap-play`)
+
+- **官方 CLI**：`taptap-cli`（`@taptap/cli`）
+- **一键安装**：`node <skill-dir>/scripts/publish.mjs setup --platforms taptap-maker --yes`（执行 `npm install -g @taptap/cli`）
+- **登录与体检**：`taptap-cli auth login` / `taptap-cli doctor` / `taptap-cli overview`
+- **实测路径约束**：`upload-mini-app-package` 与 `upload-h5-package` 强制要求包文件路径位于**当前工作目录内**（禁止绝对路径或 `..` 越界），`publish.mjs` 会自动把 `cwd` 切到产物目录并传入相对文件名。
+- **执行链路**：
+  - `taptap-maker`：`taptap-cli upload-mini-app-package <zipName> --dev-id <devId> --app-id <appId> [--dry-run | --yes] --json`
+  - `taptap-play`：`taptap-cli upload-h5-package <zipName> --dev-id <devId> --app-id <appId> [--screen-orientation 0|1] [--dry-run | --yes] --json`
+  - 正式提审（仅二次确认后）：`taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data '{"release_schedule":{"kind":"immediate"}}' --yes --json`
+  - 若尚未填写 `devId`/`appId`，编排器自动保留标准 ZIP 并在 `launchpad.html` 提供一键打开 TapTap 开发者中心上传。
+
+## 5. Roblox Build (`roblox-build`)
+
+- **官方接口**：Roblox Open Cloud Place Publishing API（内置于 `publish.mjs`，无需安装额外 CLI）
+  - `POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType={Saved|Published}`
+  - Header：`x-api-key: $ROBLOX_API_KEY`，`Content-Type: application/octet-stream`
+- **安全门禁**：`--execute` 默认 `versionType=Saved`；仅 `--execute --confirm-submit` 才传 `versionType=Published`。
+
+## 6. Meta Horizon (`meta-horizon`)
+
+- **原生 APK 模式**：`ovr-platform-util upload-gear-build --app_id $META_APP_ID --app_secret $META_APP_SECRET --apk <path> --channel <alpha|beta|rc|prod> --notes "<notes>"`
+- **H5 / 创意原型模式**：自动切换为 Horizon Create 交接包 + `launchpad.html` 一键跳转工作台。

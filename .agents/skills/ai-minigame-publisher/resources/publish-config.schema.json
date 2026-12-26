@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Mini-Game Multi-Platform Publish Config",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "游戏/作品标题（抖音小站限 1-30 字，抖音兴趣卡限 4-20 字符）"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "一句话玩法简介（抖音兴趣卡要求 20-120 字）"
+    },
+    "cover": {
+      "type": "string",
+      "description": "相对项目根目录或绝对路径的封面图（PNG/JPG）"
+    },
+    "version": {
+      "type": "string",
+      "description": "当前构建版本号，如 1.0.0"
+    },
+    "entryDir": {
+      "type": "string",
+      "description": "可选：待打包的构建产物子目录（例如 dist 或 build）；省略时打包项目根目录"
+    },
+    "exclude": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "打包时额外排除的文件或目录名"
+    },
+    "platforms": {
+      "type": "object",
+      "description": "按平台 ID 填写的可选平台专属参数（切勿写入 API Key 或 Secret，密钥统一放环境变量）",
+      "properties": {
+        "douyin-xiaozhan": {
+          "type": "object",
+          "properties": {
+            "taskId": { "type": "string" },
+            "pcMode": { "type": "boolean" },
+            "firstScreen": { "type": "string" }
+          }
+        },
+        "douyin-interest-card": {
+          "type": "object",
+          "properties": {
+            "projectId": { "type": "string" },
+            "scenes": {
+              "type": "array",
+              "items": { "enum": ["sidebar", "feed", "search"] }
+            }
+          }
+        },
+        "bilibili-toy": {
+          "type": "object",
+          "properties": {
+            "mode": { "enum": ["create", "update"] },
+            "extraArgs": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "taptap-maker": {
+          "type": "object",
+          "properties": {
+            "devId": { "type": "string" },
+            "appId": { "type": "string" }
+          }
+        },
+        "taptap-play": {
+          "type": "object",
+          "properties": {
+            "devId": { "type": "string" },
+            "appId": { "type": "string" }
+          }
+        },
+        "roblox-build": {
+          "type": "object",
+          "properties": {
+            "universeId": { "type": "string" },
+            "placeId": { "type": "string" },
+            "placeFile": { "type": "string" }
+          }
+        },
+        "meta-horizon": {
+          "type": "object",
+          "properties": {
+            "apkPath": { "type": "string" },
+            "channel": { "type": "string" },
+            "releaseNotes": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

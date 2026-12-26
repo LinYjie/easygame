@@ -1,0 +1,23 @@
+# Local test runs & generated outputs
+runs/
+dist/
+dist-publish/
+tmp/
+*.log
+
+# Secrets & local configs (never commit real keys or personal IDs)
+.env
+.env.*
+publish.config.json
+!examples/**/publish.config.json
+!publish.config.example.json
+
+# Platform CLI runtime state
+.douyin-interact-bridge-cli/
+.dycard/
+
+# Dependencies & OS noise
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,97 @@
+# AI Mini-Game Multi-Platform Publisher Skill (`ai-minigame-publisher`)
+
+[简体中文](./README.md) | **English**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements)
+
+An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 13 platforms** in one command—or pick any subset on demand.
+
+It automatically detects your project type, installs missing official platform CLIs, validates and builds clean ZIP packages, uploads via official CLIs / Open Cloud APIs with a two-step confirmation gate, and generates an offline visual publish dashboard (`launchpad.html`) for web-only portals.
+
+---
+
+## 30-Second Install
+
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex
+```
+
+### macOS / Linux
+```bash
+curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash
+```
+
+> You can also `git clone https://github.com/paipiange2/ai-minigame-publisher.git` and run `install.ps1` / `install.sh` offline.
+> Installs into `~/.agents/skills/ai-minigame-publisher` (and mirrors into `~/.claude/skills/ai-minigame-publisher` when `~/.claude` exists).
+
+---
+
+## Zero-Config Usage with Your AI Agent
+
+Open your AI Agent inside any mini-game project folder and simply ask:
+
+- **"Publish my mini-game to all compatible platforms"**
+- **"Publish to Bilibili Toy, TapTap Play, and YouTube Playables"**
+- **"Install any missing official publishing CLIs first"**
+- **"Package for all platforms and open the launchpad"**
+
+The skill automatically:
+1. **Inspects the project** (HTML5 / Canvas 2D / Three.js / Douyin packages / Roblox `.rbxl` / Meta `.apk` / Godot / Cocos / Laya).
+2. **Checks & installs official CLIs** via `setup --yes` after your approval.
+3. **Protects live releases**: defaults to dry-run / preview upload (`--execute`) and only submits for public review when you explicitly confirm (`--confirm-submit`).
+4. **Bridges web-only portals**: produces validated ZIP archives and a local `launchpad.html` with one-click Copy buttons + direct portal links (or browser-assisted form filling when your agent has a browser tool).
+
+---
+
+## Supported 13 Platforms
+
+| Tier | Platforms | Automation Mode |
+| :--- | :--- | :--- |
+| **Tier A: Official CLI / Open API (7)** | **Douyin Xiaozhan**, **Douyin Interest Card**, **Bilibili Toy**, **TapTap Maker**, **TapTap Play**, **Roblox Build** (Open Cloud API), **Meta Horizon** (`.apk` via `ovr-platform-util`) | Automated check, package, preview upload, and confirmed submission |
+| **Tier B: Validated ZIP + Launchpad / Browser Assist (3)** | **Xiaohongshu Widget**, **YouTube Playables Builder**, **Google Playground** | Scans external URLs & SDK hooks (`ytgame`), builds clean ZIPs + `launchpad.html` |
+| **Tier C: Studio Handoff Bundle (3)** | **Tencent Youdianling (CraftBuddy)**, **NetEase Xingxia**, **Unity Spark** | Generates clean source archive + `HANDOFF_GUIDE.md` + portal shortcut |
+
+Built-in presets (`--preset`): `all`, `cli-auto`, `cn-h5`, `global`, `traffic-viral`, `monetize-ads`, `story-narrative`.
+
+---
+
+## Direct CLI Usage (Optional)
+
+Try it immediately with the included `examples/demo-h5` sample game:
+
+```bash
+# List all 13 platforms and 7 presets
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
+
+# Check installed CLIs and environment variables
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
+
+# Auto-install missing official CLIs
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
+
+# Pack all platforms for the demo game and open launchpad.html
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# Upload preview / draft to selected platforms (does NOT submit live)
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,youtube-playables" --execute
+
+# Submit for review / publish live after explicit confirmation
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play" --execute --confirm-submit
+```
+
+---
+
+## Requirements & Security
+
+- **Requirements**: **Node.js 18+** only, zero external npm packages.
+- **Privacy & Credentials**:
+  - No passwords, cookies, or API keys are ever stored or hard-coded in this repository.
+  - CLI platforms use their own official OAuth / QR login flows; API platforms read secrets strictly from environment variables (`ROBLOX_API_KEY`, `META_APP_ID`, `META_APP_SECRET`).
+  - The built-in ZIP packager automatically excludes `.env*`, `.git`, `node_modules`, and `publish.config.json`.
+- **Disclaimer**: This tool orchestrates official CLIs, documented Open APIs, and standard local packaging without bypassing platform authentication or review gates. All platform names and trademarks belong to their respective owners.
+
+## License
+
+[MIT](./LICENSE)
