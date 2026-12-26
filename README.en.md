@@ -34,7 +34,16 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 ```
 
 > You can also `git clone https://github.com/paipiange2/ai-minigame-publisher.git` and run `install.ps1` / `install.sh` offline.
+> If GitHub download is slow in your region, set `GITHUB_PROXY` (or let the script auto-fallback to `git clone`).
 > Installs into `~/.agents/skills/ai-minigame-publisher` (and mirrors into `~/.claude/skills/ai-minigame-publisher` when `~/.claude` exists).
+
+---
+
+## Visual Launchpad Preview (`launchpad.html`)
+
+Every `pack` or `run` generates an offline visual dashboard with one-click copy buttons and direct portal links:
+
+![AI Mini-Game Publisher Launchpad Preview](./docs/assets/launchpad-preview.png)
 
 ---
 
@@ -81,8 +90,14 @@ node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
 # Auto-install missing official CLIs
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
 
+# Scan a parent folder containing multiple mini-game subprojects
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs scan ./my-games-folder
+
 # Pack all platforms for the demo game and open launchpad.html
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# Dry-run / create a new TapTap draft app to obtain an appId
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <devId>
 
 # Upload preview / draft to selected platforms (does NOT submit live)
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,youtube-playables" --execute

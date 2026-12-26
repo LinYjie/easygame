@@ -27,7 +27,9 @@ node <skill-dir>/scripts/publish.mjs <command> [args...]
 | `list [--json]` | 列出全部 13 个平台及 7 组一键发布预设（`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
 | `doctor [--platforms a,b \| --preset name] [--json]` | 体检本机官方 CLI、配套技能及环境变量是否就绪（不打印密钥明文） |
 | `setup [--platforms a,b \| --preset name] [--yes] [--json]` | **一键自动补装**缺失的官方 CLI（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap CLI）；不带 `--yes` 只打印安装计划，加 `--yes` 自动安装并复检 |
-| `inspect <projectDir> [--json]` | 自动探测游戏工程类型、入口文件、包体大小、外链风险和兼容平台 |
+| `scan <rootDir> [--depth 2] [--json]` | 递归扫描多项目父目录（如存放多个小游戏的文件夹），自动列出全部可发布子工程及兼容平台数 |
+| `inspect <projectDir> [--json]` | 自动探测游戏工程类型、入口文件、包体大小、外链风险和兼容平台（若传入父目录也会自动回传子工程列表） |
+| `create-taptap-draft <projectDir> --dev-id <id> [--yes] [--json]` | 调用实测过的 `taptap-cli game:create --data @file.json` 干跑或正式创建 TapTap 游戏草稿拿到新 `appId` |
 | `plan <projectDir> (--platforms \| --preset) [--out dir] [--json]` | 只读预览发布计划 |
 | `pack <projectDir> (--platforms \| --preset) [--out dir] [--open] [--json]` | 批量打包合规 ZIP + 交接包 + 生成可视化 `launchpad.html` 一键发布台 |
 | `run <projectDir> (--platforms \| --preset) [--out dir] [--execute] [--confirm-submit] [--open] [--json]` | 统一发布入口（默认规划打包；`--execute` 上传草稿/预览；`--confirm-submit` 正式提审/上线） |

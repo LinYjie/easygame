@@ -2,7 +2,7 @@
 /**
  * AI Mini-Game Multi-Platform Publisher Orchestrator
  * Zero external dependencies (Node.js 18+ built-ins only).
- * Supports: list | doctor | setup | inspect | plan | pack | run | open
+ * Supports: list | doctor | setup | scan | inspect | plan | pack | run | open | create-taptap-draft
  */
 
 import fs from "node:fs";
@@ -466,6 +466,14 @@ function inspectProject(projectDir, config = {}) {
     warnings.push(`入口 index.html 体积 ${(indexHtmlBytes / (1024 * 1024)).toFixed(2)} MB，超过 Bilibili Toy 的 1 MB 限制。`);
   }
 
+  if (detectedKind === "unknown") {
+    warnings.push("当前目录未直接识别出标准入口，请检查是否选择了包含多个子项目的父目录（可运行 `scan <目录>` 自动发现子工程）。");
+  }
+
+  const discoveredSubprojects = detectedKind === "unknown"
+    ? scanDirectoryForProjects(absDir, { maxDepth: 2, includeSelf: false })
+    : [];
+
   return {
     projectDir: absDir,
     effectiveRoot,
@@ -484,8 +492,102 @@ function inspectProject(projectDir, config = {}) {
       externalUrlSamples: Array.from(externalUrls).slice(0, 8)
     },
     compatiblePlatforms,
+    discoveredSubprojects,
     warnings
   };
+}
+
+function quickDetectDirKind(dirPath) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dirPath);
+  } catch {
+    return null;
+  }
+  const set = new Set(entries);
+  if (fs.existsSync(path.join(dirPath, ".dycard", "project.json"))) {
+    return { detectedKind: "douyin-interest-card", entryFile: ".dycard/project.json" };
+  }
+  if (set.has("game.js") && set.has("game.json") && set.has("project.config.json")) {
+    return { detectedKind: "douyin-xiaozhan-standard", entryFile: "game.js" };
+  }
+  const rbxl = entries.find((f) => f.endsWith(".rbxl") || f.endsWith(".rbxlx"));
+  if (rbxl) return { detectedKind: "roblox-place", entryFile: rbxl };
+  const apk = entries.find((f) => f.endsWith(".apk"));
+  if (apk) return { detectedKind: "meta-apk", entryFile: apk };
+  if (set.has("project.godot")) return { detectedKind: "godot", entryFile: "project.godot" };
+  const laya = entries.find((f) => f.endsWith(".laya"));
+  if (laya) return { detectedKind: "laya", entryFile: laya };
+  if (fs.existsSync(path.join(dirPath, "ProjectSettings", "ProjectVersion.txt"))) {
+    return { detectedKind: "unity", entryFile: "ProjectSettings/ProjectVersion.txt" };
+  }
+  if (set.has("index.html")) return { detectedKind: "h5-web", entryFile: "index.html" };
+  return null;
+}
+
+function scanDirectoryForProjects(rootDir, { maxDepth = 2, includeSelf = true } = {}) {
+  const absRoot = path.resolve(rootDir);
+  if (!fs.existsSync(absRoot) || !fs.statSync(absRoot).isDirectory()) {
+    throw new Error(`扫描目录不存在或不是目录：${absRoot}`);
+  }
+  const skipDirs = new Set([
+    ...DEFAULT_EXCLUDES,
+    "runs",
+    "dist",
+    "build",
+    "assets",
+    "assets-src",
+    "share",
+    ".agents",
+    ".claude",
+    ".cursor",
+    ".trae",
+    ".workbuddy",
+    ".github",
+    "docs"
+  ]);
+  const registry = loadRegistry();
+  const found = [];
+
+  function walk(dir, depth) {
+    if (includeSelf || depth > 0) {
+      const detected = quickDetectDirKind(dir);
+      if (detected) {
+        const files = collectFiles(dir);
+        const totalBytes = files.reduce((s, f) => s + f.size, 0);
+        const compatible = registry.platforms
+          .filter((p) => p.acceptedProjectKinds.includes(detected.detectedKind))
+          .map((p) => p.id);
+        found.push({
+          projectDir: dir,
+          relativePath: path.relative(absRoot, dir) || ".",
+          detectedKind: detected.detectedKind,
+          entryFile: detected.entryFile,
+          fileCount: files.length,
+          totalSizeMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
+          compatibleCount: compatible.length,
+          compatiblePlatforms: compatible
+        });
+        return; // Don't recurse inside an already-detected project
+      }
+    }
+    if (depth >= maxDepth) return;
+    let subEntries;
+    try {
+      subEntries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    subEntries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const ent of subEntries) {
+      if (!ent.isDirectory()) continue;
+      if (skipDirs.has(ent.name) || ent.name.startsWith(".")) continue;
+      walk(path.join(dir, ent.name), depth + 1);
+    }
+  }
+
+  walk(absRoot, 0);
+  return found;
 }
 
 // ============================================================================
@@ -1418,13 +1520,70 @@ async function main() {
         "  node publish.mjs list [--json]",
         "  node publish.mjs doctor [--platforms a,b | --preset name] [--json]",
         "  node publish.mjs setup  [--platforms a,b | --preset name] [--yes] [--json]",
+        "  node publish.mjs scan <rootDir> [--depth 2] [--json]",
         "  node publish.mjs inspect <projectDir> [--config file] [--json]",
         "  node publish.mjs plan <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--json]",
         "  node publish.mjs pack <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--open] [--json]",
         "  node publish.mjs run  <projectDir> [--platforms a,b | --preset name] [--config file] [--out dir] [--execute] [--confirm-submit] [--open] [--json]",
-        "  node publish.mjs open <outDir>"
+        "  node publish.mjs open <outDir>",
+        "  node publish.mjs create-taptap-draft <projectDir> --dev-id <id> [--title <name>] [--category casual] [--package-type h5] [--yes] [--json]"
       ].join("\n"));
       process.exit(0);
+    }
+
+    if (command === "scan") {
+      const rootDir = positionals[0] || process.cwd();
+      const maxDepth = Math.max(1, Math.min(5, Number(flags.depth) || 2));
+      const projects = scanDirectoryForProjects(rootDir, { maxDepth, includeSelf: true });
+      const report = { ok: true, rootDir: path.resolve(rootDir), maxDepth, count: projects.length, projects };
+      if (asJson) {
+        console.log(JSON.stringify(report, null, 2));
+      } else {
+        console.log(`扫描目录: ${report.rootDir}（最大深度 ${maxDepth}，共发现 ${projects.length} 个可发布工程）\n`);
+        for (const p of projects) {
+          console.log(`- ${p.relativePath.padEnd(28)} ${p.detectedKind.padEnd(22)} ${String(p.totalSizeMB + " MB").padEnd(10)} 兼容 ${p.compatibleCount} 平台`);
+        }
+      }
+      process.exit(0);
+    }
+
+    if (command === "create-taptap-draft") {
+      const targetDir = positionals[0];
+      if (!targetDir) throw new Error("缺少参数 <projectDir>。");
+      const absDir = path.resolve(targetDir);
+      const { data: cfg } = loadProjectConfig(absDir, flags.config);
+      const devId = String(flags["dev-id"] || cfg.platforms?.["taptap-play"]?.devId || cfg.platforms?.["taptap-maker"]?.devId || "").trim();
+      if (!/^\d+$/.test(devId)) {
+        throw new Error("缺少合法数字 --dev-id（可先执行 `taptap-cli overview` 查看开发者 ID）。");
+      }
+      const tapBin = resolveBinary("taptap-cli");
+      if (!tapBin) {
+        throw new Error("未找到 taptap-cli，请先执行 `node publish.mjs setup --platforms taptap-play --yes`。");
+      }
+      const title = String(flags.title || cfg.title || path.basename(absDir)).trim();
+      const category = String(flags.category || "casual").trim();
+      const packageType = String(flags["package-type"] || "h5").trim();
+      const executeYes = Boolean(flags.yes);
+      const tmpPayloadDir = fs.mkdtempSync(path.join(os.tmpdir(), "taptap-draft-"));
+      const payloadName = "create-app.json";
+      fs.writeFileSync(
+        path.join(tmpPayloadDir, payloadName),
+        JSON.stringify({ title, category, developer_role: "developer", package_type: packageType }),
+        "utf8"
+      );
+      const args = ["game:create", "--dev-id", devId, "--data", `@${payloadName}`, executeYes ? "--yes" : "--dry-run", "--json"];
+      const res = runCommandSafe(tapBin, args, { cwd: tmpPayloadDir, timeoutMs: 60000 });
+      try { fs.rmSync(tmpPayloadDir, { recursive: true, force: true }); } catch { /* ignore */ }
+      let parsed = null;
+      try { parsed = JSON.parse(res.stdout); } catch { /* ignore */ }
+      const out = { ok: res.exitCode === 0, executed: executeYes, devId, title, category, packageType, exitCode: res.exitCode, response: parsed || res.stdout || res.stderr };
+      if (asJson) {
+        console.log(JSON.stringify(out, null, 2));
+      } else {
+        console.log(`TapTap 建草稿 (${executeYes ? "LIVE" : "DRY-RUN"}) | devId=${devId} | title=${title} | exit=${res.exitCode}`);
+        console.log(res.stdout || res.stderr);
+      }
+      process.exit(res.exitCode === 0 ? 0 : 1);
     }
 
     if (command === "list") {

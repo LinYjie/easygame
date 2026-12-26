@@ -32,7 +32,16 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 ```
 
 > 也可以先 `git clone https://github.com/paipiange2/ai-minigame-publisher.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
+> 如果国内直连 GitHub 较慢，可先设置加速镜像前缀（例如 PowerShell：`$env:GITHUB_PROXY="https://ghfast.top/"`；macOS/Linux：`GITHUB_PROXY=https://ghfast.top/`），下载失败时也会自动回退 `git clone`。
 > 脚本会自动安装到 `~/.agents/skills/ai-minigame-publisher`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/ai-minigame-publisher`）。
+
+---
+
+## 可视化一键发布台预览（`launchpad.html`）
+
+每次执行打包或发布都会自动生成离线可用的 `launchpad.html`，支持一键复制标题/简介/ZIP 路径并直达各平台官方后台：
+
+![AI 小游戏多平台一键发布台预览](./docs/assets/launchpad-preview.png)
 
 ---
 
@@ -79,8 +88,14 @@ node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor
 # 一键补装缺失的官方 CLI（先预览，加 --yes 执行）
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
 
+# 扫描包含多个小游戏的父目录，自动发现全部可发布子工程
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs scan ./my-games-folder
+
 # 用自带示例小游戏试跑全平台打包，并打开一键发布台
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+
+# TapTap 首次发布时一键干跑 / 创建新游戏草稿拿 appId
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <你的devId>
 
 # 按需选择平台上传预览/草稿（不正式送审）
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,douyin-xiaozhan" --execute

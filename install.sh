@@ -4,6 +4,10 @@ set -euo pipefail
 SKILL_NAME="ai-minigame-publisher"
 REPO="${REPO:-paipiange2/ai-minigame-publisher}"
 BRANCH="${BRANCH:-main}"
+PROXY="${GITHUB_PROXY:-}"
+if [ -n "$PROXY" ]; then
+  PROXY="${PROXY%/}/"
+fi
 
 SOURCE_DIR=""
 TEMP_DIR=""
@@ -24,9 +28,17 @@ fi
 
 if [ -z "$SOURCE_DIR" ]; then
   TEMP_DIR="$(mktemp -d)"
-  URL="https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz"
+  URL="${PROXY}https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz"
   echo "Downloading $URL ..."
-  curl -fsSL "$URL" | tar -xz -C "$TEMP_DIR"
+  if ! curl -fsSL --connect-timeout 20 --max-time 60 "$URL" | tar -xz -C "$TEMP_DIR"; then
+    echo "Archive download failed; trying git clone fallback..." >&2
+    if command -v git >/dev/null 2>&1; then
+      git clone --depth 1 --branch "$BRANCH" "${PROXY}https://github.com/$REPO.git" "$TEMP_DIR/cloned"
+    else
+      echo "Error: download failed. Set GITHUB_PROXY or git clone manually and run ./install.sh." >&2
+      exit 1
+    fi
+  fi
   SOURCE_DIR="$(find "$TEMP_DIR" -maxdepth 4 -type d -path "*/.agents/skills/$SKILL_NAME" | head -n 1)"
   if [ -z "$SOURCE_DIR" ] || [ ! -f "$SOURCE_DIR/SKILL.md" ]; then
     echo "Error: failed to locate .agents/skills/$SKILL_NAME in archive." >&2

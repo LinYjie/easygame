@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Syntax check scripts
         shell: bash
@@ -24,11 +24,12 @@ jobs:
           node --check .agents/skills/ai-minigame-publisher/scripts/publish.mjs
           node --check .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
 
-      - name: Verify CLI list, doctor, inspect, and pack on demo game
+      - name: Verify CLI list, doctor, scan, inspect, and pack on demo game
         shell: bash
         run: |
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json > /dev/null
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json > /dev/null
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs scan examples --json
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect examples/demo-h5 --json
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs pack examples/demo-h5 --preset all --out ./tmp-ci-out
 
