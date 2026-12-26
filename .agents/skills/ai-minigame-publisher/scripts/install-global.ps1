@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 
 $SkillSource = Split-Path -Parent $PSScriptRoot
 $SkillName = Split-Path -Leaf $SkillSource

@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 
 $SkillName = 'ai-minigame-publisher'
 $Repo = if ($env:REPO) { $env:REPO } else { 'paipiange2/ai-minigame-publisher' }
@@ -73,7 +73,7 @@ try {
 
     Write-Host ""
     Write-Host "Done! Open your AI Agent in any mini-game folder and say:"
-    Write-Host '  "一键发布我的小游戏"  /  "Publish my mini-game to selected platforms"'
+    Write-Host '  "Publish my mini-game to all compatible platforms" (or Chinese prompt in README)'
 } finally {
     if ($TempDir -and (Test-Path $TempDir)) {
         Remove-Item -Recurse -Force $TempDir
