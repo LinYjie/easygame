@@ -11,14 +11,22 @@ It automatically detects your project type, installs missing official platform C
 
 ---
 
-## 30-Second Install
+## 10-Second Install (Just Send One Sentence to Your AI Agent)
 
-### Windows (PowerShell)
+Copy and paste this sentence directly to your AI Agent (Antigravity, Claude Code, Codex, Cursor, etc.):
+
+```text
+Install the ai-minigame-publisher skill from https://github.com/paipiange2/ai-minigame-publisher by running install.ps1 (Windows) or install.sh (macOS/Linux), then run doctor to show which game platforms are ready.
+```
+
+### Or Install via Terminal
+
+#### Windows (PowerShell)
 ```powershell
 irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex
 ```
 
-### macOS / Linux
+#### macOS / Linux
 ```bash
 curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash
 ```

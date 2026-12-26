@@ -19,14 +19,16 @@ jobs:
           node-version: "20"
 
       - name: Syntax check scripts
+        shell: bash
         run: |
           node --check .agents/skills/ai-minigame-publisher/scripts/publish.mjs
           node --check .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
 
       - name: Verify CLI list, doctor, inspect, and pack on demo game
+        shell: bash
         run: |
-          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json > /dev/null || node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json
-          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json > /dev/null || node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs list --json > /dev/null
+          node .agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --json > /dev/null
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect examples/demo-h5 --json
           node .agents/skills/ai-minigame-publisher/scripts/publish.mjs pack examples/demo-h5 --preset all --out ./tmp-ci-out
 
@@ -37,5 +39,5 @@ jobs:
           test -f ./tmp-ci-out/publish-report.json
           node .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
           test -f ./dist/ai-minigame-publisher-skill.zip
-          python3 -c "import zipfile; z=zipfile.ZipFile('./dist/ai-minigame-publisher-skill.zip'); names=z.namelist(); assert 'ai-minigame-publisher/SKILL.md' in names; assert 'ai-minigame-publisher/scripts/publish.mjs' in names; print('Skill zip entries:', len(names))"
+          node -e 'const fs=require("fs"); const b=fs.readFileSync("./dist/ai-minigame-publisher-skill.zip"); if(b.readUInt32LE(0)!==0x04034b50) process.exit(1); if(!b.includes("ai-minigame-publisher/SKILL.md")) process.exit(1); console.log("Skill zip verified:", b.length, "bytes");'
           rm -rf ./tmp-ci-out

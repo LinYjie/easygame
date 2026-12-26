@@ -9,14 +9,22 @@
 
 ---
 
-## 30 秒安装（一行命令）
+## 10 秒安装（直接发一句话给 AI Agent）
 
-### Windows (PowerShell)
+不想开终端？把下面这句话**直接复制发给你的 AI Agent**（Antigravity、Claude Code、Codex、Cursor 等），它会自动识别你的系统并装好：
+
+```text
+帮我安装 GitHub 仓库 https://github.com/paipiange2/ai-minigame-publisher 里的 ai-minigame-publisher Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后帮我检查哪些游戏平台已就绪。
+```
+
+### 或者在终端一行命令安装
+
+#### Windows (PowerShell)
 ```powershell
 irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex
 ```
 
-### macOS / Linux
+#### macOS / Linux
 ```bash
 curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash
 ```
