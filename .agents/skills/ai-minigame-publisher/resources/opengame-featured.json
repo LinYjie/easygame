@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceRepo": "nexu-io/opengame",
+  "sourceBranch": "main",
+  "sourceLicense": "Apache-2.0",
+  "verifiedAt": "2026-12-30",
+  "categories": ["全部", "3D动作", "益智消除", "魔性解压", "塔防肉鸽", "模拟休闲"],
+  "templates": [
+    {
+      "slug": "skyline-courier",
+      "nameZh": "天际快递员 3D",
+      "titleEn": "Skyline Courier",
+      "category": "3D动作",
+      "tags": ["3D", "跑酷", "竞速"],
+      "summaryZh": "90 秒限时屋顶跑酷送快递，蹬墙跳与飞跃楼宇，适合海外出海与 B 站试玩。"
+    },
+    {
+      "slug": "apex-drift-3d",
+      "nameZh": "极速漂移 3D",
+      "titleEn": "Apex Drift 3D",
+      "category": "3D动作",
+      "tags": ["3D", "赛车", "漂移"],
+      "summaryZh": "爽快单手控弯 3D 漂移竞速，上手零门槛，适合 CrazyGames 与抖音小站。"
+    },
+    {
+      "slug": "giant-rush-3d",
+      "nameZh": "巨人冲刺 3D",
+      "titleEn": "Giant Rush 3D",
+      "category": "3D动作",
+      "tags": ["3D", "超休闲", "跑酷"],
+      "summaryZh": "经典收集同色小人变大撞飞 Boss 的 3D 跑酷玩法，3 秒看懂。"
+    },
+    {
+      "slug": "jump-jump-3d",
+      "nameZh": "跳一跳 3D",
+      "titleEn": "Jump Jump 3D",
+      "category": "3D动作",
+      "tags": ["3D", "蓄力跳", "国民级"],
+      "summaryZh": "长按蓄力、松手落柱的经典 3D 蓄力跳，天然适配微信与抖音碎片时间。"
+    },
+    {
+      "slug": "winter-skydive-3d",
+      "nameZh": "冬日跳伞 3D",
+      "titleEn": "Winter Skydive 3D",
+      "category": "3D动作",
+      "tags": ["3D", "跳伞", "躲避"],
+      "summaryZh": "高空穿环跳伞挑战，视觉冲击强，首屏吸睛率高。"
+    },
+    {
+      "slug": "tidebreaker",
+      "nameZh": "破浪快艇 3D",
+      "titleEn": "Tidebreaker",
+      "category": "3D动作",
+      "tags": ["3D", "快艇", "竞速"],
+      "summaryZh": "风暴群岛驾驶快艇跃浪躲礁，3D 水面质感出色，适合 itch.io 与 YouTube。"
+    },
+    {
+      "slug": "flappy-pixel-bird",
+      "nameZh": "像素飞鸟经典版",
+      "titleEn": "Flappy Pixel Bird",
+      "category": "3D动作",
+      "tags": ["街机", "像素", "魔性"],
+      "summaryZh": "一根手指点击穿越管道，最容易换皮成热点 IP 或粉丝梗图。"
+    },
+    {
+      "slug": "watermelon-merge-3d",
+      "nameZh": "3D 合成大西瓜",
+      "titleEn": "Mega Melon 3D",
+      "category": "益智消除",
+      "tags": ["3D", "合成", "爆款"],
+      "summaryZh": "3D 物理容器落果合成大西瓜，全球通吃，换皮成猫咪/萌宠/热梗极易爆量。"
+    },
+    {
+      "slug": "block-blast",
+      "nameZh": "方块爆破 8x8",
+      "titleEn": "Block Blast: Board Sweeper",
+      "category": "益智消除",
+      "tags": ["消除", "留存高", "出海爆款"],
+      "summaryZh": "海外畅销榜常客 8x8 拼图连消玩法，爽感拉满，极适合广告变现。"
+    },
+    {
+      "slug": "classic-2048-zen",
+      "nameZh": "禅意 2048",
+      "titleEn": "Classic 2048 Zen",
+      "category": "益智消除",
+      "tags": ["数字", "经典", "极简"],
+      "summaryZh": "丝滑动画的 4x4 滑动合成 2048，体积轻，零外链，适合全平台首发测试。"
+    },
+    {
+      "slug": "3d-mahjong",
+      "nameZh": "3D 物理麻将消消乐",
+      "titleEn": "3D Physics Mahjong",
+      "category": "益智消除",
+      "tags": ["3D", "麻将", "三消"],
+      "summaryZh": "从 3D 物理麻将堆里挑选配对消除，附带洗牌/撤回道具，中老年与休闲盘通杀。"
+    },
+    {
+      "slug": "water-sort-puzzle",
+      "nameZh": "彩色倒水实验室",
+      "titleEn": "Chroma Pour Lab",
+      "category": "益智消除",
+      "tags": ["排序", "强迫症福音", "益智"],
+      "summaryZh": "将试管中不同颜色液体倒入分类，极度解压，买量素材与信息流点击率高。"
+    },
+    {
+      "slug": "screw-puzzle",
+      "nameZh": "打螺丝大师",
+      "titleEn": "Screw Jam: Unbolt Everything",
+      "category": "益智消除",
+      "tags": ["拧螺丝", "热门品类", "益智"],
+      "summaryZh": "爆火的拆螺丝解亚克力板益智玩法，国内抖音/微信与海外变现都很强。"
+    },
+    {
+      "slug": "parking-jam-hero",
+      "nameZh": "挪车大作战",
+      "titleEn": "Parking Jam Hero",
+      "category": "益智消除",
+      "tags": ["挪车", "策略", "休闲"],
+      "summaryZh": "规划出车顺序疏通拥堵停车场，一看就懂、一玩停不下来。"
+    },
+    {
+      "slug": "sand-tetris",
+      "nameZh": "流沙俄罗斯方块",
+      "titleEn": "Sandfall Blocks",
+      "category": "益智消除",
+      "tags": ["物理流沙", "俄罗斯方块", "创意"],
+      "summaryZh": "落下的方块碎裂成彩色流沙，连通左右即消除，短视频传播效果极佳。"
+    },
+    {
+      "slug": "tetris-classic-pro",
+      "nameZh": "经典俄罗斯方块 Pro",
+      "titleEn": "Classic Tetris Pro",
+      "category": "益智消除",
+      "tags": ["经典", "街机", "复古"],
+      "summaryZh": "手感扎实、键鼠与触屏双适配的经典俄罗斯方块，全球无语言门槛。"
+    },
+    {
+      "slug": "cut-the-rope-mini",
+      "nameZh": "割绳子迷你版",
+      "titleEn": "Cut the Rope Mini",
+      "category": "益智消除",
+      "tags": ["物理", "割绳子", "益智"],
+      "summaryZh": "抓准物理摆动时机割断绳索吃星过关，适合全年龄段休闲渠道。"
+    },
+    {
+      "slug": "zuma-marble-blast",
+      "nameZh": "丛林祖玛弹珠",
+      "titleEn": "Zuma Marble Blast",
+      "category": "益智消除",
+      "tags": ["弹珠", "祖玛", "经典"],
+      "summaryZh": "旋转石像发射彩球连消，经典耐玩，海外门户留存表现稳定。"
+    },
+    {
+      "slug": "cyber-wooden-fish",
+      "nameZh": "赛博木鱼（功德+1）",
+      "titleEn": "Cyber Wooden Fish",
+      "category": "魔性解压",
+      "tags": ["解压", "热梗", "极易涨粉"],
+      "summaryZh": "敲击电子木鱼攒功德，支持换皮肤与自动敲击，B 站/抖音/小红书爆款基因。"
+    },
+    {
+      "slug": "save-the-dog",
+      "nameZh": "画线救狗狗",
+      "titleEn": "Save the Pup",
+      "category": "魔性解压",
+      "tags": ["画线", "物理", "广告爆款"],
+      "summaryZh": "一笔画物理护盾保护狗头撑过 10 秒蜜蜂攻击，短视频原生爆款题材。"
+    },
+    {
+      "slug": "life-restart-sim",
+      "nameZh": "人生重开模拟器",
+      "titleEn": "Life Restart Sim",
+      "category": "魔性解压",
+      "tags": ["文字模拟", "天赋抽卡", "强分享"],
+      "summaryZh": "抽天赋、配属性、逐年触发爆笑事件，极其适合用大模型改写成职场/修仙/朝代主题。"
+    },
+    {
+      "slug": "earn-100-million",
+      "nameZh": "先赚他一个亿",
+      "titleEn": "Earn 100 Million",
+      "category": "魔性解压",
+      "tags": ["倒买倒卖", "商战模拟", "魔性"],
+      "summaryZh": "低买高卖抓风口滚雪球冲刺一个亿，策略爽感强，天然适合改热点商品词库。"
+    },
+    {
+      "slug": "ceo-comeback-sim",
+      "nameZh": "霸总逆袭模拟器",
+      "titleEn": "CEO Comeback Sim",
+      "category": "魔性解压",
+      "tags": ["职场逆袭", "剧情抉择", "短剧感"],
+      "summaryZh": "底层打工人靠关键抉择一路逆袭当霸总，契合抖音小站与网易星匣受众。"
+    },
+    {
+      "slug": "daily-meme-quiz",
+      "nameZh": "每日热梗答题王",
+      "titleEn": "Daily Meme Quiz",
+      "category": "魔性解压",
+      "tags": ["答题", "热梗", "强裂变"],
+      "summaryZh": "快节奏流行文化与热梗挑战，换题库即可 1 分钟做出垂直圈层爆款。"
+    },
+    {
+      "slug": "hanzi-meme",
+      "nameZh": "汉字找梗王",
+      "titleEn": "Ink & Riddle",
+      "category": "魔性解压",
+      "tags": ["汉字脑洞", "水墨风", "中文爆款"],
+      "summaryZh": "水墨风汉字脑筋急转弯与拆字解谜，抖音与小红书本土辨识度极高。"
+    },
+    {
+      "slug": "super-stress-box",
+      "nameZh": "超级收纳解压盒",
+      "titleEn": "Super Stress Relief",
+      "category": "魔性解压",
+      "tags": ["收纳", "治愈", "女性向"],
+      "summaryZh": "轻量整理与解压小关卡合集，贴合小红书小工具与治愈类人群。"
+    },
+    {
+      "slug": "plants-vs-zombies",
+      "nameZh": "花园植物战僵尸",
+      "titleEn": "Garden vs Zombies",
+      "category": "塔防肉鸽",
+      "tags": ["塔防", "经典玩法", "策略"],
+      "summaryZh": "收阳光、种射手与坚果抵挡僵尸潮，极高认知度与关卡延展性。"
+    },
+    {
+      "slug": "archero-bow-legend",
+      "nameZh": "弓箭传说肉鸽",
+      "titleEn": "Archero Bow Legend",
+      "category": "塔防肉鸽",
+      "tags": ["肉鸽", "弹幕", "单手操作"],
+      "summaryZh": "走位停射、叠加弹射与多重箭技能，TapTap 与海外动作玩家最爱。"
+    },
+    {
+      "slug": "blade-spin-survivor",
+      "nameZh": "飞刀环绕幸存者",
+      "titleEn": "Blade Spin Survivor",
+      "category": "塔防肉鸽",
+      "tags": ["割草", "肉鸽", "解压"],
+      "summaryZh": "旋转飞刀与电锯环身割草清怪，单局 3 分钟爽点密集。"
+    },
+    {
+      "slug": "doomsday-survivor",
+      "nameZh": "末日幸存者割草",
+      "titleEn": "Doomsday Survivor",
+      "category": "塔防肉鸽",
+      "tags": ["丧尸", "割草", "单指摇杆"],
+      "summaryZh": "单指摇杆穿梭尸潮自动射击进化武器，广告激励点非常自然。"
+    },
+    {
+      "slug": "backpack-hero",
+      "nameZh": "背包合成英雄",
+      "titleEn": "Backpack Hero",
+      "category": "塔防肉鸽",
+      "tags": ["背包管理", "合成", "热门品"],
+      "summaryZh": "波次间隙在格子背包里合成武器道具迎敌，近年最火的混合休闲玩法之一。"
+    },
+    {
+      "slug": "chinese-chess-solo",
+      "nameZh": "中国象棋单机 AI",
+      "titleEn": "Chinese Chess Solo",
+      "category": "塔防肉鸽",
+      "tags": ["象棋", "棋牌", "离线AI"],
+      "summaryZh": "内置离线象棋 AI 对弈，木质棋盘精致，常青长尾流量。"
+    },
+    {
+      "slug": "gomoku-ai-pro",
+      "nameZh": "五子棋 AI 大师",
+      "titleEn": "Gomoku AI Pro",
+      "category": "塔防肉鸽",
+      "tags": ["五子棋", "益智", "离线AI"],
+      "summaryZh": "经典木纹棋盘离线五子棋 AI，零上手门槛，适合全平台引流。"
+    },
+    {
+      "slug": "billiards-3d-pro",
+      "nameZh": "3D 台球大师",
+      "titleEn": "3D Billiards Pro",
+      "category": "模拟休闲",
+      "tags": ["3D", "台球", "体育"],
+      "summaryZh": "真实球体物理与虚线瞄准辅助的 3D 台球，CrazyGames 与 YouTube 极受欢迎。"
+    },
+    {
+      "slug": "monkey-mart-idle",
+      "nameZh": "小猴超市放置",
+      "titleEn": "Monkey Mart Idle",
+      "category": "模拟休闲",
+      "tags": ["放置", "模拟经营", "萌系"],
+      "summaryZh": "采香蕉、补货架、收银扩店的 Q 版超市放置经营，长留存高变现。"
+    },
+    {
+      "slug": "fruit-slash-frenzy",
+      "nameZh": "狂飙切水果",
+      "titleEn": "Fruit Slash Frenzy",
+      "category": "模拟休闲",
+      "tags": ["切水果", "解压", "经典街机"],
+      "summaryZh": "滑屏连切飞舞水果触发暴击连击，触屏与鼠标手感极佳。"
+    }
+  ]
+}

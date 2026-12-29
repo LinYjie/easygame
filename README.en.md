@@ -7,7 +7,7 @@
 [![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
-An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 17 platforms** (13 AI mini-game platforms + itch.io, CrazyGames, WeChat Mini Game, Telegram Mini App) in one command—or pick any subset on demand, with built-in auto-detection for **[OpenGame](https://github.com/nexu-io/opengame)** projects.
+An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **browse 400+ OpenGame templates, customize with or without an LLM, and publish AI mini-games to 17 platforms** (select one, a preset, or select all) via the built-in **v2.0 Local Studio UI (`publish.mjs studio`)** or CLI.
 
 It automatically detects your project type, installs missing official platform CLIs, validates and builds clean ZIP packages, uploads via official CLIs / Open Cloud APIs with a two-step confirmation gate, and generates an offline visual publish dashboard (`launchpad.html`) for web-only portals.
 
@@ -36,6 +36,21 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 > You can also `git clone https://github.com/paipiange2/ai-minigame-publisher.git` and run `install.ps1` / `install.sh` offline.
 > If GitHub download is slow in your region, set `GITHUB_PROXY` (or let the script auto-fallback to `git clone`).
 > Installs into `~/.agents/skills/ai-minigame-publisher` (and mirrors into `~/.claude/skills/ai-minigame-publisher` when `~/.claude` exists).
+
+---
+
+## v2.0 Local Visual Studio (Works Without LLM + Optional AI Remix)
+
+Launch the zero-dependency local web studio at `http://127.0.0.1:4173`:
+
+```bash
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+```
+
+- **Curated + Full 400+ OpenGame Catalog**: Instant access to 36 curated hits plus one-click dynamic loading of all 400+ templates from [nexu-io/opengame](https://github.com/nexu-io/opengame), pulling only the single game you pick.
+- **No-LLM Customization**: Edit title, summary, version, accent color, intro banner, and convert `cover.webp` → `cover.png` right in the browser with live iframe gameplay preview and 1-click undo.
+- **Optional OpenAI-Compatible AI Remix**: Optionally plug in DeepSeek / OpenAI / OpenRouter / SiliconFlow / local Ollama (stored strictly in `~/.ai-minigame-publisher/studio-settings.json`) to modify games in one sentence.
+- **Multi-Select & Select-All Publishing**: Live CLI/auth status lights, one-click CLI installer & login helper, safe preview upload, and two-step confirmed live submission across all 17 platforms.
 
 ---
 
@@ -97,6 +112,9 @@ See the full walkthrough in [OpenGame Integration Guide](./.agents/skills/ai-min
 Try it immediately with the included `examples/demo-h5` sample game:
 
 ```bash
+# Launch the local visual studio (browse 400+ OpenGame templates, customize, select-all & publish)
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+
 # List all 17 platforms and 9 presets
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 

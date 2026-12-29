@@ -1,7 +1,20 @@
 ---
 name: ai-minigame-publisher
-description: >-
-  开箱即用的 AI 小游戏多平台一键发布与按需选择发布技能，覆盖全部 17 个主流平台（13 个 AI 小游戏平台 + itch.io、CrazyGames、微信小游戏、Telegram Mini App），并原生兼容 OpenGame（nexu-io/opengame）工程自动识别。安装本技能即可自动识别工程、自动补装缺失的官方 CLI、批量打包合规产物、对支持 CLI/API 的平台自动上传与提审，并通过浏览器辅助或本地一键发布台（launchpad.html）完成无 CLI 网页后台的快速上架。当用户说“一键发布小游戏”“多平台发布”“选几个平台发布”“帮我发到这几个平台”“把 OpenGame 游戏发出去”时启用本技能。
+display_name: AI 小游戏多平台一键发布
+display_name_en: AI Minigame Multi-Platform Publisher
+description: 开箱即用的 AI 小游戏多平台一键发布与本地可视化工作台技能（v2.0），覆盖全部 17 个主流平台，内置 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮试玩、可选大模型一句话二创、支持勾选/全选一键上架）。当用户说“一键发布小游戏”“打开小游戏工作台”“看看 OpenGame 模板”“多平台发布”“选几个平台发布”“把 OpenGame 游戏发出去”时启用本技能。
+description_zh: 内置本地 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮与可选大模型二创），并把小游戏一键打包发布到 17 个国内外平台。
+description_en: Built-in Local Studio (36 curated + 400+ dynamic OpenGame templates, no-LLM customization & optional LLM remix) plus multi-select / select-all publishing across 17 platforms.
+examples_zh:
+  - "一键发布我的小游戏"
+  - "帮我选 Bilibili Toy、TapTap Play 和小红书小工具发布"
+  - "先帮我把缺的官方发布 CLI 自动装好，再打包全部平台并打开一键发布台"
+examples_en:
+  - "Publish my mini-game to all supported platforms"
+  - "Publish my game to Bilibili Toy, TapTap Play and Xiaohongshu only"
+  - "Install the missing official CLIs, pack all platforms and open the launchpad"
+version: 1.3.0
+author: "paipiange2"
 ---
 
 # AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
@@ -24,6 +37,7 @@ node <skill-dir>/scripts/publish.mjs <command> [args...]
 
 | 子命令 | 用途 |
 | :--- | :--- |
+| `studio [--workspace <dir>] [--port 4173] [--no-open]` | **启动本地可视化工作台（`http://127.0.0.1:4173`）**：内置 36 个 OpenGame 精选模板 + 一键动态拉取全部 400+ 目录、零大模型基础改皮与 WebP→PNG 转换、可选配大模型一句话二创、17 平台单选/全选一键上架 |
 | `list [--json]` | 列出全部 17 个平台及 9 组一键发布预设（含 `opengame-combo`、`indie-web`、`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
 | `doctor [--platforms a,b \| --preset name] [--auth] [--json]` | 体检本机官方 CLI、配套技能及环境变量是否就绪；加 `--auth` 可同时探测各平台真实登录态与资格 |
 | `setup [--platforms a,b \| --preset name] [--yes] [--json]` | **一键自动补装**缺失的官方 CLI（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap CLI）；不带 `--yes` 只打印安装计划，加 `--yes` 自动安装并复检 |

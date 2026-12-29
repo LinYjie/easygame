@@ -223,3 +223,117 @@ test("OpenGame project auto-detection extracts title/summary, flags cover.webp, 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restore, masked LLM config, and publish pack", async () => {
+  const { createStudioServer } = await import("../.agents/skills/ai-minigame-publisher/scripts/studio.mjs");
+  const tmpWs = makeTempDir("amp-studio-ws-");
+  const tmpCfgDir = makeTempDir("amp-studio-cfg-");
+  const settingsPath = path.join(tmpCfgDir, "studio-settings.json");
+
+  const gameDir = path.join(tmpWs, "demo-opengame");
+  fs.mkdirSync(gameDir, { recursive: true });
+  fs.writeFileSync(path.join(gameDir, "index.html"), "<!doctype html><html><head><title>Orig</title></head><body><canvas></canvas></body></html>", "utf8");
+  fs.writeFileSync(path.join(gameDir, "game.json"), JSON.stringify({ title: "Orig Game", description: "Orig Desc" }), "utf8");
+  fs.writeFileSync(path.join(gameDir, "DESIGN.md"), "# Orig Game\n\nTest OpenGame template.\n", "utf8");
+  fs.writeFileSync(path.join(gameDir, "cover.webp"), "RIFFxxxxWEBPVP8 ", "utf8");
+
+  const server = createStudioServer({ workspaceDir: tmpWs, settingsPath });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // 1. UI HTML
+    const uiRes = await fetch(`${baseUrl}/`);
+    assert.equal(uiRes.status, 200);
+    const uiHtml = await uiRes.text();
+    assert.ok(uiHtml.includes("AI 小游戏一键发布工作台"));
+
+    // 2. State endpoint: 36 featured templates, 17 platforms, 9 presets, zero-LLM default
+    const st = await (await fetch(`${baseUrl}/api/state`)).json();
+    assert.equal(st.ok, true);
+    assert.equal(st.featured.templates.length, 36);
+    assert.equal(st.platforms.length, 17);
+    assert.equal(Object.keys(st.presets).length, 9);
+    assert.equal(st.llm.hasApiKey, false);
+    assert.equal(st.projects.length, 1);
+
+    // 3. Zero-LLM customize + live preview + backup creation
+    const cust = await (await fetch(`${baseUrl}/api/project/customize`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        projectName: "demo-opengame",
+        title: "霓虹改版 3D",
+        summary: "零大模型改皮测试",
+        version: "1.1.0",
+        accentColor: "#ff00aa",
+        bannerText: "原创改版"
+      })
+    })).json();
+    assert.equal(cust.ok, true);
+    assert.equal(cust.hasBackup, true);
+
+    const prevHtml = await (await fetch(`${baseUrl}/preview/demo-opengame/index.html`)).text();
+    assert.ok(prevHtml.includes("<title>霓虹改版 3D</title>"));
+    assert.ok(prevHtml.includes("原创改版"));
+
+    // 4. Cover PNG save via Data URL (browser WebP->PNG path)
+    const tinyPngB64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const cov = await (await fetch(`${baseUrl}/api/project/cover`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectName: "demo-opengame", dataUrl: `data:image/png;base64,${tinyPngB64}` })
+    })).json();
+    assert.equal(cov.ok, true);
+    assert.equal(cov.coverFile, "cover.png");
+    assert.ok(fs.existsSync(path.join(gameDir, "cover.png")));
+
+    // 5. Publish pack via Studio API & ensure .studio-backup is excluded from ZIP
+    const pub = await (await fetch(`${baseUrl}/api/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectName: "demo-opengame", platforms: ["crazygames", "telegram-miniapp"], action: "pack" })
+    })).json();
+    assert.equal(pub.ok, true);
+    assert.equal(pub.report.results.length, 2);
+    const cgZip = fs.readFileSync(pub.report.results[0].artifact.zipPath);
+    assert.equal(cgZip.includes(Buffer.from(".studio-backup", "utf8")), false);
+
+    const lpRes = await fetch(`${baseUrl}${pub.launchpadUrl}`);
+    assert.equal(lpRes.status, 200);
+    assert.ok((await lpRes.text()).includes("霓虹改版 3D"));
+
+    // 6. Restore original backup
+    const rest = await (await fetch(`${baseUrl}/api/project/restore`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectName: "demo-opengame" })
+    })).json();
+    assert.equal(rest.ok, true);
+    assert.ok(fs.readFileSync(path.join(gameDir, "index.html"), "utf8").includes("<title>Orig</title>"));
+
+    // 7. Optional LLM config: key is persisted locally & strictly masked in API responses
+    const llmSave = await (await fetch(`${baseUrl}/api/llm/config`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: true, baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", apiKey: "testkey_1234567890" })
+    })).json();
+    assert.equal(llmSave.ok, true);
+    assert.equal(llmSave.llm.hasApiKey, true);
+    assert.equal(llmSave.llm.apiKeyMasked, "test****7890");
+    assert.equal("apiKey" in llmSave.llm, false);
+
+    // 8. Path traversal defense
+    const badRes = await fetch(`${baseUrl}/api/project/customize`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectName: "../escape", title: "Hack" })
+    });
+    assert.equal(badRes.status, 400);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpWs, { recursive: true, force: true });
+    fs.rmSync(tmpCfgDir, { recursive: true, force: true });
+  }
+});

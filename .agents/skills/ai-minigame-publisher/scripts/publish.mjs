@@ -2,7 +2,7 @@
 /**
  * AI Mini-Game Multi-Platform Publisher Orchestrator
  * Zero external dependencies (Node.js 18+ built-ins only).
- * Supports: list | doctor [--auth] | setup | login | scan | inspect | plan | pack | run | status | open | create-taptap-draft
+ * Supports: studio | list | doctor [--auth] | setup | login | scan | inspect | plan | pack | run | status | open | create-taptap-draft
  */
 
 import fs from "node:fs";
@@ -27,6 +27,7 @@ const DEFAULT_EXCLUDES = new Set([
   ".douyin-interact-bridge-cli",
   ".dycard",
   "dist-publish",
+  ".studio-backup",
   ".DS_Store",
   "Thumbs.db",
   "publish-report.json",
@@ -1926,6 +1927,7 @@ async function main() {
         "AI Mini-Game Multi-Platform Publisher (publish.mjs)",
         "",
         "用法:",
+        "  node publish.mjs studio [--workspace <dir>] [--port 4173] [--no-open]",
         "  node publish.mjs list [--json]",
         "  node publish.mjs doctor [--platforms a,b | --preset name] [--auth] [--json]",
         "  node publish.mjs setup  [--platforms a,b | --preset name] [--yes] [--json]",
@@ -1940,6 +1942,15 @@ async function main() {
         "  node publish.mjs create-taptap-draft <projectDir> --dev-id <id> [--title <name>] [--category casual] [--package-type h5] [--yes] [--json]"
       ].join("\n"));
       process.exit(0);
+    }
+
+    if (command === "studio") {
+      const { startStudioServer } = await import("./studio.mjs");
+      const workspaceDir = flags.workspace || positionals[0] || process.cwd();
+      const port = Number(flags.port) || 4173;
+      const openBrowser = !Boolean(flags["no-open"]);
+      await startStudioServer({ port, workspaceDir, openBrowser });
+      return;
     }
 
     if (command === "scan") {

@@ -7,7 +7,7 @@
 [![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
-装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **17 个国内外主流平台**（13 个 AI 小游戏平台 + itch.io、CrazyGames、微信小游戏、Telegram Mini App），并原生兼容 **[OpenGame](https://github.com/nexu-io/opengame)** 工程自动识别——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
+装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **17 个国内外主流平台**，并自带 **v2.0 本地可视化工作台（`publish.mjs studio`）**：打开即可秒逛 **36 个精选 OpenGame 热门模板**并动态拉取全部 **400+ OpenGame 模板目录**，**不配置大模型也能零代码改皮试玩 + 勾选/全选一键上架**；若配置了任意 OpenAI 兼容大模型，还支持一句话二创改玩法。
 
 ---
 
@@ -34,6 +34,21 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 > 也可以先 `git clone https://github.com/paipiange2/ai-minigame-publisher.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
 > 如果国内直连 GitHub 较慢，可先设置加速镜像前缀（例如 PowerShell：`$env:GITHUB_PROXY="https://ghfast.top/"`；macOS/Linux：`GITHUB_PROXY=https://ghfast.top/`），下载失败时也会自动回退 `git clone`。
 > 脚本会自动安装到 `~/.agents/skills/ai-minigame-publisher`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/ai-minigame-publisher`）。
+
+---
+
+## v2.0 本地可视化工作台（零大模型可用 + 可选大模型二创）
+
+装好后运行一行命令（或直接对 AI Agent 说 **“打开 AI 小游戏发布工作台”**），浏览器会自动打开 `http://127.0.0.1:4173`：
+
+```bash
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+```
+
+- **1. 逛 OpenGame 模板库**：内置 **36 个已核验精选爆款模板**（3D 动作、益智消除、魔性解压、塔防肉鸽、模拟休闲，秒开），点「查看更多」可动态拉取 [nexu-io/opengame](https://github.com/nexu-io/opengame) 全部 **400+ 模板目录**，按需只下载选中的单个游戏。
+- **2. 零大模型也能改皮试玩**：支持改标题、简介、版本号、主题配色、开局浮窗标语，并内置浏览器端 **一键将 `cover.webp` 无损转为 `cover.png`** 与一键还原原版备份，右侧实时试玩。
+- **3. 配大模型解锁一句话二创（完全可选）**：在右上角填入任意 OpenAI 兼容接口（DeepSeek / OpenAI / 硅基流动 / OpenRouter / 本地 Ollama，仅存本机 `~/.ai-minigame-publisher/studio-settings.json`），输入一句话即可自动改界面或玩法并刷新试玩。
+- **4. 单选 / 预设 / 一键全选发布**：实时显示 17 平台 CLI 与登录状态灯，支持一键补装 CLI、一键拉起登录、安全预览上传与二次确认正式提交上架。
 
 ---
 
@@ -98,6 +113,9 @@ Agent 会自动完成：
 除了让 AI Agent 调用，你也可以直接运行内置的零依赖 Node.js 编排器（先拿仓库自带的示例小游戏 `examples/demo-h5` 试跑）：
 
 ```bash
+# 启动本地可视化工作台（逛 400+ OpenGame 模板、零模型改皮/可选 AI 二创、全选一键上架）
+node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+
 # 查看全部 17 个平台与 9 组预设
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 
