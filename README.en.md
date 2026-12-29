@@ -39,18 +39,18 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 
 ---
 
-## v2.0 Local Visual Studio (Works Without LLM + Optional AI Remix)
+## v2.1 Beginner-Friendly Visual Studio (Templates + QR/Key Login + Visual AI Setup + One-Click Publish)
 
-Launch the zero-dependency local web studio at `http://127.0.0.1:4173`:
+Double-click **`start-studio.bat`** (Windows) / **`start-studio.command`** (macOS), or run one command to open `http://127.0.0.1:4173`:
 
 ```bash
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
 ```
 
-- **Curated + Full 400+ OpenGame Catalog**: Instant access to 36 curated hits plus one-click dynamic loading of all 400+ templates from [nexu-io/opengame](https://github.com/nexu-io/opengame), pulling only the single game you pick.
-- **No-LLM Customization**: Edit title, summary, version, accent color, intro banner, and convert `cover.webp` → `cover.png` right in the browser with live iframe gameplay preview and 1-click undo.
-- **Optional OpenAI-Compatible AI Remix**: Optionally plug in DeepSeek / OpenAI / OpenRouter / SiliconFlow / local Ollama (stored strictly in `~/.ai-minigame-publisher/studio-settings.json`) to modify games in one sentence.
-- **Multi-Select & Select-All Publishing**: Live CLI/auth status lights, one-click CLI installer & login helper, safe preview upload, and two-step confirmed live submission across all 17 platforms.
+- **Curated + Full 400+ OpenGame Catalog**: Browse 36 curated hits instantly, dynamically load all 400+ templates from [nexu-io/opengame](https://github.com/nexu-io/opengame), or open any existing local game folder path.
+- **No-LLM Customization**: Edit title, summary, accent color, intro banner, and convert `cover.webp` → `cover.png` right in the browser with live gameplay preview and 1-click undo.
+- **Visual Platform Login & Key Vault**: QR/OAuth interactive login modals with auto-polling for Douyin / Bilibili Toy / TapTap (plus 1-click TapTap `devId` lookup), and visual Key/Token forms for Roblox / itch.io / Meta Horizon (stored strictly in local `~/.ai-minigame-publisher/platform-credentials.json`, never inside your repo).
+- **Visual AI Setup with Live Connection Test (Optional)**: Pick from 7 ready presets (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama) and verify connectivity in one click—or leave AI off completely.
 
 ---
 

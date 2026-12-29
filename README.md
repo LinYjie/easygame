@@ -37,18 +37,21 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/ma
 
 ---
 
-## v2.0 本地可视化工作台（零大模型可用 + 可选大模型二创）
+## v2.1 小白可视化工作台（选模板 + 扫码/填 Key 登录 + 可视化配 AI + 一键发布）
 
-装好后运行一行命令（或直接对 AI Agent 说 **“打开 AI 小游戏发布工作台”**），浏览器会自动打开 `http://127.0.0.1:4173`：
+装好后直接双击仓库里的 **`start-studio.bat`**（Windows）/ **`start-studio.command`**（macOS），或运行下面一行命令（也可以直接对 AI Agent 说 **“打开 AI 小游戏可视化工作台”**），浏览器会自动打开 `http://127.0.0.1:4173`：
 
 ```bash
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
 ```
 
-- **1. 逛 OpenGame 模板库**：内置 **36 个已核验精选爆款模板**（3D 动作、益智消除、魔性解压、塔防肉鸽、模拟休闲，秒开），点「查看更多」可动态拉取 [nexu-io/opengame](https://github.com/nexu-io/opengame) 全部 **400+ 模板目录**，按需只下载选中的单个游戏。
-- **2. 零大模型也能改皮试玩**：支持改标题、简介、版本号、主题配色、开局浮窗标语，并内置浏览器端 **一键将 `cover.webp` 无损转为 `cover.png`** 与一键还原原版备份，右侧实时试玩。
-- **3. 配大模型解锁一句话二创（完全可选）**：在右上角填入任意 OpenAI 兼容接口（DeepSeek / OpenAI / 硅基流动 / OpenRouter / 本地 Ollama，仅存本机 `~/.ai-minigame-publisher/studio-settings.json`），输入一句话即可自动改界面或玩法并刷新试玩。
-- **4. 单选 / 预设 / 一键全选发布**：实时显示 17 平台 CLI 与登录状态灯，支持一键补装 CLI、一键拉起登录、安全预览上传与二次确认正式提交上架。
+- **① 选游戏（36 个精选秒开 + 动态拉取 400+ OpenGame 模板）**：也可直接粘贴你电脑里已有小游戏的文件夹路径一键导入。
+- **② 改名字与封面（零 AI 就能用）**：改标题、简介、配色、开局标语，浏览器内置 **一键将 `cover.webp` 无损转 `cover.png`** 与一键还原原版备份，右侧实时试玩。
+- **③ 可视化平台登录 & 填 Key（告别命令行环境变量）**：
+  - 抖音小站、抖音兴趣卡、B 站 Toy、TapTap：点平台卡片上的 **「📱 扫码/授权登录」** 弹窗直达官方扫码页，并自动检测登录变绿；TapTap 还支持 **一键读取开发者 ID**；
+  - Roblox、itch.io、Meta Horizon：点 **「🔑 填写 Key / Token」** 在表单中可视化保存（仅存本机 `~/.ai-minigame-publisher/platform-credentials.json`），附官网领 Key 直达入口；
+  - 勾选单个、套用预设或点击 **「☑ 一键全选 (17)」** 后，一键点蓝按钮上传预览，或点绿按钮二次确认正式提交上架。
+- **④ 可视化 AI 助手配置（完全可选）**：顶部独立 AI 配置页内置 DeepSeek、硅基流动、通义千问、火山豆包、OpenAI、OpenRouter、本地 Ollama 7 家卡片一键选，支持 **「🧪 一键测试连接」** 实时验证通不通。
 
 ---
 

@@ -72,8 +72,11 @@ try {
     }
 
     Write-Host ""
-    Write-Host "Done! Open your AI Agent in any mini-game folder and say:"
-    Write-Host '  "Publish my mini-game to all compatible platforms" (or Chinese prompt in README)'
+    Write-Host "Done! Two easy ways to start:"
+    Write-Host "  1) Visual Studio UI (recommended for beginners):"
+    Write-Host "     node `"$env:USERPROFILE\.agents\skills\$SkillName\scripts\publish.mjs`" studio"
+    Write-Host "  2) Or open your AI Agent and say:"
+    Write-Host '     "Open AI mini-game visual studio" / "Publish my mini-game"'
 } finally {
     if ($TempDir -and (Test-Path $TempDir)) {
         Remove-Item -Recurse -Force $TempDir

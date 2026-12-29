@@ -142,10 +142,10 @@
   </div>
 
   <section class="hero">
-    <span class="hero-tag" id="heroTag">v2.0 · MIT 开源 · 零依赖 · 400+ OpenGame 模板工作台 · 17 平台一键上架</span>
-    <h1 id="heroTitle">一句话装给 AI Agent，逛 400+ 模板、一键发布 17 个小游戏平台</h1>
+    <span class="hero-tag" id="heroTag">v2.1 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
+    <h1 id="heroTitle">小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台</h1>
     <p class="lead" id="heroLead">
-      兼容 Antigravity、Claude Code、Codex、Cursor，并自带本地可视化工作台（publish.mjs studio）：内置 36 个 OpenGame 精选模板并支持动态拉取全部 400+ 目录，不配大模型也能改皮试玩、一键全选发布；配置任意 OpenAI 兼容模型即可一句话二创。
+      双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。
     </p>
     <div class="cta-row">
       <button class="btn primary" id="quickCopyAgent">复制「一句话发给 Agent 安装」</button>
@@ -346,14 +346,14 @@ function renderOutputs() {
 function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.getElementById("heroTag").textContent = lang === "zh"
-    ? "v2.0 · MIT 开源 · 零依赖 · 400+ OpenGame 模板工作台 · 17 平台一键上架"
-    : "v2.0 · MIT Open Source · 400+ OpenGame Studio · 17-Platform Publisher";
+    ? "v2.1 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
+    : "v2.1 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
   document.getElementById("heroTitle").textContent = lang === "zh"
-    ? "一句话装给 AI Agent，逛 400+ 模板、一键发布 17 个小游戏平台"
-    : "Browse 400+ OpenGame Templates & Publish Across 17 Platforms";
+    ? "小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台"
+    : "Beginner-Friendly Visual Studio: 400+ Templates, Visual Login & 1-Click Publish";
   document.getElementById("heroLead").textContent = lang === "zh"
-    ? "兼容 Antigravity、Claude Code、Codex、Cursor，并自带本地可视化工作台（publish.mjs studio）：内置 36 个 OpenGame 精选模板并支持动态拉取全部 400+ 目录，不配大模型也能改皮试玩、一键全选发布；配置任意 OpenAI 兼容模型即可一句话二创。"
-    : "Includes a zero-dependency Local Visual Studio (publish.mjs studio) with 36 curated + 400+ dynamic OpenGame templates. Customize & publish with zero LLM required, or plug in any OpenAI-compatible model for one-sentence remixing.";
+    ? "双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。"
+    : "Double-click start-studio or ask your AI Agent to launch the visual studio: 36 curated + 400+ dynamic OpenGame templates, visual QR/Key platform login, visual AI setup with connection test (or zero-AI mode), and select-all publishing across 17 platforms.";
   document.getElementById("quickCopyAgent").textContent = lang === "zh" ? "复制「一句话发给 Agent 安装」" : "Copy One-Sentence Agent Prompt";
   document.getElementById("ctaLinuxdo").textContent = lang === "zh" ? "前往 Linux.do 交流讨论" : "Discuss on Linux.do";
   document.getElementById("ctaDemo").textContent = lang === "zh" ? "试玩内置示例小游戏" : "Play Live Demo Game";

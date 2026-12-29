@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import http from "node:http";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -229,6 +230,7 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
   const tmpWs = makeTempDir("amp-studio-ws-");
   const tmpCfgDir = makeTempDir("amp-studio-cfg-");
   const settingsPath = path.join(tmpCfgDir, "studio-settings.json");
+  const credentialsPath = path.join(tmpCfgDir, "platform-credentials.json");
 
   const gameDir = path.join(tmpWs, "demo-opengame");
   fs.mkdirSync(gameDir, { recursive: true });
@@ -237,7 +239,7 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
   fs.writeFileSync(path.join(gameDir, "DESIGN.md"), "# Orig Game\n\nTest OpenGame template.\n", "utf8");
   fs.writeFileSync(path.join(gameDir, "cover.webp"), "RIFFxxxxWEBPVP8 ", "utf8");
 
-  const server = createStudioServer({ workspaceDir: tmpWs, settingsPath });
+  const server = createStudioServer({ workspaceDir: tmpWs, settingsPath, credentialsPath });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -324,7 +326,76 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
     assert.equal(llmSave.llm.apiKeyMasked, "test****7890");
     assert.equal("apiKey" in llmSave.llm, false);
 
-    // 8. Path traversal defense
+    // 8. Visual platform credentials vault (masked secrets + injected into doctor)
+    const credSave = await (await fetch(`${baseUrl}/api/credentials`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        robloxApiKey: "rbx_secret_99887766",
+        robloxUniverseId: "111",
+        robloxPlaceId: "222",
+        itchApiKey: "itch_secret_11223344",
+        itchTarget: "demo/game:html5",
+        taptapDevId: "9001"
+      })
+    })).json();
+    assert.equal(credSave.ok, true);
+    assert.equal(credSave.credentials.hasRobloxApiKey, true);
+    assert.equal(credSave.credentials.robloxApiKeyMasked, "rbx_****7766");
+    assert.equal("robloxApiKey" in credSave.credentials, false);
+    assert.equal(credSave.credentials.itchTarget, "demo/game:html5");
+
+    // 9. Single-platform visual login responses (web portal & already-logged-in key vault)
+    const webLogin = await (await fetch(`${baseUrl}/api/platform/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ platformId: "xiaohongshu-widget" })
+    })).json();
+    assert.equal(webLogin.ok, true);
+    assert.equal(webLogin.mode, "web_portal");
+
+    const rbxLogin = await (await fetch(`${baseUrl}/api/platform/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ platformId: "roblox-build" })
+    })).json();
+    assert.equal(rbxLogin.ok, true);
+    assert.equal(rbxLogin.alreadyLoggedIn, true);
+
+    // 10. Visual AI connection test against local mock OpenAI server
+    const mockLlm = http.createServer((req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ choices: [{ message: { content: "OK" } }] }));
+    });
+    await new Promise((resolve) => mockLlm.listen(0, "127.0.0.1", resolve));
+    try {
+      const llmPort = mockLlm.address().port;
+      const testRes = await (await fetch(`${baseUrl}/api/llm/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ baseUrl: `http://127.0.0.1:${llmPort}/v1`, model: "mock-model", apiKey: "mock_key_1234" })
+      })).json();
+      assert.equal(testRes.ok, true);
+      assert.equal(testRes.reply, "OK");
+    } finally {
+      await new Promise((resolve) => mockLlm.close(resolve));
+    }
+
+    // 11. Workspace directory switch
+    const altWs = makeTempDir("amp-alt-ws-");
+    try {
+      const sw = await (await fetch(`${baseUrl}/api/workspace/select`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folderPath: altWs })
+      })).json();
+      assert.equal(sw.ok, true);
+      assert.equal(sw.workspaceDir, path.resolve(altWs));
+    } finally {
+      fs.rmSync(altWs, { recursive: true, force: true });
+    }
+
+    // 12. Path traversal defense
     const badRes = await fetch(`${baseUrl}/api/project/customize`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI 小游戏一键造游 & 多平台发布工作台 — Studio</title>
+<title>AI 小游戏小白一键发布工作台 v2.1</title>
 <style>
   :root {
     color-scheme: dark;
@@ -14,7 +14,6 @@
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
-    --blue: #2563eb;
     --green: #34d399;
     --amber: #fbbf24;
     --purple: #c084fc;
@@ -23,12 +22,12 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(880px 420px at 10% -10%, rgba(56,189,248,.14), transparent 60%),
-                radial-gradient(760px 380px at 90% -10%, rgba(192,132,252,.11), transparent 55%),
+    background: radial-gradient(920px 460px at 10% -10%, rgba(56,189,248,.14), transparent 60%),
+                radial-gradient(760px 400px at 90% -10%, rgba(52,211,153,.1), transparent 55%),
                 var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
@@ -36,67 +35,81 @@
 
   .topbar {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(7,11,20,.88); backdrop-filter: blur(12px);
+    background: rgba(7,11,20,.92); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn {
-    padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--panel2); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .step-btn {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  .tab-btn.active { background: rgba(56,189,248,.16); border-color: var(--accent); color: var(--text); }
+  .step-btn.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #fff; }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%; background: #1e293b; color: #cbd5e1;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+  }
+  .step-btn.active .step-num { background: var(--accent); color: #04111d; }
   .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
     border-radius: 999px; border: 1px solid var(--border); background: var(--panel);
-    font-size: 12px; cursor: pointer;
+    font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .pill.ok { border-color: rgba(52,211,153,.45); color: #a7f3d0; }
+  .pill.ok { border-color: rgba(52,211,153,.55); color: #a7f3d0; background: rgba(52,211,153,.09); }
   .pill:hover { border-color: var(--accent); }
 
-  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 20px 64px; }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 20px 72px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
   .panel + .panel { margin-top: 16px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .row-start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .stack { display: flex; flex-direction: column; gap: 12px; }
   .muted { color: var(--muted); font-size: 13px; }
   .small { font-size: 12px; }
-  h2 { margin: 0 0 8px; font-size: 18px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
   h3 { margin: 0 0 6px; font-size: 15px; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
     background: #1c2436; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .btn:hover:not(:disabled) { border-color: #64748b; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
   .btn.success { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #fff; }
-  .btn.warn { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: transparent; color: #111; }
-  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn.warn { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: transparent; color: #09090b; }
+  .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+  .btn.lg { padding: 12px 20px; font-size: 15px; border-radius: 12px; }
 
   .input, textarea, select {
-    width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border);
+    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
     background: #070d19; color: var(--text); font-size: 13px; outline: none;
   }
   .input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 
-  /* Template gallery */
+  .hero-tip {
+    background: linear-gradient(135deg, rgba(2,132,199,.14), rgba(16,185,129,.1));
+    border: 1px solid rgba(56,189,248,.32); border-radius: 14px; padding: 14px 18px;
+    margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+
+  /* Templates */
   .cats { display: flex; gap: 7px; flex-wrap: wrap; }
   .cat-btn {
-    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
-    background: var(--panel2); color: var(--muted); font-size: 12px; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .cat-btn.active { background: rgba(56,189,248,.16); border-color: var(--accent); color: var(--text); font-weight: 600; }
+  .cat-btn.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #fff; }
   .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 14px; margin-top: 14px; }
   .tpl-card {
-    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 13px; overflow: hidden;
     display: flex; flex-direction: column; transition: border-color .15s, transform .15s;
   }
   .tpl-card:hover { border-color: var(--accent); transform: translateY(-2px); }
@@ -108,61 +121,72 @@
   .tpl-cover .fallback-slug { font-size: 12px; color: #93c5fd; font-weight: 600; padding: 8px; text-align: center; }
   .tpl-cat-badge {
     position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 600;
-    background: rgba(7,11,20,.78); border: 1px solid rgba(255,255,255,.16); padding: 2px 8px; border-radius: 999px;
+    background: rgba(7,11,20,.82); border: 1px solid rgba(255,255,255,.16); padding: 2px 8px; border-radius: 999px;
   }
   .tpl-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .tpl-title { font-weight: 700; font-size: 14px; }
   .tpl-slug { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #7dd3fc; }
   .tpl-desc { font-size: 12px; color: var(--muted); flex: 1; }
   .tag-row { display: flex; gap: 5px; flex-wrap: wrap; }
-  .tag { font-size: 11px; padding: 1px 7px; border-radius: 6px; background: #1e293b; color: #cbd5e1; }
+  .tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #1e293b; color: #cbd5e1; }
 
-  /* Local projects strip */
   .proj-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .proj-chip {
-    display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+    display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--panel2); cursor: pointer; font-size: 13px;
   }
-  .proj-chip.active { border-color: var(--green); background: rgba(52,211,153,.1); }
+  .proj-chip.active { border-color: var(--green); background: rgba(52,211,153,.12); }
 
-  /* Customize + Preview split */
-  .split { display: grid; grid-template-columns: minmax(340px, 460px) 1fr; gap: 16px; align-items: start; }
+  /* Customize split */
+  .split { display: grid; grid-template-columns: minmax(340px, 470px) 1fr; gap: 16px; align-items: start; }
   @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
   .preview-frame-wrap {
     background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
     display: flex; justify-content: center; align-items: center; min-height: 540px;
   }
-  .preview-frame {
-    border: 1px solid #334155; border-radius: 10px; background: #000;
-    width: 390px; height: 680px; max-width: 100%;
-  }
+  .preview-frame { border: 1px solid #334155; border-radius: 10px; background: #000; width: 390px; height: 680px; max-width: 100%; }
   .preview-frame.landscape { width: 100%; height: 560px; }
   .metrics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .metric { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 12px; }
+  .metric { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 12px; }
   .warns { margin: 8px 0 0; padding-left: 18px; color: var(--amber); font-size: 12px; }
 
-  /* Publish platform grid */
-  .plat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; margin-top: 12px; }
+  /* Account & Platform cards */
+  .plat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
   .pcard {
-    background: var(--panel2); border: 1px solid var(--border); border-radius: 11px; padding: 12px;
-    cursor: pointer; user-select: none; display: flex; flex-direction: column; gap: 6px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, background .15s;
   }
   .pcard.selected { border-color: var(--accent); background: rgba(56,189,248,.09); }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; display: inline-block; }
+  .pcard-click { cursor: pointer; user-select: none; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .bA { background: rgba(52,211,153,.15); color: var(--green); }
   .bB { background: rgba(56,189,248,.15); color: var(--accent); }
   .bC { background: rgba(192,132,252,.15); color: var(--purple); }
+  .light { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .light.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .light.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .light.blue { background: var(--accent); }
+  .light.gray { background: #64748b; }
   .st-ok { color: var(--green); }
   .st-warn { color: var(--amber); }
   .st-err { color: var(--red); }
 
+  /* AI Provider Cards */
+  .prov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin: 12px 0; }
+  .prov-card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color .15s;
+  }
+  .prov-card:hover { border-color: #64748b; }
+  .prov-card.active { border-color: var(--accent); background: rgba(56,189,248,.12); }
+
   .res-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
-  .res-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; font-size: 12px; }
+  .res-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; font-size: 12px; }
   .mono { font-family: ui-monospace, Consolas, monospace; word-break: break-all; color: #7dd3fc; }
 
   /* Modals */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2,6,23,.76); z-index: 80;
+    position: fixed; inset: 0; background: rgba(2,6,23,.8); z-index: 80;
     display: none; align-items: center; justify-content: center; padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
@@ -174,8 +198,8 @@
   .hidden { display: none !important; }
   .toast {
     position: fixed; right: 20px; bottom: 20px; z-index: 100;
-    background: #0f766e; color: #fff; padding: 10px 15px; border-radius: 10px;
-    font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s;
+    background: #0f766e; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .toast.show { opacity: 1; }
 </style>
@@ -186,31 +210,46 @@
   <div class="brand">
     <span class="dot"></span>
     <span>AI 小游戏一键发布工作台</span>
-    <span class="muted small" id="workspaceLabel"></span>
   </div>
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="templates">1. OpenGame 模板库</button>
-    <button class="tab-btn" data-tab="customize">2. 改皮 & 实时试玩</button>
-    <button class="tab-btn" data-tab="publish">3. 选平台一键上架</button>
+  <div class="steps">
+    <button class="step-btn active" data-tab="templates"><span class="step-num">1</span>选游戏</button>
+    <button class="step-btn" data-tab="customize"><span class="step-num">2</span>改名字 / AI 改游</button>
+    <button class="step-btn" data-tab="publish"><span class="step-num">3</span>选平台 &amp; 登录发布</button>
+    <button class="step-btn" data-tab="ai"><span class="step-num">AI</span>AI 助手配置</button>
   </div>
   <div class="top-right">
-    <select id="activeProjectSelect" style="width:auto;min-width:170px;padding:6px 10px;font-size:12px;">
-      <option value="">（尚未选择本地项目）</option>
+    <select id="activeProjectSelect" style="width:auto;min-width:165px;padding:6px 10px;font-size:12px;">
+      <option value="">（尚未选游戏）</option>
     </select>
-    <button class="pill" id="llmConfigBtn">🤖 零模型模式（可配大模型）</button>
+    <button class="pill" id="llmTopBadge">🤖 零模型模式（可直接用）</button>
   </div>
 </div>
 
 <div class="wrap">
-  <!-- TAB 1: TEMPLATES -->
+  <!-- STEP 1: GAMES & TEMPLATES -->
   <section id="tab-templates">
+    <div class="hero-tip">
+      <div>
+        <strong style="font-size:15px;">小白 3 步就能发游戏：选模板 → 改标题封面（不用配 AI 也行） → 扫码/填 Key 一键上架</strong>
+        <div class="muted small">所有登录凭证和 AI Key 只保存在你电脑本地，绝不上传或泄露。</div>
+      </div>
+      <div class="row-start">
+        <button class="btn sm primary" onclick="switchTab('publish')">去配置平台登录 / Key →</button>
+        <button class="btn sm" onclick="switchTab('ai')">配置 AI 助手（可选）</button>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="row">
         <div>
-          <h2>本机工作区已有项目</h2>
-          <div class="muted">可以直接打开你工作区里已有的小游戏，或者从下方 OpenGame 模板库一键拉取一个新游戏。</div>
+          <h2>我的本地小游戏</h2>
+          <div class="muted small">当前目录：<span class="mono" id="workspaceLabel"></span></div>
         </div>
-        <button class="btn sm" id="refreshProjectsBtn">刷新本地项目</button>
+        <div class="row-start" style="flex:1;max-width:520px;justify-content:flex-end;">
+          <input class="input" id="customWorkspaceInput" placeholder="粘贴你电脑里其他小游戏文件夹路径，例如 D:\my-games" style="max-width:340px;" />
+          <button class="btn sm" id="switchWorkspaceBtn">切换文件夹</button>
+          <button class="btn sm" id="refreshProjectsBtn">刷新</button>
+        </div>
       </div>
       <div class="proj-strip" id="localProjectsStrip"></div>
     </div>
@@ -218,19 +257,15 @@
     <div class="panel">
       <div class="row">
         <div>
-          <h2>OpenGame 开源模板库 <span class="muted small" id="catalogCounter"></span></h2>
-          <div class="muted">默认秒开 36 个高频爆款精选模板；点击右侧按钮可动态拉取 GitHub 上全部 400+ OpenGame 模板，仅下载你选中的单个游戏。</div>
+          <h2>OpenGame 免费开源模板库 <span class="muted small" id="catalogCounter"></span></h2>
+          <div class="muted small">内置 36 个高频爆款模板打开即选；点右侧按钮可动态拉取 GitHub 上全部 400+ 免费模板。</div>
         </div>
-        <div class="row">
-          <button class="btn primary" id="loadAllCatalogBtn">查看更多（动态拉取全部 400+ 目录）</button>
-        </div>
+        <button class="btn primary" id="loadAllCatalogBtn">查看更多（拉取全部 400+ 模板）</button>
       </div>
-
       <div class="row" style="margin-top:12px;">
         <div class="cats" id="categoryBar"></div>
-        <input class="input" id="templateSearch" placeholder="搜索模板中文名 / 英文 slug / 玩法标签..." style="max-width:300px;" />
+        <input class="input" id="templateSearch" placeholder="搜游戏名，如：大西瓜 / 2048 / 木鱼 / 3D..." style="max-width:300px;" />
       </div>
-
       <div class="tpl-grid" id="templateGrid"></div>
       <div style="text-align:center;margin-top:16px;" id="loadMoreWrap" class="hidden">
         <button class="btn" id="showMoreBtn">展开更多模板</button>
@@ -238,53 +273,50 @@
     </div>
   </section>
 
-  <!-- TAB 2: CUSTOMIZE & PREVIEW -->
+  <!-- STEP 2: CUSTOMIZE & PLAY -->
   <section id="tab-customize" class="hidden">
     <div id="noProjectCustHint" class="panel">
-      <h3>还没有选中小游戏项目</h3>
-      <p class="muted">请先到「1. OpenGame 模板库」点选任意一个模板一键拉取，或从顶部下拉框选择本机已有项目。</p>
-      <button class="btn primary" onclick="switchTab('templates')">去选一个模板</button>
+      <h3>还没选定小游戏哦</h3>
+      <p class="muted">先到「1 选游戏」随便挑一个模板点「一键拉取并试玩」，或者选一个你电脑里已有的小游戏。</p>
+      <button class="btn primary" onclick="switchTab('templates')">返回第 1 步选游戏</button>
     </div>
 
     <div id="custWorkspace" class="split hidden">
       <div class="stack">
         <div class="panel">
           <div class="row">
-            <h2>零大模型基础改皮</h2>
-            <button class="btn sm hidden" id="restoreBackupBtn">一键还原原版</button>
+            <h2>基础改名字与封面（无需 AI 就能用）</h2>
+            <button class="btn sm hidden" id="restoreBackupBtn">↩ 还原原版</button>
           </div>
-          <div class="muted small" style="margin-bottom:10px;">不配任何大模型 API Key 即可直接改标题、简介、配色、封面并发布。</div>
-          <div class="stack">
-            <label class="field">游戏标题（同步写入 publish.config.json、game.json 与页面 title）
-              <input class="input" id="inpTitle" placeholder="例如：霓虹屋顶快递 3D" />
+          <div class="stack" style="margin-top:10px;">
+            <label class="field">游戏名字
+              <input class="input" id="inpTitle" placeholder="给你的小游戏起个响亮的名字" />
             </label>
-            <label class="field">一句话简介
-              <textarea id="inpSummary" rows="2" placeholder="3 秒看懂、30 秒上瘾的 3D 动作小游戏"></textarea>
+            <label class="field">一句话介绍
+              <textarea id="inpSummary" rows="2" placeholder="例如：单指操作 30 秒上瘾的解压小游戏"></textarea>
             </label>
             <div class="grid-2">
               <label class="field">版本号
                 <input class="input" id="inpVersion" value="1.0.0" />
               </label>
-              <label class="field">主题强调色（可选）
-                <input class="input" id="inpAccent" type="color" value="#38bdf8" style="height:36px;padding:3px;" />
+              <label class="field">主题点缀色
+                <input class="input" id="inpAccent" type="color" value="#38bdf8" style="height:38px;padding:3px;" />
               </label>
             </div>
-            <label class="field">开局顶部浮窗标语（可选，3 秒自动淡出，不挡操作）
-              <input class="input" id="inpBanner" placeholder="留空不显示；例如：原创改版 · 挑战最高分" />
+            <label class="field">开局顶部欢迎标语（可选，3 秒自动消失）
+              <input class="input" id="inpBanner" placeholder="留空不显示；例如：原创改版 · 快来挑战最高分" />
             </label>
-            <div class="row">
-              <button class="btn primary" id="saveCustomBtn">保存基础修改并刷新试玩</button>
-            </div>
+            <button class="btn primary" id="saveCustomBtn">保存修改并刷新右侧试玩</button>
           </div>
         </div>
 
         <div class="panel">
-          <h3>封面图兼容处理（PNG/JPG）</h3>
-          <div class="muted small" id="coverStatusText">检测封面状态中...</div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn sm hidden" id="convertWebpBtn">一键将 cover.webp 转为 cover.png</button>
+          <h3>游戏封面图（自动适配国内/海外平台）</h3>
+          <div class="muted small" id="coverStatusText">检查中...</div>
+          <div class="row-start" style="margin-top:10px;">
+            <button class="btn warn sm hidden" id="convertWebpBtn">✨ 一键把 cover.webp 转为 cover.png</button>
             <label class="btn sm" style="cursor:pointer;">
-              上传自定义 PNG/JPG 封面
+              上传本地 PNG/JPG 封面
               <input type="file" id="coverFileInput" accept="image/png,image/jpeg" hidden />
             </label>
           </div>
@@ -292,20 +324,18 @@
 
         <div class="panel">
           <div class="row">
-            <h3>🤖 大模型一句话二创（可选）</h3>
-            <button class="btn sm" onclick="openLlmModal()">配置大模型</button>
+            <h3>🤖 AI 一句话改游戏（可选）</h3>
+            <button class="btn sm" onclick="switchTab('ai')">去可视化配置 AI →</button>
           </div>
-          <div class="muted small" id="aiModeNote" style="margin-bottom:8px;">
-            当前为零模型模式：你可以跳过这里直接点「去上架」；如果配置了任意 OpenAI 兼容模型，可用自然语言直接改界面和玩法。
-          </div>
+          <div class="muted small" id="aiModeNote" style="margin-bottom:8px;"></div>
           <div class="tag-row" style="margin-bottom:8px;">
-            <button class="btn sm ai-preset" data-prompt="把界面里的英文提示全部汉化成地道中文，并把整体视觉改成高对比度赛博霓虹配色。">全汉化 + 赛博配色</button>
-            <button class="btn sm ai-preset" data-prompt="把游戏节奏与前期难度调得更友好，让玩家前 30 秒更容易拿到高分和爽感反馈。">新手更爽节奏</button>
-            <button class="btn sm ai-preset" data-prompt="优化移动端触屏按钮尺寸与安全区留白，让竖屏手机单手操作更顺手。">手机竖屏优化</button>
+            <button class="btn sm ai-preset" data-prompt="把游戏界面上的英文全部翻译成自然地道中文，并把配色改成高颜值赛博霓虹风。">全汉化 + 霓虹风</button>
+            <button class="btn sm ai-preset" data-prompt="把前 30 秒难度调简单一些，增加得分反馈，让新手更容易上瘾。">新手更爽节奏</button>
+            <button class="btn sm ai-preset" data-prompt="优化手机竖屏操作按钮尺寸和上下留白，让单手玩起来更顺手。">手机竖屏优化</button>
           </div>
-          <textarea id="aiInstruction" rows="3" placeholder="输入你的改版要求，例如：把标题和 UI 全部汉化，把背景改成治愈马卡龙粉蓝风格，开局显示简洁中文玩法说明..."></textarea>
+          <textarea id="aiInstruction" rows="3" placeholder="用大白话说你想怎么改，例如：把标题和按钮全改成中文，背景换成果冻粉蓝色..."></textarea>
           <div class="row" style="margin-top:10px;">
-            <button class="btn primary" id="runAiModifyBtn">AI 修改并刷新试玩</button>
+            <button class="btn primary" id="runAiModifyBtn">✨ 让 AI 帮我改并刷新</button>
             <span class="muted small" id="aiStatusText"></span>
           </div>
         </div>
@@ -314,17 +344,17 @@
       <div class="panel">
         <div class="row" style="margin-bottom:10px;">
           <div>
-            <h2 id="previewTitle">实时游戏试玩</h2>
+            <h2 id="previewTitle">实时试玩窗口</h2>
             <div class="muted small" id="previewPath"></div>
           </div>
-          <div class="row">
-            <button class="btn sm" id="toggleOrientBtn">切换横/竖屏</button>
+          <div class="row-start">
+            <button class="btn sm" id="toggleOrientBtn">横/竖屏切换</button>
             <button class="btn sm" id="reloadPreviewBtn">刷新试玩</button>
-            <button class="btn success sm" onclick="switchTab('publish')">去选平台一键上架 →</button>
+            <button class="btn success sm" onclick="switchTab('publish')">下一步：选平台并一键发布 →</button>
           </div>
         </div>
         <div class="preview-frame-wrap">
-          <iframe id="previewIframe" class="preview-frame" title="Game Live Preview"></iframe>
+          <iframe id="previewIframe" class="preview-frame" title="Live Game Preview"></iframe>
         </div>
         <div class="metrics" id="inspectMetrics"></div>
         <ul class="warns" id="inspectWarns"></ul>
@@ -332,125 +362,153 @@
     </div>
   </section>
 
-  <!-- TAB 3: PUBLISH -->
+  <!-- STEP 3: SELECT PLATFORMS, LOGIN / KEY, ONE-CLICK PUBLISH -->
   <section id="tab-publish" class="hidden">
-    <div id="noProjectPubHint" class="panel">
-      <h3>还没有选中小游戏项目</h3>
-      <p class="muted">请先在「1. OpenGame 模板库」拉取模板，或从顶部下拉框选一个本地游戏工程。</p>
-      <button class="btn primary" onclick="switchTab('templates')">去选一个模板</button>
-    </div>
-
-    <div id="pubWorkspace" class="stack hidden">
-      <div class="panel">
-        <div class="row">
-          <div>
-            <h2>选择要发布的平台（支持单选、预设、一键全选）</h2>
-            <div class="muted small">当前待发作品：<strong id="pubProjectTitle"></strong></div>
-          </div>
-          <div class="row">
-            <button class="btn sm" id="checkDoctorBtn">刷新 CLI 与登录状态</button>
-            <button class="btn sm" id="autoSetupBtn">一键补装所选缺失 CLI</button>
-            <button class="btn sm" id="autoLoginBtn">一键拉起未登录授权</button>
+    <div class="panel">
+      <div class="row">
+        <div>
+          <h2>第 3 步：选平台、完成扫码/填 Key 登录，一键点击发布</h2>
+          <div class="muted small">
+            当前准备发布的游戏：<strong id="pubProjectTitle" style="color:#fff;">（未选择，请先到第 1 步选游戏）</strong>
           </div>
         </div>
-
-        <div class="row" style="margin-top:12px;">
-          <div class="cats" id="presetButtons"></div>
-          <div class="row">
-            <button class="btn sm primary" id="selectAllBtn">一键全选 (17)</button>
-            <button class="btn sm" id="selectNoneBtn">清空选择</button>
-          </div>
-        </div>
-
-        <div class="plat-grid" id="platformGrid"></div>
-
-        <details style="margin-top:14px;">
-          <summary style="cursor:pointer;font-size:13px;color:var(--accent);">可选：填写平台专属 ID（TapTap devId / appId、itch.io target 等）</summary>
-          <div class="grid-2" style="margin-top:10px;">
-            <label class="field">TapTap devId
-              <input class="input" id="cfgTapDevId" placeholder="例如：123456（taptap-cli overview 查看）" />
-            </label>
-            <label class="field">TapTap Play appId
-              <input class="input" id="cfgTapAppId" placeholder="首次可留空，会自动打标准 ZIP" />
-            </label>
-            <label class="field">itch.io target（butler 推送目标）
-              <input class="input" id="cfgItchTarget" placeholder="例如：yourname/my-game:html5" />
-            </label>
-          </div>
-          <div style="margin-top:10px;">
-            <button class="btn sm" id="savePlatCfgBtn">保存平台 ID 到 publish.config.json</button>
-          </div>
-        </details>
-
-        <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-          <div class="muted small" id="selectedCountLabel">已选 0 个平台</div>
-          <div class="row">
-            <button class="btn" id="btnPackOnly">仅打合规 ZIP 包</button>
-            <button class="btn primary" id="btnPublishPreview">一键打包 + CLI 预览上传</button>
-            <button class="btn success" id="btnPublishSubmit">确认并正式提交上架</button>
-          </div>
+        <div class="row-start">
+          <button class="btn sm" id="checkDoctorBtn">🔄 刷新全部登录状态</button>
+          <button class="btn sm" id="autoSetupBtn">⬇ 一键安装所选缺失工具</button>
         </div>
       </div>
 
-      <div class="panel hidden" id="publishResultPanel">
-        <div class="row">
-          <div>
-            <h2>发布执行结果</h2>
-            <div class="muted small" id="publishSummaryText"></div>
-          </div>
-          <a class="btn primary sm" id="openLaunchpadLink" href="#" target="_blank" rel="noopener">打开可视化 Launchpad 一键台</a>
+      <div class="row" style="margin-top:12px;">
+        <div class="cats" id="presetButtons"></div>
+        <div class="row-start">
+          <button class="btn sm primary" id="selectAllBtn">☑ 一键全选 (17)</button>
+          <button class="btn sm" id="selectNoneBtn">清空</button>
         </div>
-        <div class="res-list" id="publishResultGrid"></div>
+      </div>
+
+      <div class="muted small" style="margin-top:10px;">
+        💡 <strong>操作提示：</strong>点击卡片左上角勾选要发布的平台；每张卡片底部可直接点 <strong>「📱 扫码/授权登录」</strong> 或 <strong>「🔑 填写 Key/Token」</strong>，绿灯亮起就代表可以一键直发！
+      </div>
+
+      <div class="plat-grid" id="platformGrid"></div>
+
+      <div class="row" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <div>
+          <strong id="selectedCountLabel">已勾选 0 个平台</strong>
+          <div class="muted small">新手建议先点蓝色「一键预览上传」，确认效果没问题再点绿色「正式上架提交」。</div>
+        </div>
+        <div class="row-start">
+          <button class="btn" id="btnPackOnly">📦 仅打合规 ZIP 包</button>
+          <button class="btn primary lg" id="btnPublishPreview">🚀 一键打包 + 上传预览</button>
+          <button class="btn success lg" id="btnPublishSubmit">✅ 确认并正式上架提交</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="publishResultPanel">
+      <div class="row">
+        <div>
+          <h2>发布结果总览</h2>
+          <div class="muted small" id="publishSummaryText"></div>
+        </div>
+        <a class="btn primary sm" id="openLaunchpadLink" href="#" target="_blank" rel="noopener">打开离线 Launchpad 发布台</a>
+      </div>
+      <div class="res-list" id="publishResultGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: VISUAL AI CONFIGURATION (BEGINNER-FRIENDLY) -->
+  <section id="tab-ai" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <h2>🤖 AI 助手可视化配置（完全可选，不配也能正常发游戏）</h2>
+          <div class="muted small">配好后，在第 2 步就能用大白话让 AI 帮你汉化、换主题、调难度；Key 只保存在本机 <code>~/.ai-minigame-publisher/studio-settings.json</code>。</div>
+        </div>
+        <label class="pill" style="cursor:pointer;">
+          <input type="checkbox" id="llmEnabled" style="width:16px;height:16px;" />
+          <strong>启用 AI 一句话改游戏</strong>
+        </label>
+      </div>
+
+      <h3 style="margin-top:16px;">第 1 步：点选一家你常用的 AI 服务商（自动填好接口和推荐模型）</h3>
+      <div class="prov-grid" id="providerGrid"></div>
+
+      <h3 style="margin-top:16px;">第 2 步：粘贴你的 API Key，点一下「测试连接」</h3>
+      <div class="grid-2" style="margin-top:8px;">
+        <label class="field">接口地址（Base URL，选上面卡片会自动填好）
+          <input class="input" id="llmBaseUrl" placeholder="https://api.deepseek.com/v1" />
+        </label>
+        <label class="field">模型名称（Model）
+          <input class="input" id="llmModel" placeholder="deepseek-chat" />
+        </label>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="field">API Key <span id="llmKeyHint" class="small st-ok"></span>
+          <input class="input" id="llmApiKey" type="password" placeholder="把官网复制的 sk-... 粘贴在这里（留空表示保留已存 Key；本地 Ollama 填 ollama 即可）" />
+        </label>
+      </div>
+
+      <div class="row" style="margin-top:16px;">
+        <div class="row-start">
+          <button class="btn primary" id="saveLlmBtn">💾 保存 AI 配置</button>
+          <button class="btn warn" id="testLlmBtn">🧪 一键测试连接</button>
+          <button class="btn sm" id="clearLlmKeyBtn">清除 Key（切回零模型）</button>
+        </div>
+        <span class="small" id="llmTestResult"></span>
       </div>
     </div>
   </section>
 </div>
 
-<!-- LLM CONFIG MODAL -->
-<div class="modal-backdrop" id="llmModal">
+<!-- MODAL: QR / OAUTH INTERACTIVE LOGIN -->
+<div class="modal-backdrop" id="loginModal">
   <div class="modal">
     <div class="row" style="margin-bottom:10px;">
-      <h2>🤖 大模型设置（完全可选）</h2>
-      <button class="btn sm" onclick="closeLlmModal()">关闭</button>
+      <h2 id="loginModalTitle">📱 平台扫码 / 授权登录</h2>
+      <button class="btn sm" onclick="closeLoginModal()">关闭</button>
     </div>
-    <p class="muted small">不配置任何模型也能完整使用 OpenGame 模板库、基础改皮和 17 平台一键上架。配置后仅保存在本机 <code>~/.ai-minigame-publisher/studio-settings.json</code>，绝不会写入游戏项目或 Git 仓库。</p>
-    <div class="tag-row" style="margin:10px 0;">
-      <button class="btn sm llm-preset" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
-      <button class="btn sm llm-preset" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
-      <button class="btn sm llm-preset" data-url="https://api.siliconflow.cn/v1" data-model="Qwen/Qwen2.5-Coder-32B-Instruct">硅基流动</button>
-      <button class="btn sm llm-preset" data-url="https://openrouter.ai/api/v1" data-model="anthropic/claude-3.5-sonnet">OpenRouter</button>
-      <button class="btn sm llm-preset" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5-coder:7b">本地 Ollama</button>
+    <p id="loginModalMsg" class="muted"></p>
+    <div id="loginModalActionBox" style="margin:14px 0;"></div>
+    <details id="loginModalRawWrap" style="margin-top:10px;">
+      <summary class="muted small" style="cursor:pointer;">查看官方工具返回详情</summary>
+      <pre id="loginModalRaw" style="background:#060a12;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;"></pre>
+    </details>
+    <div class="row" style="margin-top:14px;">
+      <span class="muted small" id="loginPollStatus"></span>
+      <button class="btn success" id="loginModalRefreshBtn">✓ 我已扫码/登录完成，刷新状态</button>
     </div>
-    <div class="stack">
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-        <input type="checkbox" id="llmEnabled" /> 启用大模型一句话改游戏
-      </label>
-      <label class="field">OpenAI 兼容 Base URL
-        <input class="input" id="llmBaseUrl" placeholder="https://api.openai.com/v1" />
-      </label>
-      <label class="field">Model 名称
-        <input class="input" id="llmModel" placeholder="gpt-4o-mini / deepseek-chat" />
-      </label>
-      <label class="field">API Key <span id="llmKeyHint" class="small"></span>
-        <input class="input" id="llmApiKey" type="password" placeholder="留空表示保持已保存的 Key（本地 Ollama 可随便填 ollama）" />
-      </label>
-      <div class="row" style="margin-top:6px;">
-        <button class="btn sm" id="clearLlmKeyBtn">清除已存 Key</button>
-        <button class="btn primary" id="saveLlmBtn">保存配置</button>
+  </div>
+</div>
+
+<!-- MODAL: VISUAL KEY / TOKEN / ID EDITOR -->
+<div class="modal-backdrop" id="credModal">
+  <div class="modal">
+    <div class="row" style="margin-bottom:10px;">
+      <h2 id="credModalTitle">🔑 填写平台 Key / Token</h2>
+      <button class="btn sm" onclick="closeCredModal()">关闭</button>
+    </div>
+    <p id="credModalDesc" class="muted small"></p>
+    <div id="credModalFields" class="stack" style="margin:12px 0;"></div>
+    <div class="row" style="margin-top:14px;">
+      <a class="btn sm" id="credModalPortalLink" href="#" target="_blank" rel="noopener">前往官网获取 Key / ID →</a>
+      <div class="row-start">
+        <button class="btn sm hidden" id="credModalAutoTapBtn">🔍 自动读取我的 TapTap 开发者 ID</button>
+        <button class="btn primary" id="credModalSaveBtn">💾 保存到本机</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- FINAL SUBMIT CONFIRM MODAL -->
+<!-- MODAL: FINAL SUBMIT CONFIRM -->
 <div class="modal-backdrop" id="confirmSubmitModal">
   <div class="modal">
-    <h2>⚠️ 最终确认：正式提交上架</h2>
-    <p class="muted small">点击确认后，所有已就绪并已登录的 CLI / Open Cloud 平台将执行正式提审/发布（带 <code>--confirm-submit</code>）；无 CLI 的网页平台会同步生成最新合规 ZIP 供网页上传。</p>
+    <h2>⚠️ 最后一步确认：正式提交上架</h2>
+    <p class="muted small">点击确认后，所有已就绪（亮绿灯）的平台将正式提审/发布；网页上传类平台会同步打包好最新合规 ZIP 并提供一键打开后台上传。</p>
     <div id="confirmSubmitSummary" style="background:#070d19;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;margin:12px 0;"></div>
     <div class="row">
-      <button class="btn" onclick="closeConfirmModal()">取消</button>
-      <button class="btn success" id="confirmSubmitGoBtn">我已核对，正式提交上架</button>
+      <button class="btn" onclick="closeConfirmModal()">先取消</button>
+      <button class="btn success" id="confirmSubmitGoBtn">✅ 确认无误，一键正式提交</button>
     </div>
   </div>
 </div>
@@ -458,6 +516,27 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const AI_PROVIDERS = [
+  { id: "deepseek", name: "DeepSeek（推荐）", desc: "便宜好用，中文改游戏很稳", url: "https://api.deepseek.com/v1", model: "deepseek-chat", keyUrl: "https://platform.deepseek.com/api_keys" },
+  { id: "siliconflow", name: "硅基流动（国内直连）", desc: "国内高速直连，送新手额度", url: "https://api.siliconflow.cn/v1", model: "Qwen/Qwen2.5-Coder-32B-Instruct", keyUrl: "https://cloud.siliconflow.cn/account/ak" },
+  { id: "qwen", name: "阿里通义千问", desc: "阿里云百炼官方接口", url: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-plus", keyUrl: "https://bailian.console.aliyun.com/" },
+  { id: "doubao", name: "字节火山豆包", desc: "火山方舟 OpenAI 兼容接口", url: "https://ark.cn-beijing.volces.com/api/v3", model: "doubao-1-5-pro-32k-250115", keyUrl: "https://console.volcengine.com/ark" },
+  { id: "openai", name: "OpenAI 官方", desc: "GPT-4o / GPT-4o-mini", url: "https://api.openai.com/v1", model: "gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys" },
+  { id: "openrouter", name: "OpenRouter", desc: "一个 Key 用遍 Claude/Gemini", url: "https://openrouter.ai/api/v1", model: "anthropic/claude-3.5-sonnet", keyUrl: "https://openrouter.ai/keys" },
+  { id: "ollama", name: "本地 Ollama（免费）", desc: "不花钱，纯本机离线运行", url: "http://127.0.0.1:11434/v1", model: "qwen2.5-coder:7b", keyUrl: "https://ollama.com/" }
+];
+
+const PLATFORM_AUTH_UI = {
+  "bilibili-toy": { kind: "oauth", label: "📱 B 站扫码/浏览器登录" },
+  "douyin-xiaozhan": { kind: "oauth", label: "📱 抖音小站扫码授权" },
+  "douyin-interest-card": { kind: "oauth", label: "📱 抖音兴趣卡授权" },
+  "taptap-play": { kind: "oauth+id", label: "📱 TapTap 登录", keyLabel: "🆔 填开发者/App ID" },
+  "taptap-maker": { kind: "oauth+id", label: "📱 TapTap 登录", keyLabel: "🆔 填开发者/App ID" },
+  "itch-io": { kind: "key", keyLabel: "🔑 填 itch Key & 目标" },
+  "roblox-build": { kind: "key", keyLabel: "🔑 填 Roblox API Key" },
+  "meta-horizon": { kind: "key", keyLabel: "🔑 填 Meta App 密钥" }
+};
+
 const STATE = {
   workspaceDir: "",
   featured: [],
@@ -472,7 +551,10 @@ const STATE = {
   presets: {},
   selectedPlatforms: new Set(["bilibili-toy","taptap-play","douyin-xiaozhan","youtube-playables","itch-io","crazygames"]),
   doctorMap: {},
-  llm: { enabled: false, baseUrl: "", model: "", hasApiKey: false, apiKeyMasked: "" }
+  llm: { enabled: false, provider: "deepseek", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", hasApiKey: false, apiKeyMasked: "" },
+  credentials: {},
+  activeCredPlatform: null,
+  loginPollTimer: null
 };
 
 function esc(s) {
@@ -486,7 +568,7 @@ function toast(msg, isErr = false) {
   el.style.background = isErr ? "#b91c1c" : "#0f766e";
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
 }
 
 async function api(url, opts = {}) {
@@ -495,15 +577,13 @@ async function api(url, opts = {}) {
     ...opts
   });
   const data = await res.json();
-  if (!res.ok || data.ok === false) {
-    throw new Error(data.error || `HTTP ${res.status}`);
-  }
+  if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
 
 function switchTab(name) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["templates","customize","publish"].forEach(t => {
+  document.querySelectorAll(".step-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  ["templates","customize","publish","ai"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
   });
   if (name === "publish" && Object.keys(STATE.doctorMap).length === 0) {
@@ -511,28 +591,64 @@ function switchTab(name) {
   }
 }
 
-document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("llmTopBadge").onclick = () => switchTab("ai");
 
-function updateLlmBadge() {
-  const btn = document.getElementById("llmConfigBtn");
-  const note = document.getElementById("aiModeNote");
+function renderAiConfig() {
   const ready = STATE.llm.enabled && STATE.llm.hasApiKey;
-  btn.classList.toggle("ok", ready);
-  btn.textContent = ready ? `🤖 AI 已启用: ${STATE.llm.model}` : "🤖 零模型模式（可配大模型）";
-  note.textContent = ready
-    ? `当前已连接模型 ${STATE.llm.model}（${STATE.llm.baseUrl}），输入一句话即可自动改写游戏并保留原版备份。`
-    : "当前为零模型模式：你可以直接使用上方表单修改后点「去上架」；如果想一句话自动改界面或玩法，点右上角配置任意 OpenAI 兼容模型即可。";
+  const topBtn = document.getElementById("llmTopBadge");
+  topBtn.classList.toggle("ok", ready);
+  topBtn.textContent = ready ? `🤖 AI 已就绪 (${STATE.llm.model})` : "🤖 零模型模式（点此可配 AI）";
+
+  const note = document.getElementById("aiModeNote");
+  if (note) {
+    note.textContent = ready
+      ? `✓ 已连接 ${STATE.llm.model}，在下面输入一句话即可让 AI 帮你改游戏并自动留备份。`
+      : "当前未开 AI：你可以直接用上方表单改名字封面后上架；想让 AI 帮你汉化或改玩法，点右上角配置即可。";
+  }
+
+  document.getElementById("llmEnabled").checked = Boolean(STATE.llm.enabled);
+  document.getElementById("llmBaseUrl").value = STATE.llm.baseUrl || "";
+  document.getElementById("llmModel").value = STATE.llm.model || "";
+  document.getElementById("llmKeyHint").textContent = STATE.llm.hasApiKey ? `（当前已保存：${STATE.llm.apiKeyMasked}）` : "（尚未填写）";
+
+  const grid = document.getElementById("providerGrid");
+  grid.innerHTML = AI_PROVIDERS.map(p => `
+    <div class="prov-card ${STATE.llm.provider === p.id ? "active" : ""}" data-prov="${esc(p.id)}">
+      <strong style="font-size:13px;">${esc(p.name)}</strong>
+      <div class="muted small" style="flex:1;">${esc(p.desc)}</div>
+      <a class="small" href="${esc(p.keyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">去官网领 Key →</a>
+    </div>
+  `).join("");
+  grid.querySelectorAll("[data-prov]").forEach(card => {
+    card.onclick = () => {
+      const p = AI_PROVIDERS.find(x => x.id === card.dataset.prov);
+      if (!p) return;
+      STATE.llm.provider = p.id;
+      document.getElementById("llmEnabled").checked = true;
+      document.getElementById("llmBaseUrl").value = p.url;
+      document.getElementById("llmModel").value = p.model;
+      renderAiProviderHighlight();
+      toast(`已选 ${p.name}，粘贴 API Key 后点「测试连接」即可`);
+    };
+  });
+}
+
+function renderAiProviderHighlight() {
+  document.querySelectorAll("#providerGrid [data-prov]").forEach(el => {
+    el.classList.toggle("active", el.dataset.prov === STATE.llm.provider);
+  });
 }
 
 function renderLocalProjects() {
   const strip = document.getElementById("localProjectsStrip");
   const sel = document.getElementById("activeProjectSelect");
-  sel.innerHTML = `<option value="">（选择本地项目...）</option>` + STATE.projects.map(p =>
+  sel.innerHTML = `<option value="">（选择游戏...）</option>` + STATE.projects.map(p =>
     `<option value="${esc(p.name)}" ${p.name === STATE.activeProject ? "selected" : ""}>${esc(p.label)} (${esc(p.detectedKind)})</option>`
   ).join("");
 
   if (STATE.projects.length === 0) {
-    strip.innerHTML = `<span class="muted small">当前工作区暂无小游戏目录，直接从下方 OpenGame 模板库点一个拉取吧。</span>`;
+    strip.innerHTML = `<span class="muted small">当前文件夹还没有小游戏，直接从下方 OpenGame 模板库挑一个点「一键拉取并试玩」吧！</span>`;
     return;
   }
   strip.innerHTML = STATE.projects.map(p => `
@@ -547,17 +663,13 @@ function renderLocalProjects() {
   });
 }
 
-function getActiveCatalog() {
-  return STATE.allTemplates || STATE.featured;
-}
+function getActiveCatalog() { return STATE.allTemplates || STATE.featured; }
 
 function renderCategories() {
-  const baseCats = ["全部", "3D动作", "益智消除", "魔性解压", "塔防肉鸽", "模拟休闲"];
-  if (STATE.allTemplates) baseCats.push("更多模板");
+  const cats = ["全部", "3D动作", "益智消除", "魔性解压", "塔防肉鸽", "模拟休闲"];
+  if (STATE.allTemplates) cats.push("更多模板");
   const bar = document.getElementById("categoryBar");
-  bar.innerHTML = baseCats.map(c =>
-    `<button class="cat-btn ${STATE.activeCategory === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
-  ).join("");
+  bar.innerHTML = cats.map(c => `<button class="cat-btn ${STATE.activeCategory === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
   bar.querySelectorAll("[data-cat]").forEach(b => {
     b.onclick = () => { STATE.activeCategory = b.dataset.cat; STATE.visibleLimit = 60; renderTemplates(); };
   });
@@ -569,14 +681,12 @@ function renderTemplates() {
   const filtered = list.filter(t => {
     if (STATE.activeCategory !== "全部" && t.category !== STATE.activeCategory) return false;
     if (!q) return true;
-    const hay = `${t.nameZh} ${t.titleEn} ${t.slug} ${(t.tags || []).join(" ")} ${t.summaryZh}`.toLowerCase();
-    return hay.includes(q);
+    return `${t.nameZh} ${t.titleEn} ${t.slug} ${(t.tags || []).join(" ")} ${t.summaryZh}`.toLowerCase().includes(q);
   });
 
-  const counter = document.getElementById("catalogCounter");
-  counter.textContent = STATE.allTemplates
-    ? `（已加载全部 ${STATE.allTemplates.length} 个模板，当前匹配 ${filtered.length} 个）`
-    : `（内置精选 ${STATE.featured.length} 个，当前匹配 ${filtered.length} 个）`;
+  document.getElementById("catalogCounter").textContent = STATE.allTemplates
+    ? `（已加载全部 ${STATE.allTemplates.length} 个模板，匹配 ${filtered.length} 个）`
+    : `（内置精选 ${STATE.featured.length} 个，匹配 ${filtered.length} 个）`;
 
   const shown = filtered.slice(0, STATE.visibleLimit);
   const grid = document.getElementById("templateGrid");
@@ -600,21 +710,16 @@ function renderTemplates() {
   grid.querySelectorAll("[data-pull]").forEach(btn => {
     btn.onclick = async () => {
       const slug = btn.dataset.pull;
-      btn.disabled = true;
-      btn.textContent = "正在拉取模板...";
+      btn.disabled = true; btn.textContent = "正在下载游戏模板...";
       try {
-        const res = await api("/api/templates/pull", {
-          method: "POST",
-          body: JSON.stringify({ slug })
-        });
-        toast(`模板 ${slug} 已拉取（方式：${res.pulledBy}）`);
+        const res = await api("/api/templates/pull", { method: "POST", body: JSON.stringify({ slug }) });
+        toast(`已拉取模板 ${slug}，马上进入试玩！`);
         await refreshProjects();
         await selectProject(res.projectName, true);
       } catch (err) {
         toast("拉取失败：" + err.message, true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "一键拉取并试玩";
+        btn.disabled = false; btn.textContent = "一键拉取并试玩";
       }
     };
   });
@@ -630,17 +735,17 @@ async function selectProject(name, jumpToCustomize = false) {
   const hasProj = Boolean(name);
   document.getElementById("noProjectCustHint").classList.toggle("hidden", hasProj);
   document.getElementById("custWorkspace").classList.toggle("hidden", !hasProj);
-  document.getElementById("noProjectPubHint").classList.toggle("hidden", hasProj);
-  document.getElementById("pubWorkspace").classList.toggle("hidden", !hasProj);
-  if (!hasProj) return;
-
+  if (!hasProj) {
+    document.getElementById("pubProjectTitle").textContent = "（未选择，请先到第 1 步选游戏）";
+    return;
+  }
   try {
     const data = await api(`/api/project/inspect?name=${encodeURIComponent(name)}`);
     STATE.currentInspect = data;
     hydrateProjectViews(data);
     if (jumpToCustomize) switchTab("customize");
   } catch (err) {
-    toast("加载项目失败：" + err.message, true);
+    toast("读取游戏失败：" + err.message, true);
   }
 }
 
@@ -657,52 +762,44 @@ function hydrateProjectViews(data) {
   document.getElementById("inpBanner").value = cfg.studioBannerText || "";
   document.getElementById("restoreBackupBtn").classList.toggle("hidden", !data.hasBackup);
 
-  document.getElementById("cfgTapDevId").value = cfg.platforms?.["taptap-play"]?.devId || cfg.platforms?.["taptap-maker"]?.devId || "";
-  document.getElementById("cfgTapAppId").value = cfg.platforms?.["taptap-play"]?.appId || "";
-  document.getElementById("cfgItchTarget").value = cfg.platforms?.["itch-io"]?.target || "";
-
   const covText = document.getElementById("coverStatusText");
   const convBtn = document.getElementById("convertWebpBtn");
   if (data.hasCoverPng) {
-    covText.innerHTML = `<span class="st-ok">✓ 已具备 PNG/JPG 封面（${esc(cfg.cover || insp.coverCandidate || "cover.png")}），国内/海外平台均兼容。</span>`;
+    covText.innerHTML = `<span class="st-ok">✓ 已有合规 PNG/JPG 封面（${esc(cfg.cover || insp.coverCandidate || "cover.png")}）</span>`;
     convBtn.classList.add("hidden");
   } else if (data.hasCoverWebp) {
-    covText.innerHTML = `<span class="st-warn">! 检测到 OpenGame 默认 cover.webp，点击下方按钮可秒转 cover.png（抖音小站 / TapTap / B 站必需）。</span>`;
+    covText.innerHTML = `<span class="st-warn">! 检测到 cover.webp，发抖音/B站/TapTap 需 PNG，点下方按钮 1 秒转换。</span>`;
     convBtn.classList.remove("hidden");
   } else {
-    covText.innerHTML = `<span class="st-warn">! 当前目录暂无封面图，建议上传一张 PNG/JPG 封面。</span>`;
+    covText.innerHTML = `<span class="st-warn">! 暂无封面图，建议上传一张 PNG/JPG 封面。</span>`;
     convBtn.classList.add("hidden");
   }
 
   document.getElementById("previewTitle").textContent = `实时试玩：${title}`;
   document.getElementById("previewPath").textContent = data.projectDir;
-  document.getElementById("pubProjectTitle").textContent = `${title} (${data.projectName})`;
+  document.getElementById("pubProjectTitle").textContent = `${title}（${data.projectName}）`;
   reloadPreviewFrame();
 
-  const metrics = document.getElementById("inspectMetrics");
-  metrics.innerHTML = `
-    <div class="metric">工程类型：<strong>${esc(insp.detectedKind || "unknown")}${insp.isOpenGame ? " · OpenGame" : ""}</strong></div>
+  document.getElementById("inspectMetrics").innerHTML = `
+    <div class="metric">类型：<strong>${esc(insp.detectedKind || "unknown")}${insp.isOpenGame ? " · OpenGame" : ""}</strong></div>
     <div class="metric">文件数：<strong>${insp.fileCount || 0}</strong></div>
     <div class="metric">体积：<strong>${insp.totalSizeMB || 0} MB</strong></div>
     <div class="metric">兼容平台：<strong>${(insp.compatiblePlatforms || []).length} 个</strong></div>
   `;
-  const warns = document.getElementById("inspectWarns");
-  warns.innerHTML = (insp.warnings || []).map(w => `<li>${esc(w)}</li>`).join("");
+  document.getElementById("inspectWarns").innerHTML = (insp.warnings || []).map(w => `<li>${esc(w)}</li>`).join("");
 }
 
 function reloadPreviewFrame() {
   if (!STATE.currentInspect) return;
-  const iframe = document.getElementById("previewIframe");
-  iframe.src = `${STATE.currentInspect.previewUrl}?t=${Date.now()}`;
+  document.getElementById("previewIframe").src = `${STATE.currentInspect.previewUrl}?t=${Date.now()}`;
 }
 
 function renderPresets() {
   const bar = document.getElementById("presetButtons");
   const order = ["opengame-combo", "cn-h5", "cli-auto", "global", "indie-web", "traffic-viral", "monetize-ads", "story-narrative"];
-  bar.innerHTML = order.filter(k => STATE.presets[k]).map(k => {
-    const p = STATE.presets[k];
-    return `<button class="cat-btn" data-preset="${esc(k)}" title="${esc(p.description)}">${esc(p.label)}</button>`;
-  }).join("");
+  bar.innerHTML = order.filter(k => STATE.presets[k]).map(k =>
+    `<button class="cat-btn" data-preset="${esc(k)}">${esc(STATE.presets[k].label)}</button>`
+  ).join("");
   bar.querySelectorAll("[data-preset]").forEach(btn => {
     btn.onclick = () => {
       STATE.selectedPlatforms = new Set(STATE.presets[btn.dataset.preset].platforms);
@@ -711,71 +808,275 @@ function renderPresets() {
   });
 }
 
+function getPlatformStatusView(p, doc) {
+  if (!doc) return { light: "gray", text: "点击右上角「刷新登录状态」检测", needsInstall: false, loggedIn: false };
+  if (doc.readiness === "ready") {
+    const acc = doc.auth?.account ? `（${doc.auth.account}）` : "";
+    return { light: "green", text: `已登录就绪${acc}`, needsInstall: false, loggedIn: true };
+  }
+  if (doc.readiness === "pack_ready" || doc.readiness === "handoff_ready") {
+    return { light: "blue", text: "网页平台：发布时自动打标准包 + 一键打开后台", needsInstall: false, loggedIn: true };
+  }
+  if (doc.readiness === "needs_auth") {
+    return { light: "amber", text: "尚未登录：点下方按钮扫码或授权", needsInstall: false, loggedIn: false };
+  }
+  if (doc.readiness === "needs_env") {
+    return { light: "amber", text: "未填写 API Key：点下方按钮可视化填写", needsInstall: false, loggedIn: false };
+  }
+  if (doc.readiness === "needs_cli") {
+    return {
+      light: "amber",
+      text: doc.autoInstallSupported ? "未安装官方工具：点下方一键安装" : "未装 CLI：可直接填 Key 或自动打 ZIP 上传",
+      needsInstall: Boolean(doc.autoInstallSupported),
+      loggedIn: false
+    };
+  }
+  return { light: "gray", text: doc.readiness, needsInstall: false, loggedIn: false };
+}
+
 function renderPlatforms() {
   const grid = document.getElementById("platformGrid");
   grid.innerHTML = STATE.platforms.map(p => {
     const sel = STATE.selectedPlatforms.has(p.id);
     const doc = STATE.doctorMap[p.id];
-    let stHtml = `<span class="muted small">点击上方按钮检测状态</span>`;
-    if (doc) {
-      if (doc.readiness === "ready") stHtml = `<span class="small st-ok">✓ 就绪${doc.auth?.account ? " · " + esc(doc.auth.account) : ""}</span>`;
-      else if (doc.readiness === "pack_ready" || doc.readiness === "handoff_ready") stHtml = `<span class="small" style="color:var(--accent)">📦 自动打包 + Launchpad</span>`;
-      else if (doc.readiness === "needs_auth") stHtml = `<span class="small st-warn">🔑 待登录授权</span>`;
-      else if (doc.readiness === "needs_cli") stHtml = `<span class="small st-warn">⬇ 缺 CLI（${doc.autoInstallSupported ? "可一键补装" : "自动回退 ZIP"}）</span>`;
-      else if (doc.readiness === "needs_env") stHtml = `<span class="small st-warn">⚙ 缺环境变量</span>`;
+    const st = getPlatformStatusView(p, doc);
+    const authUi = PLATFORM_AUTH_UI[p.id];
+
+    const actionBtns = [];
+    if (st.needsInstall) {
+      actionBtns.push(`<button class="btn warn sm" data-install-one="${esc(p.id)}">⬇ 一键安装工具</button>`);
     }
+    if (authUi && (authUi.kind === "oauth" || authUi.kind === "oauth+id") && !st.needsInstall) {
+      actionBtns.push(`<button class="btn ${st.loggedIn ? "" : "primary"} sm" data-login-one="${esc(p.id)}">${st.loggedIn ? "重新授权" : authUi.label}</button>`);
+    }
+    if (authUi && (authUi.kind === "key" || authUi.kind === "oauth+id")) {
+      actionBtns.push(`<button class="btn sm" data-cred-one="${esc(p.id)}">${esc(authUi.keyLabel)}</button>`);
+    }
+    if (!authUi && p.portalUrl) {
+      actionBtns.push(`<a class="btn sm" href="${esc(p.portalUrl)}" target="_blank" rel="noopener">🌐 打开官方后台</a>`);
+    }
+
     return `
-      <div class="pcard ${sel ? "selected" : ""}" data-pid="${esc(p.id)}">
-        <div class="row">
-          <span class="badge b${esc(p.tier)}">Tier ${esc(p.tier)}</span>
-          <input type="checkbox" ${sel ? "checked" : ""} style="pointer-events:none;width:16px;height:16px;" />
+      <div class="pcard ${sel ? "selected" : ""}">
+        <div class="pcard-click" data-toggle-pid="${esc(p.id)}">
+          <div class="row">
+            <div class="row-start">
+              <input type="checkbox" ${sel ? "checked" : ""} style="pointer-events:none;width:16px;height:16px;" />
+              <strong style="font-size:15px;">${esc(p.name)}</strong>
+            </div>
+            <span class="badge b${esc(p.tier)}">${p.tier === "A" ? "一键直发" : (p.tier === "B" ? "自动打包" : "工作台交接")}</span>
+          </div>
+          <div class="small" style="margin-top:6px;">
+            <span class="light ${st.light}"></span><span>${esc(st.text)}</span>
+          </div>
         </div>
-        <strong>${esc(p.name)}</strong>
-        <div class="muted small">${esc(p.tierLabel)}</div>
-        <div>${stHtml}</div>
+        <div class="row-start" style="margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,.06);">
+          ${actionBtns.join("")}
+        </div>
       </div>
     `;
   }).join("");
 
-  grid.querySelectorAll("[data-pid]").forEach(card => {
-    card.onclick = () => {
-      const id = card.dataset.pid;
+  grid.querySelectorAll("[data-toggle-pid]").forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.togglePid;
       if (STATE.selectedPlatforms.has(id)) STATE.selectedPlatforms.delete(id);
       else STATE.selectedPlatforms.add(id);
       renderPlatforms();
     };
   });
-  document.getElementById("selectedCountLabel").textContent = `已选 ${STATE.selectedPlatforms.size} / ${STATE.platforms.length} 个平台`;
+
+  grid.querySelectorAll("[data-install-one]").forEach(btn => {
+    btn.onclick = async () => {
+      const pid = btn.dataset.installOne;
+      btn.disabled = true; btn.textContent = "安装中...";
+      try {
+        await api("/api/setup", { method: "POST", body: JSON.stringify({ platforms: [pid] }) });
+        await refreshDoctor(true);
+        toast("官方工具安装完成！");
+      } catch (err) {
+        toast("安装失败：" + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  });
+
+  grid.querySelectorAll("[data-login-one]").forEach(btn => {
+    btn.onclick = () => startVisualLogin(btn.dataset.loginOne);
+  });
+
+  grid.querySelectorAll("[data-cred-one]").forEach(btn => {
+    btn.onclick = () => openCredModal(btn.dataset.credOne);
+  });
+
+  document.getElementById("selectedCountLabel").textContent = `已勾选 ${STATE.selectedPlatforms.size} / ${STATE.platforms.length} 个平台`;
 }
+
+async function startVisualLogin(platformId) {
+  const plat = STATE.platforms.find(p => p.id === platformId);
+  document.getElementById("loginModalTitle").textContent = `📱 ${plat ? plat.name : platformId} — 扫码 / 授权登录`;
+  document.getElementById("loginModalMsg").textContent = "正在向官方工具请求扫码/授权链接，请稍候 2～3 秒...";
+  document.getElementById("loginModalActionBox").innerHTML = "";
+  document.getElementById("loginModalRaw").textContent = "";
+  document.getElementById("loginPollStatus").textContent = "";
+  document.getElementById("loginModal").classList.add("open");
+
+  try {
+    const res = await api("/api/platform/login", { method: "POST", body: JSON.stringify({ platformId }) });
+    document.getElementById("loginModalMsg").textContent = res.message || "请在浏览器完成扫码授权。";
+    document.getElementById("loginModalRaw").textContent = res.output || JSON.stringify(res, null, 2);
+
+    if (res.alreadyLoggedIn) {
+      document.getElementById("loginModalActionBox").innerHTML = `<div class="st-ok" style="font-weight:700;">✓ 你已经登录过了（${esc(res.account)}），可以直接发布！</div>`;
+      await refreshDoctor(true);
+      return;
+    }
+
+    if (res.authUrl) {
+      document.getElementById("loginModalActionBox").innerHTML = `
+        <a class="btn primary lg" style="width:100%;" href="${esc(res.authUrl)}" target="_blank" rel="noopener">🔗 点击打开官方扫码 / 授权页面</a>
+        <div class="muted small" style="margin-top:8px;">打开后用对应 App 扫码或点「确认授权」，完成后回到这里会自动变绿！</div>
+      `;
+    } else {
+      document.getElementById("loginModalActionBox").innerHTML = `
+        <div class="muted small">官方工具已尝试自动弹出浏览器登录页；如果没弹出，请展开下方「查看官方工具返回详情」查看验证码或链接。</div>
+      `;
+    }
+
+    // Auto-poll login status every 4 seconds while modal is open (up to 60s)
+    let ticks = 0;
+    clearInterval(STATE.loginPollTimer);
+    STATE.loginPollTimer = setInterval(async () => {
+      ticks++;
+      if (ticks > 15 || !document.getElementById("loginModal").classList.contains("open")) {
+        clearInterval(STATE.loginPollTimer);
+        return;
+      }
+      document.getElementById("loginPollStatus").textContent = `自动检测登录态中（${ticks}/15）...`;
+      try {
+        const d = await api("/api/doctor?auth=1");
+        const found = (d.doctor?.platforms || []).find(x => x.id === platformId);
+        if (found?.auth?.loggedIn) {
+          clearInterval(STATE.loginPollTimer);
+          for (const item of d.doctor.platforms) STATE.doctorMap[item.id] = item;
+          renderPlatforms();
+          document.getElementById("loginPollStatus").innerHTML = `<span class="st-ok">✓ 检测到登录成功！</span>`;
+          toast(`${plat?.name || platformId} 登录成功！`);
+        }
+      } catch {}
+    }, 4000);
+  } catch (err) {
+    document.getElementById("loginModalMsg").innerHTML = `<span class="st-err">${esc(err.message)}</span>`;
+  }
+}
+
+function closeLoginModal() {
+  clearInterval(STATE.loginPollTimer);
+  document.getElementById("loginModal").classList.remove("open");
+}
+
+function openCredModal(platformId) {
+  STATE.activeCredPlatform = platformId;
+  const c = STATE.credentials || {};
+  const titleEl = document.getElementById("credModalTitle");
+  const descEl = document.getElementById("credModalDesc");
+  const fieldsEl = document.getElementById("credModalFields");
+  const linkEl = document.getElementById("credModalPortalLink");
+  const tapAutoBtn = document.getElementById("credModalAutoTapBtn");
+  tapAutoBtn.classList.add("hidden");
+
+  if (platformId === "roblox-build") {
+    titleEl.textContent = "🔑 Roblox Build — 填写 Open Cloud API Key";
+    descEl.textContent = "填完后无需敲任何环境变量，系统自动直发 .rbxl / .rbxlx 文件到 Roblox。";
+    linkEl.href = "https://create.roblox.com/dashboard/credentials";
+    fieldsEl.innerHTML = `
+      <label class="field">ROBLOX_API_KEY ${c.hasRobloxApiKey ? `<span class="st-ok">（已保存：${esc(c.robloxApiKeyMasked)}）</span>` : ""}
+        <input class="input" id="f_robloxApiKey" type="password" placeholder="粘贴 Roblox Open Cloud API Key（留空保持原值）" />
+      </label>
+      <div class="grid-2">
+        <label class="field">默认 Universe ID
+          <input class="input" id="f_robloxUniverseId" value="${esc(c.robloxUniverseId || "")}" placeholder="纯数字，例如 12345678" />
+        </label>
+        <label class="field">默认 Place ID
+          <input class="input" id="f_robloxPlaceId" value="${esc(c.robloxPlaceId || "")}" placeholder="纯数字，例如 87654321" />
+        </label>
+      </div>
+    `;
+  } else if (platformId === "itch-io") {
+    titleEl.textContent = "🔑 itch.io — 填写 API Key 与发布地址";
+    descEl.textContent = "填写 itch.io API Key 后即可一键推送；如果留空，发布时也会自动打出标准 HTML5 ZIP 供网页上传。";
+    linkEl.href = "https://itch.io/user/settings/api-keys";
+    fieldsEl.innerHTML = `
+      <label class="field">itch.io API Key (BUTLER_API_KEY) ${c.hasItchApiKey ? `<span class="st-ok">（已保存：${esc(c.itchApiKeyMasked)}）</span>` : ""}
+        <input class="input" id="f_itchApiKey" type="password" placeholder="在 itch.io Settings → API keys 生成并粘贴" />
+      </label>
+      <label class="field">默认发布目标（格式：用户名/游戏slug:html5）
+        <input class="input" id="f_itchTarget" value="${esc(c.itchTarget || "")}" placeholder="例如：myname/skyline-game:html5" />
+      </label>
+    `;
+  } else if (platformId === "meta-horizon") {
+    titleEl.textContent = "🔑 Meta Horizon — 填写 App ID 与 App Secret";
+    descEl.textContent = "仅发布原生 .apk 需要；普通 H5 游戏留空也会自动生成 Horizon 交接包。";
+    linkEl.href = "https://developer.oculus.com/";
+    fieldsEl.innerHTML = `
+      <label class="field">META_APP_ID
+        <input class="input" id="f_metaAppId" value="${esc(c.metaAppId || "")}" placeholder="填写 Meta 开发者 App ID" />
+      </label>
+      <label class="field">META_APP_SECRET ${c.hasMetaAppSecret ? `<span class="st-ok">（已保存：${esc(c.metaAppSecretMasked)}）</span>` : ""}
+        <input class="input" id="f_metaAppSecret" type="password" placeholder="粘贴 App Secret（留空保持原值）" />
+      </label>
+    `;
+  } else {
+    titleEl.textContent = "🆔 TapTap — 填写开发者 ID 与游戏 App ID";
+    descEl.textContent = "完成 TapTap 登录后，点下方「自动读取我的 TapTap 开发者 ID」即可自动填入；App ID 留空也会产出标准包。";
+    linkEl.href = "https://developer.taptap.cn/";
+    tapAutoBtn.classList.remove("hidden");
+    fieldsEl.innerHTML = `
+      <div class="grid-2">
+        <label class="field">TapTap 开发者 ID (devId)
+          <input class="input" id="f_taptapDevId" value="${esc(c.taptapDevId || "")}" placeholder="点下方按钮可自动读取" />
+        </label>
+        <label class="field">TapTap 游戏 App ID（可选）
+          <input class="input" id="f_taptapAppId" value="${esc(c.taptapAppId || "")}" placeholder="留空则先打标准 ZIP" />
+        </label>
+      </div>
+    `;
+  }
+
+  document.getElementById("credModal").classList.add("open");
+}
+
+function closeCredModal() { document.getElementById("credModal").classList.remove("open"); }
+function closeConfirmModal() { document.getElementById("confirmSubmitModal").classList.remove("open"); }
 
 async function refreshDoctor(auth = true) {
   const btn = document.getElementById("checkDoctorBtn");
-  btn.disabled = true;
-  btn.textContent = "检测中...";
+  btn.disabled = true; btn.textContent = "正在检测登录状态...";
   try {
     const res = await api(`/api/doctor?auth=${auth ? "1" : "0"}`);
     STATE.doctorMap = {};
-    for (const item of (res.doctor?.platforms || [])) {
-      STATE.doctorMap[item.id] = item;
-    }
+    for (const item of (res.doctor?.platforms || [])) STATE.doctorMap[item.id] = item;
     renderPlatforms();
-    toast("已完成本机 CLI 与登录态体检");
+    toast("已刷新全部 17 平台登录与工具状态");
   } catch (err) {
-    toast("环境检测失败：" + err.message, true);
+    toast("状态检测失败：" + err.message, true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = "刷新 CLI 与登录状态";
+    btn.disabled = false; btn.textContent = "🔄 刷新全部登录状态";
   }
 }
 
 async function executePublish(action) {
-  if (!STATE.activeProject) return toast("请先选择项目", true);
+  if (!STATE.activeProject) {
+    switchTab("templates");
+    return toast("请先在第 1 步选一个游戏模板或本地项目", true);
+  }
   const platforms = Array.from(STATE.selectedPlatforms);
-  if (platforms.length === 0) return toast("请至少勾选 1 个平台", true);
+  if (!platforms.length) return toast("请至少勾选 1 个平台", true);
 
   const btns = [document.getElementById("btnPackOnly"), document.getElementById("btnPublishPreview"), document.getElementById("btnPublishSubmit")];
   btns.forEach(b => b.disabled = true);
-  toast(action === "submit" ? "正在正式提交上架..." : (action === "preview" ? "正在打包并上传预览..." : "正在批量打合规 ZIP..."));
+  toast(action === "submit" ? "正在正式提交上架，请稍候..." : (action === "preview" ? "正在一键打包并上传预览..." : "正在批量打合规 ZIP..."));
 
   try {
     const res = await api("/api/publish", {
@@ -787,8 +1088,22 @@ async function executePublish(action) {
     panel.classList.remove("hidden");
     const s = report.summary || {};
     document.getElementById("publishSummaryText").textContent =
-      `共 ${s.total || 0} 个平台 | 已提审 ${s.submitted || 0} | 已上传预览 ${s.uploaded || 0} | 标准包/交接包 ${(s.packaged || 0) + (s.manualHandoff || 0)} | 待配置/登录 ${s.blocked || 0} | 失败 ${s.failed || 0}`;
+      `共 ${s.total || 0} 个平台 | 正式提审 ${s.submitted || 0} | 预览已上传 ${s.uploaded || 0} | 已打合规包 ${(s.packaged || 0) + (s.manualHandoff || 0)} | 待补登录/配置 ${s.blocked || 0} | 失败 ${s.failed || 0}`;
     document.getElementById("openLaunchpadLink").href = res.launchpadUrl;
+
+    const statusLabel = {
+      submitted: "✅ 已正式提交",
+      uploaded: "🚀 已上传预览/草稿",
+      packaged: "📦 已打标准包（点打开后台上传）",
+      manual_handoff: "📦 已生成交接包",
+      ready: "✓ 已就绪",
+      needs_auth: "🔑 需先扫码登录",
+      needs_cli: "⬇ 需先安装官方工具",
+      needs_env: "🔑 需先填写 Key",
+      needs_config: "🆔 已打包（缺 AppID/目标）",
+      incompatible: "⚪ 工程格式不匹配",
+      failed: "❌ 执行失败"
+    };
 
     const grid = document.getElementById("publishResultGrid");
     grid.innerHTML = (report.results || []).map(r => {
@@ -796,19 +1111,20 @@ async function executePublish(action) {
       if (r.platformId === "bilibili-toy" && r.commandResult?.stdout) {
         try { previewUrl = JSON.parse(r.commandResult.stdout).preview_url || ""; } catch {}
       }
-      const stCls = ["submitted","uploaded","packaged","manual_handoff","ready"].includes(r.status) ? "st-ok" : (r.status === "failed" ? "st-err" : "st-warn");
+      const okSet = new Set(["submitted","uploaded","packaged","manual_handoff","ready"]);
+      const cls = okSet.has(r.status) ? "st-ok" : (r.status === "failed" ? "st-err" : "st-warn");
       return `
         <div class="res-card">
           <div class="row">
             <strong>${esc(r.name)}</strong>
-            <span class="${stCls}" style="font-weight:700;">${esc(r.status)}</span>
+            <span class="${cls}" style="font-weight:700;">${esc(statusLabel[r.status] || r.status)}</span>
           </div>
-          <div class="muted small" style="margin:4px 0;">${esc(r.reason || r.nextAction || "")}</div>
-          ${previewUrl ? `<div>预览链接：<a href="${esc(previewUrl)}" target="_blank" rel="noopener">${esc(previewUrl)}</a></div>` : ""}
-          ${r.artifact?.zipPath ? `<div class="mono" style="margin-top:4px;">ZIP: ${esc(r.artifact.zipPath)}</div>` : ""}
-          <div class="row" style="margin-top:8px;">
-            ${r.portalUrl ? `<a class="btn sm" href="${esc(r.portalUrl)}" target="_blank" rel="noopener">打开后台</a>` : ""}
-            ${r.artifact?.zipPath ? `<button class="btn sm copy-zip" data-zip="${esc(r.artifact.zipPath)}">复制 ZIP 路径</button>` : ""}
+          <div class="muted small" style="margin:5px 0;">${esc(r.reason || r.nextAction || "")}</div>
+          ${previewUrl ? `<div>预览地址：<a href="${esc(previewUrl)}" target="_blank" rel="noopener">${esc(previewUrl)}</a></div>` : ""}
+          ${r.artifact?.zipPath ? `<div class="mono" style="margin-top:4px;">${esc(r.artifact.zipPath)}</div>` : ""}
+          <div class="row-start" style="margin-top:8px;">
+            ${r.portalUrl ? `<a class="btn sm primary" href="${esc(r.portalUrl)}" target="_blank" rel="noopener">打开官方后台</a>` : ""}
+            ${r.artifact?.zipPath ? `<button class="btn sm copy-zip" data-zip="${esc(r.artifact.zipPath)}">复制包路径</button>` : ""}
           </div>
         </div>
       `;
@@ -816,24 +1132,14 @@ async function executePublish(action) {
     grid.querySelectorAll(".copy-zip").forEach(b => {
       b.onclick = () => { navigator.clipboard?.writeText(b.dataset.zip); toast("已复制 ZIP 路径"); };
     });
-    toast("执行完成，请查看下方逐平台结果！");
+    panel.scrollIntoView({ behavior: "smooth" });
+    toast("发布流程已完成，请查看结果卡片！");
   } catch (err) {
-    toast("执行失败：" + err.message, true);
+    toast("发布出错：" + err.message, true);
   } finally {
     btns.forEach(b => b.disabled = false);
   }
 }
-
-function openLlmModal() {
-  document.getElementById("llmEnabled").checked = Boolean(STATE.llm.enabled);
-  document.getElementById("llmBaseUrl").value = STATE.llm.baseUrl || "https://api.openai.com/v1";
-  document.getElementById("llmModel").value = STATE.llm.model || "gpt-4o-mini";
-  document.getElementById("llmApiKey").value = "";
-  document.getElementById("llmKeyHint").textContent = STATE.llm.hasApiKey ? `（已保存：${STATE.llm.apiKeyMasked}）` : "（未配置）";
-  document.getElementById("llmModal").classList.add("open");
-}
-function closeLlmModal() { document.getElementById("llmModal").classList.remove("open"); }
-function closeConfirmModal() { document.getElementById("confirmSubmitModal").classList.remove("open"); }
 
 async function refreshProjects() {
   const res = await api("/api/projects");
@@ -841,35 +1147,47 @@ async function refreshProjects() {
   renderLocalProjects();
 }
 
-// Event bindings
+// Event Listeners
 document.getElementById("activeProjectSelect").onchange = (e) => selectProject(e.target.value, false);
-document.getElementById("refreshProjectsBtn").onclick = () => refreshProjects().then(() => toast("已刷新本地项目"));
+document.getElementById("refreshProjectsBtn").onclick = () => refreshProjects().then(() => toast("已刷新本地游戏列表"));
+document.getElementById("switchWorkspaceBtn").onclick = async () => {
+  const p = document.getElementById("customWorkspaceInput").value.trim();
+  if (!p) return toast("请先粘贴文件夹路径", true);
+  try {
+    const res = await api("/api/workspace/select", { method: "POST", body: JSON.stringify({ folderPath: p }) });
+    STATE.workspaceDir = res.workspaceDir;
+    STATE.projects = res.projects || [];
+    document.getElementById("workspaceLabel").textContent = res.workspaceDir;
+    renderLocalProjects();
+    if (STATE.projects.length > 0) await selectProject(STATE.projects[0].name, false);
+    toast(`已切换目录，发现 ${STATE.projects.length} 个游戏`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+};
+
 document.getElementById("templateSearch").oninput = (e) => { STATE.searchQuery = e.target.value; STATE.visibleLimit = 60; renderTemplates(); };
 document.getElementById("showMoreBtn").onclick = () => { STATE.visibleLimit += 80; renderTemplates(); };
-
 document.getElementById("loadAllCatalogBtn").onclick = async () => {
   const btn = document.getElementById("loadAllCatalogBtn");
-  btn.disabled = true;
-  btn.textContent = "正在动态拉取 OpenGame 全部目录...";
+  btn.disabled = true; btn.textContent = "正在拉取全部 400+ 模板...";
   try {
     const res = await api("/api/templates/all");
     STATE.allTemplates = res.templates || [];
     STATE.visibleLimit = 80;
     renderCategories();
     renderTemplates();
-    btn.textContent = `已加载全部 ${STATE.allTemplates.length} 个模板（点击刷新）`;
-    toast(`成功加载 ${STATE.allTemplates.length} 个 OpenGame 模板（来源：${res.source}）`);
+    btn.textContent = `已加载全部 ${STATE.allTemplates.length} 个模板`;
+    toast(`成功加载 ${STATE.allTemplates.length} 个 OpenGame 模板！`);
   } catch (err) {
     toast(err.message, true);
-    btn.textContent = "查看更多（动态拉取全部 400+ 目录）";
+    btn.textContent = "查看更多（拉取全部 400+ 模板）";
   } finally {
     btn.disabled = false;
   }
 };
 
-document.getElementById("toggleOrientBtn").onclick = () => {
-  document.getElementById("previewIframe").classList.toggle("landscape");
-};
+document.getElementById("toggleOrientBtn").onclick = () => document.getElementById("previewIframe").classList.toggle("landscape");
 document.getElementById("reloadPreviewBtn").onclick = reloadPreviewFrame;
 
 document.getElementById("saveCustomBtn").onclick = async () => {
@@ -888,7 +1206,7 @@ document.getElementById("saveCustomBtn").onclick = async () => {
     });
     STATE.currentInspect = { ...STATE.currentInspect, config: res.config, inspection: res.inspection, hasBackup: res.hasBackup };
     hydrateProjectViews(STATE.currentInspect);
-    toast("基础修改已保存并刷新试玩！");
+    toast("修改已保存，右侧试玩已刷新！");
   } catch (err) {
     toast("保存失败：" + err.message, true);
   }
@@ -899,13 +1217,12 @@ document.getElementById("restoreBackupBtn").onclick = async () => {
   try {
     await api("/api/project/restore", { method: "POST", body: JSON.stringify({ projectName: STATE.activeProject }) });
     await selectProject(STATE.activeProject, false);
-    toast("已一键还原原版游戏文件！");
+    toast("已还原到最初的原版文件！");
   } catch (err) {
     toast("还原失败：" + err.message, true);
   }
 };
 
-// In-browser zero-dependency cover.webp -> cover.png converter via <canvas>
 document.getElementById("convertWebpBtn").onclick = async () => {
   if (!STATE.currentInspect) return;
   try {
@@ -920,10 +1237,9 @@ document.getElementById("convertWebpBtn").onclick = async () => {
     canvas.width = img.naturalWidth || 512;
     canvas.height = img.naturalHeight || 512;
     canvas.getContext("2d").drawImage(img, 0, 0);
-    const dataUrl = canvas.toDataURL("image/png");
-    await api("/api/project/cover", { method: "POST", body: JSON.stringify({ projectName: STATE.activeProject, dataUrl }) });
+    await api("/api/project/cover", { method: "POST", body: JSON.stringify({ projectName: STATE.activeProject, dataUrl: canvas.toDataURL("image/png") }) });
     await selectProject(STATE.activeProject, false);
-    toast("已无损转换并生成 cover.png！");
+    toast("已 1 秒转换成合规 cover.png！");
   } catch (err) {
     toast("转换失败：" + err.message, true);
   }
@@ -937,9 +1253,9 @@ document.getElementById("coverFileInput").onchange = (e) => {
     try {
       await api("/api/project/cover", { method: "POST", body: JSON.stringify({ projectName: STATE.activeProject, dataUrl: reader.result }) });
       await selectProject(STATE.activeProject, false);
-      toast("自定义封面已保存！");
+      toast("新封面已保存！");
     } catch (err) {
-      toast("封面保存失败：" + err.message, true);
+      toast("上传失败：" + err.message, true);
     }
   };
   reader.readAsDataURL(f);
@@ -952,13 +1268,12 @@ document.querySelectorAll(".ai-preset").forEach(b => {
 document.getElementById("runAiModifyBtn").onclick = async () => {
   if (!STATE.activeProject) return;
   if (!STATE.llm.enabled || !STATE.llm.hasApiKey) {
-    openLlmModal();
-    return toast("请先启用并填写大模型 API Key，或直接使用上方零模型表单", true);
+    switchTab("ai");
+    return toast("请先在这里选一个 AI 服务商并填入 Key（或直接用零模型改皮）", true);
   }
   const btn = document.getElementById("runAiModifyBtn");
   const st = document.getElementById("aiStatusText");
-  btn.disabled = true;
-  st.textContent = "大模型正在改写中（约 10-40 秒）...";
+  btn.disabled = true; st.textContent = "AI 正在帮你改游戏（约 15-40 秒）...";
   try {
     const res = await api("/api/project/ai-modify", {
       method: "POST",
@@ -966,7 +1281,7 @@ document.getElementById("runAiModifyBtn").onclick = async () => {
     });
     await selectProject(STATE.activeProject, false);
     st.textContent = "✓ " + res.changeNote;
-    toast("AI 修改完成并已刷新试玩！");
+    toast("AI 改好了，右侧试玩已自动刷新！");
   } catch (err) {
     st.textContent = "";
     toast("AI 修改失败：" + err.message, true);
@@ -975,109 +1290,141 @@ document.getElementById("runAiModifyBtn").onclick = async () => {
   }
 };
 
-document.getElementById("llmConfigBtn").onclick = openLlmModal;
-document.querySelectorAll(".llm-preset").forEach(b => {
-  b.onclick = () => {
-    document.getElementById("llmEnabled").checked = true;
-    document.getElementById("llmBaseUrl").value = b.dataset.url;
-    document.getElementById("llmModel").value = b.dataset.model;
-  };
-});
-
 document.getElementById("saveLlmBtn").onclick = async () => {
   try {
     const res = await api("/api/llm/config", {
       method: "POST",
       body: JSON.stringify({
         enabled: document.getElementById("llmEnabled").checked,
+        provider: STATE.llm.provider,
         baseUrl: document.getElementById("llmBaseUrl").value,
         model: document.getElementById("llmModel").value,
         apiKey: document.getElementById("llmApiKey").value
       })
     });
     STATE.llm = res.llm;
-    updateLlmBadge();
-    closeLlmModal();
-    toast("大模型配置已保存在本机");
+    document.getElementById("llmApiKey").value = "";
+    renderAiConfig();
+    toast("AI 配置已安全保存到本机！");
   } catch (err) {
     toast("保存失败：" + err.message, true);
+  }
+};
+
+document.getElementById("testLlmBtn").onclick = async () => {
+  const out = document.getElementById("llmTestResult");
+  out.className = "small muted";
+  out.textContent = "正在发测试消息，请稍候...";
+  try {
+    const res = await api("/api/llm/test", {
+      method: "POST",
+      body: JSON.stringify({
+        baseUrl: document.getElementById("llmBaseUrl").value,
+        model: document.getElementById("llmModel").value,
+        apiKey: document.getElementById("llmApiKey").value
+      })
+    });
+    out.className = "small st-ok";
+    out.textContent = "✓ " + res.message;
+    toast("AI 接口测试通过！");
+  } catch (err) {
+    out.className = "small st-err";
+    out.textContent = "✕ " + err.message;
+    toast("AI 连接失败：" + err.message, true);
   }
 };
 
 document.getElementById("clearLlmKeyBtn").onclick = async () => {
   const res = await api("/api/llm/config", { method: "POST", body: JSON.stringify({ enabled: false, clearKey: true }) });
   STATE.llm = res.llm;
-  updateLlmBadge();
-  closeLlmModal();
-  toast("已清除本机 API Key，切回零模型模式");
+  renderAiConfig();
+  document.getElementById("llmTestResult").textContent = "";
+  toast("已清除本机 AI Key，已切回零模型模式");
+};
+
+document.getElementById("loginModalRefreshBtn").onclick = async () => {
+  closeLoginModal();
+  await refreshDoctor(true);
+};
+
+document.getElementById("credModalAutoTapBtn").onclick = async () => {
+  try {
+    const res = await api("/api/platform/taptap-overview", { method: "POST", body: "{}" });
+    if (res.selectedDeveloper?.id) {
+      document.getElementById("f_taptapDevId").value = String(res.selectedDeveloper.id);
+      toast(`已自动读取 TapTap 开发者：${res.selectedDeveloper.name} (${res.selectedDeveloper.id})`);
+    } else {
+      toast("未读取到开发者信息，请先点「TapTap 登录」", true);
+    }
+  } catch (err) {
+    toast(err.message, true);
+  }
+};
+
+document.getElementById("credModalSaveBtn").onclick = async () => {
+  const pid = STATE.activeCredPlatform;
+  const payload = {};
+  if (pid === "roblox-build") {
+    payload.robloxApiKey = document.getElementById("f_robloxApiKey").value;
+    payload.robloxUniverseId = document.getElementById("f_robloxUniverseId").value;
+    payload.robloxPlaceId = document.getElementById("f_robloxPlaceId").value;
+  } else if (pid === "itch-io") {
+    payload.itchApiKey = document.getElementById("f_itchApiKey").value;
+    payload.itchTarget = document.getElementById("f_itchTarget").value;
+  } else if (pid === "meta-horizon") {
+    payload.metaAppId = document.getElementById("f_metaAppId").value;
+    payload.metaAppSecret = document.getElementById("f_metaAppSecret").value;
+  } else {
+    payload.taptapDevId = document.getElementById("f_taptapDevId").value;
+    payload.taptapAppId = document.getElementById("f_taptapAppId").value;
+  }
+  try {
+    const res = await api("/api/credentials", { method: "POST", body: JSON.stringify(payload) });
+    STATE.credentials = res.credentials;
+    closeCredModal();
+    await refreshDoctor(true);
+    toast("平台 Key / ID 已安全保存在本机！");
+  } catch (err) {
+    toast("保存失败：" + err.message, true);
+  }
 };
 
 document.getElementById("selectAllBtn").onclick = () => { STATE.selectedPlatforms = new Set(STATE.platforms.map(p => p.id)); renderPlatforms(); };
 document.getElementById("selectNoneBtn").onclick = () => { STATE.selectedPlatforms = new Set(); renderPlatforms(); };
 document.getElementById("checkDoctorBtn").onclick = () => refreshDoctor(true);
-
 document.getElementById("autoSetupBtn").onclick = async () => {
   const platforms = Array.from(STATE.selectedPlatforms);
   if (!platforms.length) return toast("请先勾选平台", true);
   const btn = document.getElementById("autoSetupBtn");
-  btn.disabled = true; btn.textContent = "补装 CLI 中...";
+  btn.disabled = true; btn.textContent = "正在安装工具...";
   try {
     await api("/api/setup", { method: "POST", body: JSON.stringify({ platforms }) });
     await refreshDoctor(true);
-    toast("CLI 补装完成");
+    toast("所选平台的官方工具已补装完成！");
   } catch (err) {
-    toast("补装失败：" + err.message, true);
+    toast("安装失败：" + err.message, true);
   } finally {
-    btn.disabled = false; btn.textContent = "一键补装所选缺失 CLI";
-  }
-};
-
-document.getElementById("autoLoginBtn").onclick = async () => {
-  const platforms = Array.from(STATE.selectedPlatforms);
-  if (!platforms.length) return toast("请先勾选平台", true);
-  try {
-    await api("/api/login", { method: "POST", body: JSON.stringify({ platforms }) });
-    toast("已按序拉起未登录平台的官方授权流程");
-  } catch (err) {
-    toast("登录拉起失败：" + err.message, true);
-  }
-};
-
-document.getElementById("savePlatCfgBtn").onclick = async () => {
-  if (!STATE.activeProject) return;
-  const devId = document.getElementById("cfgTapDevId").value.trim();
-  const appId = document.getElementById("cfgTapAppId").value.trim();
-  const itchTarget = document.getElementById("cfgItchTarget").value.trim();
-  const platforms = {};
-  if (devId || appId) {
-    platforms["taptap-play"] = { ...(devId ? { devId } : {}), ...(appId ? { appId } : {}) };
-    if (devId) platforms["taptap-maker"] = { devId };
-  }
-  if (itchTarget) platforms["itch-io"] = { target: itchTarget };
-  try {
-    await api("/api/project/customize", { method: "POST", body: JSON.stringify({ projectName: STATE.activeProject, platforms }) });
-    toast("平台 ID 已保存");
-  } catch (err) {
-    toast("保存失败：" + err.message, true);
+    btn.disabled = false; btn.textContent = "⬇ 一键安装所选缺失工具";
   }
 };
 
 document.getElementById("btnPackOnly").onclick = () => executePublish("pack");
 document.getElementById("btnPublishPreview").onclick = () => executePublish("preview");
 document.getElementById("btnPublishSubmit").onclick = () => {
+  if (!STATE.activeProject) {
+    switchTab("templates");
+    return toast("请先在第 1 步选一个游戏模板或本地项目", true);
+  }
   const platforms = Array.from(STATE.selectedPlatforms);
   if (!platforms.length) return toast("请至少勾选 1 个平台", true);
   const names = STATE.platforms.filter(p => STATE.selectedPlatforms.has(p.id)).map(p => p.name).join("、");
   document.getElementById("confirmSubmitSummary").innerHTML = `
-    <div><strong>作品：</strong>${esc(document.getElementById("inpTitle").value || STATE.activeProject)}（v${esc(document.getElementById("inpVersion").value || "1.0.0")}）</div>
+    <div><strong>发布作品：</strong>${esc(document.getElementById("inpTitle").value || STATE.activeProject)}（v${esc(document.getElementById("inpVersion").value || "1.0.0")}）</div>
     <div style="margin-top:6px;"><strong>目标平台（${platforms.length} 个）：</strong>${esc(names)}</div>
   `;
   document.getElementById("confirmSubmitModal").classList.add("open");
 };
-document.getElementById("confirmSubmitGoBtn").onclick = () => {
-  closeConfirmModal();
-  executePublish("submit");
-};
+document.getElementById("confirmSubmitGoBtn").onclick = () => { closeConfirmModal(); executePublish("submit"); };
 
 // Bootstrap
 (async function init() {
@@ -1089,9 +1436,10 @@ document.getElementById("confirmSubmitGoBtn").onclick = () => {
     STATE.presets = st.presets || {};
     STATE.projects = st.projects || [];
     STATE.llm = st.llm || STATE.llm;
+    STATE.credentials = st.credentials || {};
 
     document.getElementById("workspaceLabel").textContent = st.workspaceDir;
-    updateLlmBadge();
+    renderAiConfig();
     renderLocalProjects();
     renderCategories();
     renderTemplates();
@@ -1102,7 +1450,7 @@ document.getElementById("confirmSubmitGoBtn").onclick = () => {
       await selectProject(STATE.projects[0].name, false);
     }
   } catch (err) {
-    toast("初始化 Studio 失败：" + err.message, true);
+    toast("初始化工作台失败：" + err.message, true);
   }
 })();
 </script>

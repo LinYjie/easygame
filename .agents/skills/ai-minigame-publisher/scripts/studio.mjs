@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Local Visual Studio Server for ai-minigame-publisher (v2.0.0)
+ * Local Visual Studio Server for ai-minigame-publisher (v2.1.0)
  * - Zero external npm dependencies (Node 18+ built-ins only)
+ * - Beginner-friendly visual platform auth (QR/OAuth interactive login + local Key/Token vault)
+ * - Beginner-friendly visual AI configuration with live connection test (optional; zero-LLM works out of the box)
  * - Curated 36 OpenGame templates + dynamic 400+ catalog loader & single-template puller
- * - Zero-LLM visual customization (title/summary/theme/cover.webp->cover.png) + 1-click Undo
- * - Optional OpenAI-compatible LLM one-sentence game modification (API key kept strictly local)
  * - Multi-select / Select-All publishing across all 17 platforms via publish.mjs
  */
 
@@ -26,6 +26,7 @@ const STUDIO_UI_PATH = path.join(SKILL_ROOT, "resources", "studio-ui.html");
 
 const USER_DATA_DIR = path.join(os.homedir(), ".ai-minigame-publisher");
 const SETTINGS_PATH = path.join(USER_DATA_DIR, "studio-settings.json");
+const CREDENTIALS_PATH = path.join(USER_DATA_DIR, "platform-credentials.json");
 const CATALOG_CACHE_PATH = path.join(USER_DATA_DIR, "opengame-catalog-cache.json");
 
 const OPENGAME_REPO = "nexu-io/opengame";
@@ -91,30 +92,24 @@ function sanitizeSlug(raw) {
   return s;
 }
 
-function resolveProjectDir(workspaceDir, projectName) {
-  const root = path.resolve(workspaceDir);
-  if (projectName === "." || projectName === "__root__") return root;
-  const safe = sanitizeSlug(projectName);
-  const full = path.resolve(root, safe);
-  if (!full.startsWith(root + path.sep) && full !== root) {
-    throw new Error("拒绝访问工作区之外的路径。");
-  }
-  return full;
-}
-
-function maskApiKey(key) {
-  const s = String(key || "").trim();
+function maskSecret(val) {
+  const s = String(val || "").trim();
   if (!s) return "";
   if (s.length <= 8) return "*".repeat(s.length);
   return `${s.slice(0, 4)}****${s.slice(-4)}`;
 }
 
+// ============================================================================
+// Local Settings: Optional LLM Config & Platform Credentials Vault
+// ============================================================================
+
 export function loadLlmSettings(settingsPath = SETTINGS_PATH) {
   const saved = readJsonClean(settingsPath, {}) || {};
   return {
     enabled: Boolean(saved.enabled),
-    baseUrl: String(saved.baseUrl || "https://api.openai.com/v1").trim(),
-    model: String(saved.model || "gpt-4o-mini").trim(),
+    provider: String(saved.provider || "custom").trim(),
+    baseUrl: String(saved.baseUrl || "https://api.deepseek.com/v1").trim(),
+    model: String(saved.model || "deepseek-chat").trim(),
     apiKey: String(saved.apiKey || "").trim()
   };
 }
@@ -123,10 +118,11 @@ export function getPublicLlmSettings(settingsPath = SETTINGS_PATH) {
   const cfg = loadLlmSettings(settingsPath);
   return {
     enabled: cfg.enabled,
+    provider: cfg.provider,
     baseUrl: cfg.baseUrl,
     model: cfg.model,
     hasApiKey: Boolean(cfg.apiKey),
-    apiKeyMasked: maskApiKey(cfg.apiKey)
+    apiKeyMasked: maskSecret(cfg.apiKey)
   };
 }
 
@@ -135,6 +131,7 @@ export function saveLlmSettings(patch, settingsPath = SETTINGS_PATH) {
   const prev = loadLlmSettings(settingsPath);
   const next = {
     enabled: typeof patch.enabled === "boolean" ? patch.enabled : prev.enabled,
+    provider: typeof patch.provider === "string" && patch.provider.trim() ? patch.provider.trim() : prev.provider,
     baseUrl: typeof patch.baseUrl === "string" && patch.baseUrl.trim() ? patch.baseUrl.trim() : prev.baseUrl,
     model: typeof patch.model === "string" && patch.model.trim() ? patch.model.trim() : prev.model,
     apiKey: patch.clearKey
@@ -144,6 +141,77 @@ export function saveLlmSettings(patch, settingsPath = SETTINGS_PATH) {
   fs.writeFileSync(settingsPath, JSON.stringify(next, null, 2), { encoding: "utf8", mode: 0o600 });
   return getPublicLlmSettings(settingsPath);
 }
+
+export function loadPlatformCredentials(credPath = CREDENTIALS_PATH) {
+  const saved = readJsonClean(credPath, {}) || {};
+  return {
+    robloxApiKey: String(saved.robloxApiKey || "").trim(),
+    robloxUniverseId: String(saved.robloxUniverseId || "").trim(),
+    robloxPlaceId: String(saved.robloxPlaceId || "").trim(),
+    itchApiKey: String(saved.itchApiKey || "").trim(),
+    itchTarget: String(saved.itchTarget || "").trim(),
+    metaAppId: String(saved.metaAppId || "").trim(),
+    metaAppSecret: String(saved.metaAppSecret || "").trim(),
+    taptapDevId: String(saved.taptapDevId || "").trim(),
+    taptapAppId: String(saved.taptapAppId || "").trim()
+  };
+}
+
+export function getPublicPlatformCredentials(credPath = CREDENTIALS_PATH) {
+  const c = loadPlatformCredentials(credPath);
+  return {
+    hasRobloxApiKey: Boolean(c.robloxApiKey || process.env.ROBLOX_API_KEY),
+    robloxApiKeyMasked: maskSecret(c.robloxApiKey || process.env.ROBLOX_API_KEY),
+    robloxUniverseId: c.robloxUniverseId,
+    robloxPlaceId: c.robloxPlaceId,
+    hasItchApiKey: Boolean(c.itchApiKey || process.env.BUTLER_API_KEY),
+    itchApiKeyMasked: maskSecret(c.itchApiKey || process.env.BUTLER_API_KEY),
+    itchTarget: c.itchTarget,
+    metaAppId: c.metaAppId || String(process.env.META_APP_ID || ""),
+    hasMetaAppSecret: Boolean(c.metaAppSecret || process.env.META_APP_SECRET),
+    metaAppSecretMasked: maskSecret(c.metaAppSecret || process.env.META_APP_SECRET),
+    taptapDevId: c.taptapDevId,
+    taptapAppId: c.taptapAppId
+  };
+}
+
+export function savePlatformCredentials(patch, credPath = CREDENTIALS_PATH) {
+  fs.mkdirSync(path.dirname(credPath), { recursive: true });
+  const prev = loadPlatformCredentials(credPath);
+  const pickStr = (k) => (typeof patch[k] === "string" ? patch[k].trim() : prev[k]);
+  const pickSecret = (k, clearFlag) => {
+    if (patch[clearFlag]) return "";
+    if (typeof patch[k] === "string" && patch[k].trim()) return patch[k].trim();
+    return prev[k];
+  };
+  const next = {
+    robloxApiKey: pickSecret("robloxApiKey", "clearRobloxApiKey"),
+    robloxUniverseId: pickStr("robloxUniverseId"),
+    robloxPlaceId: pickStr("robloxPlaceId"),
+    itchApiKey: pickSecret("itchApiKey", "clearItchApiKey"),
+    itchTarget: pickStr("itchTarget"),
+    metaAppId: pickStr("metaAppId"),
+    metaAppSecret: pickSecret("metaAppSecret", "clearMetaAppSecret"),
+    taptapDevId: pickStr("taptapDevId"),
+    taptapAppId: pickStr("taptapAppId")
+  };
+  fs.writeFileSync(credPath, JSON.stringify(next, null, 2), { encoding: "utf8", mode: 0o600 });
+  return getPublicPlatformCredentials(credPath);
+}
+
+function buildSubprocessEnv(credPath = CREDENTIALS_PATH) {
+  const creds = loadPlatformCredentials(credPath);
+  const env = { ...process.env };
+  if (creds.robloxApiKey) env.ROBLOX_API_KEY = creds.robloxApiKey;
+  if (creds.itchApiKey) env.BUTLER_API_KEY = creds.itchApiKey;
+  if (creds.metaAppId) env.META_APP_ID = creds.metaAppId;
+  if (creds.metaAppSecret) env.META_APP_SECRET = creds.metaAppSecret;
+  return env;
+}
+
+// ============================================================================
+// Network & Subprocess Helpers
+// ============================================================================
 
 function httpRequest(urlStr, { method = "GET", headers = {}, body = null, timeoutMs = 30000, maxRedirects = 4 } = {}) {
   return new Promise((resolve, reject) => {
@@ -156,7 +224,7 @@ function httpRequest(urlStr, { method = "GET", headers = {}, body = null, timeou
         path: u.pathname + u.search,
         method,
         headers: {
-          "User-Agent": "ai-minigame-publisher-studio/2.0",
+          "User-Agent": "ai-minigame-publisher-studio/2.1",
           ...headers
         },
         timeout: timeoutMs
@@ -182,11 +250,12 @@ function httpRequest(urlStr, { method = "GET", headers = {}, body = null, timeou
   });
 }
 
-function runPublishCli(args, { timeoutMs = 180000 } = {}) {
+function runPublishCli(args, { timeoutMs = 180000, credPath = CREDENTIALS_PATH } = {}) {
   const res = spawnSync(process.execPath, [PUBLISH_MJS, ...args], {
     encoding: "utf8",
     timeout: timeoutMs,
-    windowsHide: true
+    windowsHide: true,
+    env: buildSubprocessEnv(credPath)
   });
   let json = null;
   try {
@@ -199,6 +268,182 @@ function runPublishCli(args, { timeoutMs = 180000 } = {}) {
     json
   };
 }
+
+function extractFirstUrl(text) {
+  const m = String(text || "").match(/https?:\/\/[^\s"'<>)\]]+/i);
+  return m ? m[0].replace(/[.,;!?]+$/, "") : null;
+}
+
+async function triggerSinglePlatformLogin(platformId, credPath = CREDENTIALS_PATH) {
+  const docRes = runPublishCli(["doctor", "--platforms", platformId, "--auth", "--json"], { timeoutMs: 45000, credPath });
+  const item = docRes.json?.platforms?.[0];
+  if (!item) {
+    throw new Error(`未知平台：${platformId}`);
+  }
+  if (item.tier !== "A") {
+    const registry = readJsonClean(PLATFORMS_PATH, { platforms: [] });
+    const plat = registry.platforms.find((p) => p.id === platformId);
+    return {
+      ok: true,
+      platformId,
+      mode: "web_portal",
+      authUrl: plat?.portalUrl || null,
+      message: "该平台使用网页后台登录，点击下方按钮在浏览器中登录即可。"
+    };
+  }
+  if (item.auth?.loggedIn === true) {
+    return {
+      ok: true,
+      platformId,
+      mode: "already_logged_in",
+      alreadyLoggedIn: true,
+      account: item.auth.account || "已登录",
+      message: `已登录：${item.auth.account || "状态正常"}`
+    };
+  }
+  if (platformId === "roblox-build" || platformId === "meta-horizon") {
+    return {
+      ok: true,
+      platformId,
+      mode: "needs_key_form",
+      message: "该平台通过 API Key / Secret 鉴权，直接在平台卡片里填写即可。"
+    };
+  }
+  if (item.readiness === "needs_cli") {
+    return {
+      ok: false,
+      platformId,
+      needsCli: true,
+      autoInstallSupported: Boolean(item.autoInstallSupported),
+      error: `尚未安装官方 CLI（${item.uploadCli?.name || item.primaryCli?.name || "CLI"}），请先点击「一键安装工具」。`
+    };
+  }
+
+  const binPath = item.uploadCli?.resolvedPath || item.primaryCli?.resolvedPath;
+  if (!binPath) {
+    return { ok: false, platformId, needsCli: true, error: "找不到官方 CLI 可执行文件。" };
+  }
+
+  let loginArgs = [];
+  if (platformId === "bilibili-toy") loginArgs = ["login"];
+  else if (platformId === "taptap-maker" || platformId === "taptap-play") loginArgs = ["auth", "login"];
+  else if (platformId === "douyin-xiaozhan") loginArgs = ["login", "--json"];
+  else if (platformId === "douyin-interest-card") loginArgs = ["login", "--platform", "creator", "--json"];
+  else if (platformId === "itch-io") loginArgs = ["login"];
+  else throw new Error(`暂不支持自动拉起登录：${platformId}`);
+
+  // Spawn non-blocking so interactive OAuth/QR CLIs can print URL/QR and wait for browser callback
+  const isWin = process.platform === "win32";
+  const ext = path.extname(binPath).toLowerCase();
+  const useShell = isWin && (ext === ".cmd" || ext === ".bat");
+
+  return await new Promise((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+
+    const child = spawn(binPath, loginArgs, {
+      windowsHide: true,
+      shell: useShell,
+      env: buildSubprocessEnv(credPath)
+    });
+
+    // Guard against zombie login processes (auto-close after 3 minutes)
+    const hardKillTimer = setTimeout(() => {
+      try { child.kill(); } catch { /* ignore */ }
+    }, 180000);
+    hardKillTimer.unref();
+
+    const finish = (pendingCallback, exitCode = null) => {
+      if (settled) return;
+      settled = true;
+      const combined = `${stdout}\n${stderr}`.trim();
+      let parsed = null;
+      try { parsed = JSON.parse(stdout.trim()); } catch { /* ignore */ }
+      const authUrl =
+        parsed?.auth_url ||
+        parsed?.login_url ||
+        parsed?.url ||
+        parsed?.data?.authUrl ||
+        parsed?.data?.url ||
+        extractFirstUrl(combined);
+      const userMsg =
+        parsed?.data?.userMessage ||
+        parsed?.message ||
+        parsed?.tip ||
+        (authUrl ? "已获取官方扫码/授权链接，请点击下方按钮在浏览器完成登录，完成后点击「刷新登录状态」。" : "已拉起官方登录流程（如浏览器已自动弹出，请直接扫码或确认授权）。");
+
+      resolve({
+        ok: exitCode === null || exitCode === 0 || exitCode === 7 || Boolean(authUrl),
+        platformId,
+        mode: pendingCallback ? "interactive_pending" : "completed",
+        pendingCallback,
+        exitCode,
+        authUrl,
+        message: userMsg,
+        output: combined.slice(0, 1200)
+      });
+    };
+
+    child.stdout?.on("data", (d) => {
+      stdout += d.toString("utf8");
+      if (extractFirstUrl(stdout)) {
+        setTimeout(() => finish(true), 600);
+      }
+    });
+    child.stderr?.on("data", (d) => {
+      stderr += d.toString("utf8");
+      if (extractFirstUrl(stderr)) {
+        setTimeout(() => finish(true), 600);
+      }
+    });
+    child.on("close", (code) => {
+      clearTimeout(hardKillTimer);
+      finish(false, code);
+    });
+    child.on("error", (err) => {
+      clearTimeout(hardKillTimer);
+      if (!settled) {
+        settled = true;
+        resolve({ ok: false, platformId, error: err.message });
+      }
+    });
+
+    // Return promptly after 3.5s even if CLI is silently waiting for browser OAuth callback
+    setTimeout(() => finish(true), 3500);
+  });
+}
+
+function queryTapTapOverview(credPath = CREDENTIALS_PATH) {
+  const docRes = runPublishCli(["doctor", "--platforms", "taptap-play", "--json"], { timeoutMs: 25000, credPath });
+  const binPath = docRes.json?.platforms?.[0]?.uploadCli?.resolvedPath;
+  if (!binPath) throw new Error("未找到 taptap-cli，请先点击「一键安装工具」。");
+  const isWin = process.platform === "win32";
+  const ext = path.extname(binPath).toLowerCase();
+  const res = spawnSync(binPath, ["overview", "--json"], {
+    encoding: "utf8",
+    timeout: 25000,
+    windowsHide: true,
+    shell: isWin && (ext === ".cmd" || ext === ".bat"),
+    env: buildSubprocessEnv(credPath)
+  });
+  if (res.status !== 0) {
+    throw new Error("读取 TapTap 开发者信息失败，请先完成 TapTap 扫码/浏览器登录。");
+  }
+  const d = JSON.parse((res.stdout || "").trim());
+  const dev = d?.data?.selectedDeveloper;
+  const devs = d?.data?.developers || (dev ? [dev] : []);
+  return {
+    ok: true,
+    authenticated: Boolean(d?.data?.authentication?.authenticated),
+    selectedDeveloper: dev || null,
+    developers: devs
+  };
+}
+
+// ============================================================================
+// OpenGame Catalog & Single-Template Pull
+// ============================================================================
 
 function loadFeaturedCatalog() {
   const data = readJsonClean(FEATURED_PATH, { categories: ["全部"], templates: [] });
@@ -226,7 +471,6 @@ async function fetchFullOpenGameCatalog({ forceRefresh = false } = {}) {
   let slugs = null;
   let source = "github-api";
 
-  // 1) Try GitHub Contents API directly
   try {
     const resp = await httpRequest(`https://api.github.com/repos/${OPENGAME_REPO}/contents/templates/games`, {
       headers: { Accept: "application/vnd.github+json" },
@@ -240,7 +484,6 @@ async function fetchFullOpenGameCatalog({ forceRefresh = false } = {}) {
     }
   } catch { /* fallback below */ }
 
-  // 2) Fallback to gh CLI if installed & authenticated (avoids unauthenticated rate limit)
   if (!slugs) {
     const ghRes = spawnSync("gh", ["api", `repos/${OPENGAME_REPO}/contents/templates/games`], {
       encoding: "utf8",
@@ -262,7 +505,7 @@ async function fetchFullOpenGameCatalog({ forceRefresh = false } = {}) {
     if (cached && Array.isArray(cached.slugs) && cached.slugs.length > 0) {
       return buildMergedCatalog(cached.slugs, featuredMap, cached.fetchedAt, "stale-cache");
     }
-    throw new Error("无法连接 GitHub 获取 OpenGame 全部目录（可能受网络或 GitHub API 频率限制影响）；可直接使用内置 36 个精选模板或设置 GITHUB_PROXY / 登录 gh CLI 后重试。");
+    throw new Error("无法连接 GitHub 获取 OpenGame 全部目录；可先直接使用内置 36 个精选模板或设置 GITHUB_PROXY 后重试。");
   }
 
   slugs.sort((a, b) => a.localeCompare(b));
@@ -291,7 +534,6 @@ function buildMergedCatalog(slugs, featuredMap, fetchedAt, source) {
       coverUrl: buildRawUrl(`templates/games/${slug}/cover.webp`)
     };
   });
-  // Keep featured templates first so browsing feels curated
   templates.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.slug.localeCompare(b.slug));
   return { ok: true, source, fetchedAt, count: templates.length, templates };
 }
@@ -312,9 +554,7 @@ async function downloadDirectoryViaApi(apiPath, destDir, depth = 0) {
     headers: { Accept: "application/vnd.github+json" },
     timeoutMs: 25000
   });
-  if (resp.statusCode !== 200) {
-    throw new Error(`GitHub API 返回 HTTP ${resp.statusCode}（${apiPath}）`);
-  }
+  if (resp.statusCode !== 200) throw new Error(`GitHub API 返回 HTTP ${resp.statusCode}（${apiPath}）`);
   const items = JSON.parse(resp.text);
   if (!Array.isArray(items)) return;
   fs.mkdirSync(destDir, { recursive: true });
@@ -322,11 +562,8 @@ async function downloadDirectoryViaApi(apiPath, destDir, depth = 0) {
     if (item.type === "dir") {
       await downloadDirectoryViaApi(item.path, path.join(destDir, item.name), depth + 1);
     } else if (item.type === "file") {
-      const fileUrl = buildRawUrl(item.path);
-      const fileResp = await httpRequest(fileUrl, { timeoutMs: 45000 });
-      if (fileResp.statusCode !== 200) {
-        throw new Error(`下载模板文件失败（HTTP ${fileResp.statusCode}）：${item.path}`);
-      }
+      const fileResp = await httpRequest(buildRawUrl(item.path), { timeoutMs: 45000 });
+      if (fileResp.statusCode !== 200) throw new Error(`下载模板文件失败（HTTP ${fileResp.statusCode}）：${item.path}`);
       fs.writeFileSync(path.join(destDir, item.name), fileResp.buffer);
     }
   }
@@ -349,13 +586,14 @@ async function hydrateExternalDownloadIfNeeded(slug, targetDir) {
   } catch { /* non-fatal */ }
 }
 
-async function pullOpenGameTemplate(workspaceDir, slugRaw, folderNameRaw) {
+async function pullOpenGameTemplate(workspaceDir, slugRaw, folderNameRaw, credPath = CREDENTIALS_PATH) {
   const slug = sanitizeSlug(slugRaw);
   const folderName = sanitizeSlug(folderNameRaw || slug);
-  const destDir = resolveProjectDir(workspaceDir, folderName);
-  fs.mkdirSync(path.resolve(workspaceDir), { recursive: true });
+  const root = path.resolve(workspaceDir);
+  const destDir = path.resolve(root, folderName);
+  if (!destDir.startsWith(root + path.sep)) throw new Error("拒绝访问工作区之外的路径。");
+  fs.mkdirSync(root, { recursive: true });
 
-  // Strategy 1: fast git sparse-checkout (avoids GitHub API rate limit and preserves nested assets)
   let pulledBy = null;
   const tmpClone = fs.mkdtempSync(path.join(os.tmpdir(), "amp-opengame-pull-"));
   try {
@@ -386,31 +624,25 @@ async function pullOpenGameTemplate(workspaceDir, slugRaw, folderNameRaw) {
     try { fs.rmSync(tmpClone, { recursive: true, force: true }); } catch { /* ignore */ }
   }
 
-  // Strategy 2: GitHub Contents API + raw download fallback
   if (!pulledBy) {
     await downloadDirectoryViaApi(`templates/games/${slug}`, destDir);
     pulledBy = "github-api-raw";
   }
 
-  // Hydrate externalized HTML if template is in game-downloads.json
   await hydrateExternalDownloadIfNeeded(slug, destDir);
-
-  const insp = runPublishCli(["inspect", destDir, "--json"]);
-  return {
-    ok: true,
-    slug,
-    pulledBy,
-    projectName: folderName,
-    projectDir: destDir,
-    inspection: insp.json || null
-  };
+  const insp = runPublishCli(["inspect", destDir, "--json"], { credPath });
+  return { ok: true, slug, pulledBy, projectName: folderName, projectDir: destDir, inspection: insp.json || null };
 }
 
-function listWorkspaceProjects(workspaceDir) {
+// ============================================================================
+// Project Management, Customization, Cover, Restore & AI Modification
+// ============================================================================
+
+function listWorkspaceProjects(workspaceDir, credPath = CREDENTIALS_PATH) {
   const absRoot = path.resolve(workspaceDir);
   if (!fs.existsSync(absRoot)) return [];
-  const res = runPublishCli(["scan", absRoot, "--depth", "2", "--json"]);
-  const projects = (res.json?.projects || []).map((p) => {
+  const res = runPublishCli(["scan", absRoot, "--depth", "2", "--json"], { credPath });
+  return (res.json?.projects || []).map((p) => {
     const rel = path.relative(absRoot, p.projectDir).replace(/\\/g, "/");
     return {
       name: rel === "" || rel === "." ? "__root__" : rel,
@@ -421,14 +653,12 @@ function listWorkspaceProjects(workspaceDir) {
       compatibleCount: p.compatibleCount
     };
   });
-  return projects;
 }
 
 function resolveProjectByName(workspaceDir, nameRaw) {
   const root = path.resolve(workspaceDir);
   const name = String(nameRaw || "").trim();
   if (!name || name === "__root__" || name === ".") return root;
-  // Support 1-2 nested segments safely
   const parts = name.replace(/\\/g, "/").split("/").filter(Boolean);
   if (parts.length === 0 || parts.length > 2 || parts.some((p) => p === ".." || p === "." || !/^[a-zA-Z0-9\u4e00-\u9fa5._ -]+$/.test(p))) {
     throw new Error("无效的项目路径名称。");
@@ -466,7 +696,6 @@ function injectStudioOverlayIntoHtml(html, { title, accentColor, bannerText }) {
     }
   }
 
-  // Remove any previous Studio override block cleanly
   out = out.replace(/\n?<!-- amp-studio-override:start -->[\s\S]*?<!-- amp-studio-override:end -->\n?/g, "");
 
   const hasColor = typeof accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(accentColor.trim());
@@ -483,16 +712,13 @@ function injectStudioOverlayIntoHtml(html, { title, accentColor, bannerText }) {
       ? `<div id="amp-studio-badge" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:rgba(15,23,42,.72);color:#fff;border:1px solid ${hasColor ? accentColor.trim() : "rgba(255,255,255,.28)"};backdrop-filter:blur(6px);padding:4px 12px;border-radius:999px;font:600 12px/1.4 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .6s;">${cleanBanner}</div><script>(function(){var b=document.getElementById('amp-studio-badge');if(b)setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.remove();},650);},3200);})();</script>`
       : "";
     const snippet = `\n<!-- amp-studio-override:start -->${styleBlock}${bannerBlock}<!-- amp-studio-override:end -->\n`;
-    if (/<\/body>/i.test(out)) {
-      out = out.replace(/<\/body>/i, `${snippet}</body>`);
-    } else {
-      out += snippet;
-    }
+    if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${snippet}</body>`);
+    else out += snippet;
   }
   return out;
 }
 
-function customizeProject(projectDir, payload) {
+function customizeProject(projectDir, payload, credPath = CREDENTIALS_PATH) {
   const cfgPath = path.join(projectDir, "publish.config.json");
   const prevCfg = readJsonClean(cfgPath, {}) || {};
   const nextCfg = {
@@ -508,7 +734,6 @@ function customizeProject(projectDir, payload) {
   if (typeof payload.bannerText === "string") nextCfg.studioBannerText = payload.bannerText.trim();
 
   fs.writeFileSync(cfgPath, JSON.stringify(nextCfg, null, 2), "utf8");
-
   backupOriginalFiles(projectDir);
 
   const gameJsonPath = path.join(projectDir, "game.json");
@@ -532,25 +757,49 @@ function customizeProject(projectDir, payload) {
     fs.writeFileSync(indexPath, updated, "utf8");
   }
 
-  const insp = runPublishCli(["inspect", projectDir, "--json"]);
-  return {
-    ok: true,
-    config: nextCfg,
-    hasBackup: fs.existsSync(path.join(projectDir, ".studio-backup")),
-    inspection: insp.json || null
-  };
+  const insp = runPublishCli(["inspect", projectDir, "--json"], { credPath });
+  return { ok: true, config: nextCfg, hasBackup: fs.existsSync(path.join(projectDir, ".studio-backup")), inspection: insp.json || null };
 }
 
-function saveCoverFromDataUrl(projectDir, dataUrl) {
-  const m = String(dataUrl || "").match(/^data:image\/(png|jpeg|jpg);base64,([A-Za-z0-9+/=\s]+)$/);
-  if (!m) {
-    throw new Error("封面格式仅支持 PNG 或 JPG Base64 Data URL。");
+function applyVaultDefaultsToProjectConfig(projectDir, credPath = CREDENTIALS_PATH) {
+  const creds = loadPlatformCredentials(credPath);
+  const cfgPath = path.join(projectDir, "publish.config.json");
+  const cfg = readJsonClean(cfgPath, {}) || {};
+  const plats = { ...(cfg.platforms || {}) };
+  let changed = false;
+
+  if (creds.taptapDevId) {
+    plats["taptap-play"] = { ...(plats["taptap-play"] || {}), devId: plats["taptap-play"]?.devId || creds.taptapDevId };
+    plats["taptap-maker"] = { ...(plats["taptap-maker"] || {}), devId: plats["taptap-maker"]?.devId || creds.taptapDevId };
+    changed = true;
   }
+  if (creds.taptapAppId && !plats["taptap-play"]?.appId) {
+    plats["taptap-play"] = { ...(plats["taptap-play"] || {}), appId: creds.taptapAppId };
+    changed = true;
+  }
+  if (creds.itchTarget && !plats["itch-io"]?.target) {
+    plats["itch-io"] = { ...(plats["itch-io"] || {}), target: creds.itchTarget };
+    changed = true;
+  }
+  if ((creds.robloxUniverseId || creds.robloxPlaceId) && (!plats["roblox-build"]?.universeId || !plats["roblox-build"]?.placeId)) {
+    plats["roblox-build"] = {
+      ...(plats["roblox-build"] || {}),
+      universeId: plats["roblox-build"]?.universeId || creds.robloxUniverseId,
+      placeId: plats["roblox-build"]?.placeId || creds.robloxPlaceId
+    };
+    changed = true;
+  }
+  if (changed) {
+    fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, platforms: plats }, null, 2), "utf8");
+  }
+}
+
+function saveCoverFromDataUrl(projectDir, dataUrl, credPath = CREDENTIALS_PATH) {
+  const m = String(dataUrl || "").match(/^data:image\/(png|jpeg|jpg);base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!m) throw new Error("封面格式仅支持 PNG 或 JPG Base64 Data URL。");
   const ext = m[1] === "png" ? "png" : "jpg";
   const buf = Buffer.from(m[2].replace(/\s+/g, ""), "base64");
-  if (buf.length === 0 || buf.length > 5 * 1024 * 1024) {
-    throw new Error("封面图片大小须在 1 字节至 5 MB 之间。");
-  }
+  if (buf.length === 0 || buf.length > 5 * 1024 * 1024) throw new Error("封面图片大小须在 1 字节至 5 MB 之间。");
   const coverName = `cover.${ext}`;
   fs.writeFileSync(path.join(projectDir, coverName), buf);
 
@@ -559,15 +808,13 @@ function saveCoverFromDataUrl(projectDir, dataUrl) {
   prevCfg.cover = coverName;
   fs.writeFileSync(cfgPath, JSON.stringify(prevCfg, null, 2), "utf8");
 
-  const insp = runPublishCli(["inspect", projectDir, "--json"]);
+  const insp = runPublishCli(["inspect", projectDir, "--json"], { credPath });
   return { ok: true, coverFile: coverName, bytes: buf.length, inspection: insp.json || null };
 }
 
-function restoreProjectBackup(projectDir) {
+function restoreProjectBackup(projectDir, credPath = CREDENTIALS_PATH) {
   const backupDir = path.join(projectDir, ".studio-backup");
-  if (!fs.existsSync(backupDir)) {
-    throw new Error("当前项目尚未生成备份，无需还原。");
-  }
+  if (!fs.existsSync(backupDir)) throw new Error("当前项目尚未生成备份，无需还原。");
   const restoredFiles = [];
   for (const rel of ["index.html", "game.json"]) {
     const src = path.join(backupDir, rel);
@@ -576,15 +823,53 @@ function restoreProjectBackup(projectDir) {
       restoredFiles.push(rel);
     }
   }
-  const insp = runPublishCli(["inspect", projectDir, "--json"]);
+  const insp = runPublishCli(["inspect", projectDir, "--json"], { credPath });
   return { ok: true, restoredFiles, inspection: insp.json || null };
 }
 
 function buildChatCompletionsUrl(baseUrl) {
   const clean = String(baseUrl || "").trim().replace(/\/+$/, "");
-  if (!clean) throw new Error("大模型 Base URL 不能为空。");
+  if (!clean) throw new Error("大模型接口地址（Base URL）不能为空。");
   if (/\/chat\/completions$/i.test(clean)) return clean;
   return `${clean}/chat/completions`;
+}
+
+async function testLlmConnection(override, settingsPath = SETTINGS_PATH) {
+  const saved = loadLlmSettings(settingsPath);
+  const baseUrl = String(override?.baseUrl || saved.baseUrl || "").trim();
+  const model = String(override?.model || saved.model || "").trim();
+  const apiKey = String(override?.apiKey || saved.apiKey || "").trim();
+  if (!baseUrl || !model) throw new Error("请先填写接口地址（Base URL）和模型名称。");
+  if (!apiKey) throw new Error("请先填写 API Key（本地 Ollama 可填 ollama）。");
+
+  const endpoint = buildChatCompletionsUrl(baseUrl);
+  const t0 = Date.now();
+  const resp = await httpRequest(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model,
+      max_tokens: 12,
+      temperature: 0,
+      messages: [{ role: "user", content: "Reply with OK only." }]
+    }),
+    timeoutMs: 25000
+  });
+  const latencyMs = Date.now() - t0;
+
+  if (resp.statusCode < 200 || resp.statusCode >= 300) {
+    let detail = resp.text.slice(0, 260);
+    try { detail = JSON.parse(resp.text)?.error?.message || detail; } catch { /* ignore */ }
+    throw new Error(`连接失败（HTTP ${resp.statusCode}）：${detail}`);
+  }
+
+  let reply = "OK";
+  try {
+    const parsed = JSON.parse(resp.text);
+    reply = String(parsed?.choices?.[0]?.message?.content || "OK").trim().slice(0, 40);
+  } catch { /* ignore */ }
+
+  return { ok: true, latencyMs, model, reply, message: `连接成功！模型 ${model} 响应正常（耗时 ${latencyMs} ms）。` };
 }
 
 function extractAiJsonPayload(rawContent) {
@@ -600,7 +885,6 @@ function extractAiJsonPayload(rawContent) {
       return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
     }
   }
-  // Fallback: if model returned raw HTML directly
   if (/<html[\s>]|<!doctype\s+html/i.test(text)) {
     const htmlFence = text.match(/```(?:html)?\s*([\s\S]*?)```/i);
     return { changeNote: "已按指令更新 index.html", html: htmlFence ? htmlFence[1].trim() : text };
@@ -608,22 +892,20 @@ function extractAiJsonPayload(rawContent) {
   throw new Error("模型返回的内容无法解析为有效 JSON 或完整 HTML，未写入原文件。");
 }
 
-async function runAiModifyProject(projectDir, instruction, settingsPath = SETTINGS_PATH) {
+async function runAiModifyProject(projectDir, instruction, settingsPath = SETTINGS_PATH, credPath = CREDENTIALS_PATH) {
   const prompt = String(instruction || "").trim();
   if (!prompt) throw new Error("请输入你想要修改的内容描述。");
 
   const llm = loadLlmSettings(settingsPath);
   if (!llm.enabled || !llm.apiKey) {
-    throw new Error("尚未启用或配置大模型 API Key。你可以在顶部「大模型设置」填写任意 OpenAI 兼容接口，或直接使用左侧零模型表单修改。");
+    throw new Error("尚未启用或配置大模型 API Key。点击顶部「🤖 AI 助手配置」选一个服务商填 Key 即可，或直接使用零模型改皮表单。");
   }
 
   const indexPath = path.join(projectDir, "index.html");
-  if (!fs.existsSync(indexPath)) {
-    throw new Error("当前项目根目录未找到 index.html，暂不支持单文件 AI 修改。");
-  }
+  if (!fs.existsSync(indexPath)) throw new Error("当前项目根目录未找到 index.html，暂不支持单文件 AI 修改。");
   const indexHtml = fs.readFileSync(indexPath, "utf8");
   if (indexHtml.length > 260000) {
-    throw new Error(`index.html 体积 ${(indexHtml.length / 1024).toFixed(0)} KB 超过单次 AI 改写安全上限（250 KB），建议先用左侧零模型表单改皮，或在外部 Agent 中修改。`);
+    throw new Error(`index.html 体积 ${(indexHtml.length / 1024).toFixed(0)} KB 超过单次 AI 改写安全上限（250 KB），建议先用左侧零模型表单改皮。`);
   }
 
   const designPath = path.join(projectDir, "DESIGN.md");
@@ -655,20 +937,14 @@ async function runAiModifyProject(projectDir, instruction, settingsPath = SETTIN
 
   const resp = await httpRequest(endpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${llm.apiKey}`
-    },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${llm.apiKey}` },
     body: reqBody,
     timeoutMs: 120000
   });
 
   if (resp.statusCode < 200 || resp.statusCode >= 300) {
     let errMsg = resp.text.slice(0, 300);
-    try {
-      const parsedErr = JSON.parse(resp.text);
-      errMsg = parsedErr?.error?.message || errMsg;
-    } catch { /* ignore */ }
+    try { errMsg = JSON.parse(resp.text)?.error?.message || errMsg; } catch { /* ignore */ }
     throw new Error(`大模型接口返回 HTTP ${resp.statusCode}：${errMsg}`);
   }
 
@@ -701,7 +977,7 @@ async function runAiModifyProject(projectDir, instruction, settingsPath = SETTIN
     }
   }
 
-  const insp = runPublishCli(["inspect", projectDir, "--json"]);
+  const insp = runPublishCli(["inspect", projectDir, "--json"], { credPath });
   return {
     ok: true,
     changeNote: String(parsed.changeNote || "已完成 AI 修改并自动备份原文件"),
@@ -711,6 +987,10 @@ async function runAiModifyProject(projectDir, instruction, settingsPath = SETTIN
     inspection: insp.json || null
   };
 }
+
+// ============================================================================
+// HTTP Server
+// ============================================================================
 
 function readRequestBody(req, maxBytes = 10 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
@@ -731,12 +1011,11 @@ function readRequestBody(req, maxBytes = 10 * 1024 * 1024) {
 }
 
 function sendJson(res, status, obj) {
-  const body = JSON.stringify(obj);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   });
-  res.end(body);
+  res.end(JSON.stringify(obj));
 }
 
 function isLocalHostHeader(hostHeader) {
@@ -754,15 +1033,18 @@ function openUrlInBrowser(url) {
   }
 }
 
-export function createStudioServer({ workspaceDir = process.cwd(), settingsPath = SETTINGS_PATH } = {}) {
-  const absWorkspace = path.resolve(workspaceDir);
+export function createStudioServer({
+  workspaceDir = process.cwd(),
+  settingsPath = SETTINGS_PATH,
+  credentialsPath = CREDENTIALS_PATH
+} = {}) {
+  let absWorkspace = path.resolve(workspaceDir);
 
   const server = http.createServer(async (req, res) => {
     try {
       const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
       const pathname = decodeURIComponent(reqUrl.pathname);
 
-      // Guard against DNS rebinding / cross-site POSTs
       if (req.method === "POST" && !isLocalHostHeader(req.headers.host)) {
         return sendJson(res, 403, { ok: false, error: "Forbidden host" });
       }
@@ -773,7 +1055,6 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         return res.end(html);
       }
 
-      // Serve generated launchpad.html for a project
       if (req.method === "GET" && pathname.startsWith("/launchpad/")) {
         const projName = pathname.slice("/launchpad/".length).replace(/\/+$/, "");
         const projDir = resolveProjectByName(absWorkspace, projName);
@@ -786,7 +1067,6 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         return res.end(fs.readFileSync(lpPath));
       }
 
-      // Live local preview static server: /preview/<projectName>/<file...>
       if (req.method === "GET" && pathname.startsWith("/preview/")) {
         const rest = pathname.slice("/preview/".length);
         const slashIdx = rest.indexOf("/");
@@ -819,36 +1099,50 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         const cached = readJsonClean(CATALOG_CACHE_PATH, null);
         return sendJson(res, 200, {
           ok: true,
+          version: "2.1.0",
           workspaceDir: absWorkspace,
           featured,
           catalogCacheCount: cached?.count || 0,
           platforms: registry.platforms || [],
           presets: registry.presets || {},
-          projects: listWorkspaceProjects(absWorkspace),
-          llm: getPublicLlmSettings(settingsPath)
+          projects: listWorkspaceProjects(absWorkspace, credentialsPath),
+          llm: getPublicLlmSettings(settingsPath),
+          credentials: getPublicPlatformCredentials(credentialsPath)
+        });
+      }
+
+      if (req.method === "POST" && pathname === "/api/workspace/select") {
+        const body = JSON.parse((await readRequestBody(req)) || "{}");
+        const nextDir = path.resolve(String(body.folderPath || "").trim());
+        if (!nextDir || !fs.existsSync(nextDir) || !fs.statSync(nextDir).isDirectory()) {
+          throw new Error(`目录不存在或不是有效文件夹：${body.folderPath || "(空)"}`);
+        }
+        absWorkspace = nextDir;
+        return sendJson(res, 200, {
+          ok: true,
+          workspaceDir: absWorkspace,
+          projects: listWorkspaceProjects(absWorkspace, credentialsPath)
         });
       }
 
       if (req.method === "GET" && pathname === "/api/projects") {
-        return sendJson(res, 200, { ok: true, workspaceDir: absWorkspace, projects: listWorkspaceProjects(absWorkspace) });
+        return sendJson(res, 200, { ok: true, workspaceDir: absWorkspace, projects: listWorkspaceProjects(absWorkspace, credentialsPath) });
       }
 
       if (req.method === "GET" && pathname === "/api/templates/all") {
         const refresh = reqUrl.searchParams.get("refresh") === "1";
-        const result = await fetchFullOpenGameCatalog({ forceRefresh: refresh });
-        return sendJson(res, 200, result);
+        return sendJson(res, 200, await fetchFullOpenGameCatalog({ forceRefresh: refresh }));
       }
 
       if (req.method === "POST" && pathname === "/api/templates/pull") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
-        const result = await pullOpenGameTemplate(absWorkspace, body.slug, body.folderName);
-        return sendJson(res, 200, result);
+        return sendJson(res, 200, await pullOpenGameTemplate(absWorkspace, body.slug, body.folderName, credentialsPath));
       }
 
       if (req.method === "GET" && pathname === "/api/project/inspect") {
         const name = reqUrl.searchParams.get("name") || "";
         const projDir = resolveProjectByName(absWorkspace, name);
-        const insp = runPublishCli(["inspect", projDir, "--json"]);
+        const insp = runPublishCli(["inspect", projDir, "--json"], { credPath: credentialsPath });
         const cfg = readJsonClean(path.join(projDir, "publish.config.json"), {}) || {};
         return sendJson(res, 200, {
           ok: true,
@@ -866,19 +1160,19 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
       if (req.method === "POST" && pathname === "/api/project/customize") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
         const projDir = resolveProjectByName(absWorkspace, body.projectName);
-        return sendJson(res, 200, customizeProject(projDir, body));
+        return sendJson(res, 200, customizeProject(projDir, body, credentialsPath));
       }
 
       if (req.method === "POST" && pathname === "/api/project/cover") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
         const projDir = resolveProjectByName(absWorkspace, body.projectName);
-        return sendJson(res, 200, saveCoverFromDataUrl(projDir, body.dataUrl));
+        return sendJson(res, 200, saveCoverFromDataUrl(projDir, body.dataUrl, credentialsPath));
       }
 
       if (req.method === "POST" && pathname === "/api/project/restore") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
         const projDir = resolveProjectByName(absWorkspace, body.projectName);
-        return sendJson(res, 200, restoreProjectBackup(projDir));
+        return sendJson(res, 200, restoreProjectBackup(projDir, credentialsPath));
       }
 
       if (req.method === "GET" && pathname === "/api/llm/config") {
@@ -890,18 +1184,42 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         return sendJson(res, 200, { ok: true, llm: saveLlmSettings(body, settingsPath) });
       }
 
+      if (req.method === "POST" && pathname === "/api/llm/test") {
+        const body = JSON.parse((await readRequestBody(req)) || "{}");
+        return sendJson(res, 200, await testLlmConnection(body, settingsPath));
+      }
+
+      if (req.method === "GET" && pathname === "/api/credentials") {
+        return sendJson(res, 200, { ok: true, credentials: getPublicPlatformCredentials(credentialsPath) });
+      }
+
+      if (req.method === "POST" && pathname === "/api/credentials") {
+        const body = JSON.parse((await readRequestBody(req)) || "{}");
+        return sendJson(res, 200, { ok: true, credentials: savePlatformCredentials(body, credentialsPath) });
+      }
+
+      if (req.method === "POST" && pathname === "/api/platform/login") {
+        const body = JSON.parse((await readRequestBody(req)) || "{}");
+        const platformId = String(body.platformId || "").trim();
+        if (!platformId) throw new Error("缺少 platformId。");
+        return sendJson(res, 200, await triggerSinglePlatformLogin(platformId, credentialsPath));
+      }
+
+      if (req.method === "POST" && pathname === "/api/platform/taptap-overview") {
+        return sendJson(res, 200, queryTapTapOverview(credentialsPath));
+      }
+
       if (req.method === "POST" && pathname === "/api/project/ai-modify") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
         const projDir = resolveProjectByName(absWorkspace, body.projectName);
-        const result = await runAiModifyProject(projDir, body.instruction, settingsPath);
-        return sendJson(res, 200, result);
+        return sendJson(res, 200, await runAiModifyProject(projDir, body.instruction, settingsPath, credentialsPath));
       }
 
       if (req.method === "GET" && pathname === "/api/doctor") {
         const checkAuth = reqUrl.searchParams.get("auth") !== "0";
         const args = ["doctor", "--json"];
         if (checkAuth) args.splice(1, 0, "--auth");
-        const resDoc = runPublishCli(args, { timeoutMs: 60000 });
+        const resDoc = runPublishCli(args, { timeoutMs: 60000, credPath: credentialsPath });
         return sendJson(res, 200, { ok: resDoc.exitCode === 0, doctor: resDoc.json, stderr: resDoc.stderr });
       }
 
@@ -910,7 +1228,7 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         const ids = Array.isArray(body.platforms) ? body.platforms.filter(Boolean).join(",") : "";
         const args = ["setup", "--yes", "--json"];
         if (ids) args.splice(1, 0, "--platforms", ids);
-        const resSet = runPublishCli(args, { timeoutMs: 300000 });
+        const resSet = runPublishCli(args, { timeoutMs: 300000, credPath: credentialsPath });
         return sendJson(res, 200, { ok: resSet.exitCode === 0, result: resSet.json, stderr: resSet.stderr });
       }
 
@@ -919,7 +1237,7 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         const ids = Array.isArray(body.platforms) ? body.platforms.filter(Boolean).join(",") : "";
         const args = ["login", "--json"];
         if (ids) args.splice(1, 0, "--platforms", ids);
-        const resLogin = runPublishCli(args, { timeoutMs: 60000 });
+        const resLogin = runPublishCli(args, { timeoutMs: 60000, credPath: credentialsPath });
         return sendJson(res, 200, { ok: resLogin.exitCode === 0, result: resLogin.json, stderr: resLogin.stderr });
       }
 
@@ -930,6 +1248,7 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         if (platforms.length === 0) {
           return sendJson(res, 400, { ok: false, error: "请至少勾选 1 个目标平台。" });
         }
+        applyVaultDefaultsToProjectConfig(projDir, credentialsPath);
         const action = String(body.action || "pack");
         const outDir = path.join(projDir, "dist-publish");
         let args;
@@ -940,7 +1259,7 @@ export function createStudioServer({ workspaceDir = process.cwd(), settingsPath 
         } else {
           args = ["pack", projDir, "--platforms", platforms.join(","), "--out", outDir, "--json"];
         }
-        const resPub = runPublishCli(args, { timeoutMs: 300000 });
+        const resPub = runPublishCli(args, { timeoutMs: 300000, credPath: credentialsPath });
         return sendJson(res, 200, {
           ok: resPub.exitCode === 0,
           exitCode: resPub.exitCode,
@@ -981,9 +1300,9 @@ export async function startStudioServer({ port = 4173, workspaceDir = process.cw
   });
 
   const url = `http://127.0.0.1:${chosenPort}`;
-  console.log(`\n🚀 AI 小游戏本地工作台已启动：${url}`);
-  console.log(`📁 工作区目录：${path.resolve(workspaceDir)}`);
-  console.log(`🤖 大模型模式：可选（不配置也能浏览 OpenGame 模板、改皮、全选一键上架）`);
+  console.log(`\n🚀 AI 小游戏可视化发布工作台 v2.1 已启动：${url}`);
+  console.log(`📁 当前工作区：${path.resolve(workspaceDir)}`);
+  console.log(`🔐 账号登录/Key 与 AI 配置均保存在本机 ~/.ai-minigame-publisher/，不会上传或写入项目仓库。`);
   console.log(`按 Ctrl+C 停止工作台。\n`);
 
   if (openBrowser) {

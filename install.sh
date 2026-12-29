@@ -60,5 +60,8 @@ for BASE in "${TARGETS[@]}"; do
 done
 
 echo ""
-echo "Done! Open your AI Agent in any mini-game folder and say:"
-echo '  "一键发布我的小游戏"  /  "Publish my mini-game to selected platforms"'
+echo "Done! Two easy ways to start:"
+echo "  1) Visual Studio UI (recommended for beginners):"
+echo "     node \"$HOME/.agents/skills/$SKILL_NAME/scripts/publish.mjs\" studio"
+echo "  2) Or open your AI Agent and say:"
+echo '     "打开小游戏可视化工作台" / "一键发布我的小游戏"'
