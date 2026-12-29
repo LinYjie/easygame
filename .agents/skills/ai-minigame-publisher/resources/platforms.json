@@ -1,10 +1,10 @@
 {
-  "schemaVersion": "1.1.0",
-  "generatedAt": "2026-12-25",
+  "schemaVersion": "1.3.0",
+  "generatedAt": "2026-12-30",
   "presets": {
     "all": {
-      "label": "全部 13 个平台",
-      "description": "对全部 13 个平台一键执行兼容性匹配、环境补装、打包或直发",
+      "label": "全部 17 个平台（13 AI 小游戏 + 4 扩展发行渠道）",
+      "description": "对全部 17 个平台一键执行兼容性匹配、环境补装、打包或直发",
       "platforms": [
         "taptap-maker",
         "taptap-play",
@@ -18,11 +18,27 @@
         "unity-spark",
         "youtube-playables",
         "roblox-build",
-        "meta-horizon"
+        "meta-horizon",
+        "itch-io",
+        "crazygames",
+        "wechat-minigame",
+        "telegram-miniapp"
+      ]
+    },
+    "opengame-combo": {
+      "label": "OpenGame 黄金分发组合（6 个）",
+      "description": "用 OpenGame 造完/改皮小游戏后，一键发往国内+出海 6 大高流量变现平台",
+      "platforms": [
+        "bilibili-toy",
+        "taptap-play",
+        "douyin-xiaozhan",
+        "youtube-playables",
+        "itch-io",
+        "crazygames"
       ]
     },
     "cli-auto": {
-      "label": "官方 CLI / API 全自动直发（7 个）",
+      "label": "官方 CLI / API 全自动直发（8 个）",
       "description": "支持命令行或开放 API 直接上传与提审的平台",
       "platforms": [
         "douyin-xiaozhan",
@@ -31,11 +47,12 @@
         "taptap-maker",
         "taptap-play",
         "roblox-build",
-        "meta-horizon"
+        "meta-horizon",
+        "itch-io"
       ]
     },
     "cn-h5": {
-      "label": "国内 H5 / 轻互动平台（6 个）",
+      "label": "国内 H5 / 轻互动平台（7 个）",
       "description": "适合单个 HTML5 / Canvas 2D / Three.js 轻游戏一稿多发国内主流入口",
       "platforms": [
         "douyin-xiaozhan",
@@ -43,18 +60,33 @@
         "taptap-maker",
         "taptap-play",
         "xiaohongshu-widget",
-        "douyin-interest-card"
+        "douyin-interest-card",
+        "wechat-minigame"
       ]
     },
     "global": {
-      "label": "出海与全球化平台（5 个）",
-      "description": "面向海外市场与全球分发的小游戏和 UGC 平台",
+      "label": "出海与全球化平台（8 个）",
+      "description": "面向海外市场与全球分发的小游戏、Web 门户和 UGC 平台",
       "platforms": [
         "google-playground",
         "youtube-playables",
         "unity-spark",
         "roblox-build",
-        "meta-horizon"
+        "meta-horizon",
+        "itch-io",
+        "crazygames",
+        "telegram-miniapp"
+      ]
+    },
+    "indie-web": {
+      "label": "独立 Web 游戏全网出海（5 个）",
+      "description": "适合 H5 / Three.js 独立游戏一键分发到海外 Web 门户",
+      "platforms": [
+        "itch-io",
+        "crazygames",
+        "youtube-playables",
+        "google-playground",
+        "telegram-miniapp"
       ]
     },
     "traffic-viral": {
@@ -68,12 +100,13 @@
       ]
     },
     "monetize-ads": {
-      "label": "广告变现优先（3 个）",
+      "label": "广告变现优先（4 个）",
       "description": "主打广告流水分成的小游戏分发渠道",
       "platforms": [
         "taptap-maker",
         "taptap-play",
-        "youtube-playables"
+        "youtube-playables",
+        "crazygames"
       ]
     },
     "story-narrative": {
@@ -105,14 +138,14 @@
         "authCommand": "taptap-cli auth login",
         "verifyCommand": "taptap-cli doctor",
         "uploadCommand": "taptap-cli upload-mini-app-package <zip> --dev-id <devId> --app-id <appId> --yes --json",
-        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data '{\"release_schedule\":{\"kind\":\"immediate\"}}' --yes --json"
+        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data @audit-submit.json --yes --json"
       },
       "companionSkill": null,
       "requiredEnv": [],
       "optionalConfigFields": ["devId", "appId"],
       "portalUrl": "https://developer.taptap.cn/",
       "bestFor": "三消、塔防、肉鸽、放置、模拟经营，已有广告变现",
-      "notes": "经实测本机 taptap-cli 支持 upload-mini-app-package 上传小游戏包（包路径须在当前工作目录内）与 audit:submit 提审；也可配合 npx -y @taptap/maker init 初始化。"
+      "notes": "经实测本机 taptap-cli 支持 upload-mini-app-package 上传小游戏包（包路径须在当前工作目录内）与 audit:submit 提审。"
     },
     {
       "id": "taptap-play",
@@ -132,14 +165,14 @@
         "authCommand": "taptap-cli auth login",
         "verifyCommand": "taptap-cli doctor",
         "uploadCommand": "taptap-cli upload-h5-package <zip> --dev-id <devId> --app-id <appId> --screen-orientation <0|1> --yes --json",
-        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data '{\"release_schedule\":{\"kind\":\"immediate\"}}' --yes --json"
+        "submitCommand": "taptap-cli audit:submit --dev-id <devId> --app-id <appId> --data @audit-submit.json --yes --json"
       },
       "companionSkill": null,
       "requiredEnv": [],
       "optionalConfigFields": ["devId", "appId", "screenOrientation"],
       "portalUrl": "https://developer.taptap.cn/",
       "bestFor": "3秒看懂、30秒上瘾的滑动刷游戏、AI 试玩轻小游戏",
-      "notes": "经实测本机 taptap-cli 原生提供 upload-h5-package 上传 H5 ZIP 并创建版本；若暂未填写 devId/appId，自动产出标准 ZIP 与 Launchpad 网页一键上传清单。"
+      "notes": "经实测 taptap-cli 原生提供 upload-h5-package 上传 H5 ZIP 并创建版本；未填 devId/appId 时自动产出标准 ZIP 与 Launchpad 上传清单。"
     },
     {
       "id": "bilibili-toy",
@@ -428,6 +461,106 @@
       "portalUrl": "https://developer.oculus.com/",
       "bestFor": "社交、多人互动、派对与 3D 世界",
       "notes": "APK 产物走官方 ovr-platform-util 直传；H5 产物自动降级为 Horizon Create 交接包并在 Launchpad 提供一键入口。"
+    },
+    {
+      "id": "itch-io",
+      "order": 14,
+      "name": "itch.io",
+      "region": "global",
+      "tier": "A",
+      "tierLabel": "官方 butler CLI 自动推送 / ZIP 回退",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 200,
+      "cli": {
+        "primary": "butler",
+        "uploadBin": "butler",
+        "autoInstallSupported": false,
+        "installHint": "下载官方 itch.io butler CLI（https://itch.io/docs/butler/）后运行 butler login，或在 Launchpad 直接上传标准 HTML5 ZIP",
+        "authCommand": "butler login",
+        "verifyCommand": "butler status",
+        "uploadCommand": "butler push <zip> <user>/<game>:<channel>"
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["target", "channel"],
+      "portalUrl": "https://itch.io/game/new",
+      "bestFor": "独立 Web/3D 游戏全球试玩、社区冷启动与打赏变现（与 OpenGame 完美互补）",
+      "notes": "已安装 butler 且在配置中填写 target（如 user/my-game:html5）时直接 CLI 推送；未配置时自动产出标准 HTML5 ZIP 与 Launchpad 上传入口。"
+    },
+    {
+      "id": "crazygames",
+      "order": 15,
+      "name": "CrazyGames",
+      "region": "global",
+      "tier": "B",
+      "tierLabel": "自动打合规 ZIP + Developer Portal",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 100,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "产出标准 Web ZIP 后上传至 CrazyGames Developer Portal（支持 Basic Launch 或接入 CrazyGames SDK v3）",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["sdkMode"],
+      "portalUrl": "https://developer.crazygames.com/",
+      "bestFor": "欧美高流量 HTML5/Three.js 休闲与 3D 动作游戏广告分成",
+      "notes": "自动检测 index.html、外链离线化与 CrazyGames SDK 信号，产出合规 ZIP 与上架清单；配合 OpenGame 的 3D 模板出海效果极佳。"
+    },
+    {
+      "id": "wechat-minigame",
+      "order": 16,
+      "name": "微信小游戏",
+      "region": "cn",
+      "tier": "B",
+      "tierLabel": "标准包 + 微信开发者工具 / miniprogram-ci",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 20,
+      "cli": {
+        "primary": "miniprogram-ci",
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "产出标准静态资源包，通过微信开发者工具或 OpenGame 微信小游戏 3 步向导 / miniprogram-ci 上传预览与提审",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["wxAppId"],
+      "portalUrl": "https://mp.weixin.qq.com/",
+      "bestFor": "国内社交裂变与广告/内购长线变现（主包建议 <= 4MB，分包后 <= 20MB）",
+      "notes": "自动检测总包体与外链告警，产出干净资源 ZIP 与微信小游戏适配清单；若由 OpenGame 导出可直接衔接微信小游戏向导。"
+    },
+    {
+      "id": "telegram-miniapp",
+      "order": 17,
+      "name": "Telegram Mini App",
+      "region": "global",
+      "tier": "B",
+      "tierLabel": "静态 Web ZIP + BotFather 绑定",
+      "acceptedProjectKinds": ["h5-web"],
+      "maxBundleSizeMB": 50,
+      "cli": {
+        "primary": null,
+        "uploadBin": null,
+        "autoInstallSupported": false,
+        "installHint": "导出静态 Web 包部署到任意 HTTPS 静态托管（如 GitHub Pages / Cloudflare Pages / OpenDesign Cloud），再通过 @BotFather 绑定为 Mini App",
+        "authCommand": null,
+        "verifyCommand": null,
+        "uploadCommand": null
+      },
+      "companionSkill": null,
+      "requiredEnv": [],
+      "optionalConfigFields": ["botUsername", "webAppUrl"],
+      "portalUrl": "https://core.telegram.org/bots/webapps",
+      "bestFor": "海外社群裂变、点击放置与轻量社交小游戏",
+      "notes": "自动打包静态 Web ZIP 并检测 Telegram WebApp SDK（telegram-web-app.js）接入信号，附 BotFather 绑定指引。"
     }
   ]
 }

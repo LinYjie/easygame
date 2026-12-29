@@ -7,7 +7,7 @@
 [![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
-装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **13 个主流国内外平台**——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
+装完这个 Skill，就能让你的 AI Agent（Antigravity、Claude Code、Codex、Cursor 等）**一键发布**或**按需勾选发布** AI 小游戏到 **17 个国内外主流平台**（13 个 AI 小游戏平台 + itch.io、CrazyGames、微信小游戏、Telegram Mini App），并原生兼容 **[OpenGame](https://github.com/nexu-io/opengame)** 工程自动识别——自动识别工程、一键补装缺失的官方 CLI、批量打合规包、CLI/API 自动直发，并为无 CLI 的网页平台自动生成本地可视化一键发布台（`launchpad.html`）。
 
 ---
 
@@ -62,15 +62,34 @@ Agent 会自动完成：
 
 ---
 
-## 支持的 13 个平台
+## 支持的 17 个平台
 
 | 档位 | 平台 | 自动化能力 |
 | :--- | :--- | :--- |
-| **Tier A：官方 CLI / API 自动直发（7 个）** | **抖音小站**、**抖音兴趣卡**、**Bilibili Toy**、**TapTap Maker**、**TapTap Play**、**Roblox Build**、**Meta Horizon**（原生 APK） | 支持官方 CLI / Open Cloud API 自动校验、打包、预览上传与确认后提审 |
-| **Tier B：自动打合规包 + 浏览器/一键台（3 个）** | **小红书小工具**、**YouTube Playables Builder**、**Google Playground** | 自动扫描外链与 SDK 告警、过滤脏文件打出标准 ZIP，配 `launchpad.html` 一键上传 |
+| **Tier A：官方 CLI / API 自动直发（8 个）** | **抖音小站**、**抖音兴趣卡**、**Bilibili Toy**、**TapTap Maker**、**TapTap Play**、**Roblox Build**、**Meta Horizon**（原生 APK）、**itch.io**（官方 `butler` CLI / ZIP 回退） | 支持官方 CLI / Open Cloud API 自动校验、打包、预览上传与确认后提审 |
+| **Tier B：自动打合规包 + 浏览器/一键台（6 个）** | **小红书小工具**、**YouTube Playables Builder**、**Google Playground**、**CrazyGames**、**微信小游戏**、**Telegram Mini App** | 自动扫描外链、包体上限与 SDK 告警（`ytgame` / CrazyGames / Telegram），过滤脏文件打出标准 ZIP，配 `launchpad.html` 一键上传 |
 | **Tier C：云端工作台交接包（3 个）** | **腾讯游点灵**、**网易星匣**、**Unity Spark** | 自动生成源码归档与导入清单（`HANDOFF_GUIDE.md`），通过 `launchpad.html` 直达工作台 |
 
-内置 7 组一键预设（`--preset`）：`all`（全部 13 个）、`cli-auto`（7 个官方直发）、`cn-h5`（国内 H5）、`global`（海外出海）、`traffic-viral`（强裂变流量）、`monetize-ads`（广告变现）、`story-narrative`（剧情互动）。
+内置 9 组一键预设（`--preset`）：`all`（全部 17 个）、`opengame-combo`（OpenGame 黄金 6 平台）、`cli-auto`（8 个官方直发）、`cn-h5`（国内 H5 7 个）、`global`（海外出海 8 个）、`indie-web`（独立 Web 出海 5 个）、`traffic-viral`（强裂变流量）、`monetize-ads`（广告变现）、`story-narrative`（剧情互动）。
+
+---
+
+## 配合 OpenGame 使用（3 分钟造 3D/H5 游戏 + 一键多端发布）
+
+如果你用开源项目 **[OpenGame](https://github.com/nexu-io/opengame)**（`nexu-io/opengame`）造游或改皮，可以直接无缝衔接本技能形成 **“上游造游 → 下游一键多端发布”** 闭环：
+
+1. **自动识别 OpenGame 工程**：`inspect` 自动识别 `DESIGN.md`、`game.json`、`cover.webp`、`sdk.js` 等 OpenGame 结构，自动提取标题与简介，并在发现 `cover.webp` 时提醒转为 PNG/JPG（供抖音小站 / TapTap / Bilibili 封面使用）。
+2. **专属黄金分发预设 `--preset opengame-combo`**：一键同时覆盖 **Bilibili Toy、TapTap Play、抖音小站、YouTube Playables、itch.io、CrazyGames** 6 大高流量变现平台。
+3. **一句话直跑**：
+   ```bash
+   # 体检 OpenGame 导出的游戏目录
+   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect ./my-opengame-project
+
+   # 一键打包 + 上传预览/草稿 + 打开可视化 Launchpad（绝不静默送审）
+   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-opengame-project --preset opengame-combo --execute --open
+   ```
+
+完整 5 步实战手册见：[OpenGame 端到端集成指南](./.agents/skills/ai-minigame-publisher/references/opengame-integration.md)。
 
 ---
 
@@ -79,7 +98,7 @@ Agent 会自动完成：
 除了让 AI Agent 调用，你也可以直接运行内置的零依赖 Node.js 编排器（先拿仓库自带的示例小游戏 `examples/demo-h5` 试跑）：
 
 ```bash
-# 查看全部 13 个平台与 7 组预设
+# 查看全部 17 个平台与 9 组预设
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 
 # 检查本机官方 CLI、环境变量以及真实账号登录态（加 --auth）

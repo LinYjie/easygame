@@ -89,6 +89,13 @@
             "channel": { "type": "string" },
             "releaseNotes": { "type": "string" }
           }
+        },
+        "itch-io": {
+          "type": "object",
+          "properties": {
+            "target": { "type": "string", "description": "butler 推送目标，例如 username/my-game:html5" },
+            "channel": { "type": "string", "description": "可选渠道名，默认 html5" }
+          }
         }
       }
     }

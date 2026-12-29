@@ -414,14 +414,59 @@ function inspectProject(projectDir, config = {}) {
   const externalUrls = new Set();
   let hasYtGameSdk = false;
   let hasDySdk = false;
+  let hasCrazyGamesSdk = false;
+  let hasTelegramSdk = false;
   let hasFeedDetailSplit = false;
   let coverCandidate = null;
+  let hasWebpCover = false;
+  let webpAssetCount = 0;
   let indexHtmlBytes = 0;
+  let inferredTitle = null;
+  let inferredSummary = null;
+
+  // Detect OpenGame template structure (DESIGN.md / game.json / cover.webp / sdk.js / heroes|skins|themes)
+  const hasDesignMd = rootSet.has("DESIGN.md");
+  const hasGameJson = rootSet.has("game.json");
+  const hasSdkJs = rootSet.has("sdk.js");
+  const hasOpenGameDirs = rootSet.has("heroes") || rootSet.has("skins") || rootSet.has("themes");
+  const isOpenGame =
+    detectedKind === "h5-web" &&
+    ((hasDesignMd && (hasGameJson || hasSdkJs || rootSet.has("cover.webp") || hasOpenGameDirs)) ||
+      (hasGameJson && (hasSdkJs || rootSet.has("cover.webp") || hasOpenGameDirs)));
+
+  if (hasGameJson) {
+    try {
+      const gj = JSON.parse(fs.readFileSync(path.join(effectiveRoot, "game.json"), "utf8").replace(/^\uFEFF/, ""));
+      if (typeof gj.title === "string" && gj.title.trim()) inferredTitle = gj.title.trim();
+      else if (typeof gj.name === "string" && gj.name.trim()) inferredTitle = gj.name.trim();
+      if (typeof gj.description === "string" && gj.description.trim()) inferredSummary = gj.description.trim();
+      else if (typeof gj.summary === "string" && gj.summary.trim()) inferredSummary = gj.summary.trim();
+    } catch { /* ignore malformed game.json */ }
+  }
+
+  if (hasDesignMd && (!inferredTitle || !inferredSummary)) {
+    try {
+      const md = fs.readFileSync(path.join(effectiveRoot, "DESIGN.md"), "utf8").replace(/^\uFEFF/, "");
+      const mdLines = md.split(/\r?\n/).map((l) => l.trim());
+      if (!inferredTitle) {
+        const h1 = mdLines.find((l) => l.startsWith("# "));
+        if (h1) inferredTitle = h1.replace(/^#\s+/, "").trim();
+      }
+      if (!inferredSummary) {
+        const para = mdLines.find((l) => l.length > 0 && !l.startsWith("#") && !l.startsWith(">") && !l.startsWith("-") && !l.startsWith("|"));
+        if (para) inferredSummary = para.slice(0, 160);
+      }
+    } catch { /* ignore unreadable DESIGN.md */ }
+  }
 
   for (const f of files) {
     const lower = f.relPath.toLowerCase();
     if (lower === "index.html" || lower === "dist/index.html") {
       indexHtmlBytes = f.size;
+    }
+    if (lower.endsWith(".webp")) {
+      webpAssetCount += 1;
+      if (lower === "cover.webp") hasWebpCover = true;
     }
     if (!coverCandidate && (lower === "cover.png" || lower === "cover.jpg" || lower === "cover.jpeg" || lower === "icon.png")) {
       coverCandidate = f.relPath;
@@ -434,6 +479,10 @@ function inspectProject(projectDir, config = {}) {
       f.size <= 2 * 1024 * 1024
     ) {
       const content = fs.readFileSync(f.absPath, "utf8");
+      if (!inferredTitle && (lower === "index.html" || lower === "dist/index.html")) {
+        const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
+        if (titleMatch && titleMatch[1].trim()) inferredTitle = titleMatch[1].trim();
+      }
       const matches = content.match(/https?:\/\/[^\s"'`<>)]+/g);
       if (matches) {
         for (const m of matches.slice(0, 30)) {
@@ -444,7 +493,13 @@ function inspectProject(projectDir, config = {}) {
       }
       if (/\bytgame\b/.test(content) || /firstFrameReady/.test(content)) hasYtGameSdk = true;
       if (/\bdy\.deferFeedReady\b|\bdy\.onLifecycleChange\b/.test(content)) hasDySdk = true;
+      if (/CrazyGames|crazygames-sdk/i.test(content)) hasCrazyGamesSdk = true;
+      if (/telegram-web-app\.js|Telegram\.WebApp/i.test(content)) hasTelegramSdk = true;
     }
+  }
+
+  if (!coverCandidate && hasWebpCover) {
+    coverCandidate = "cover.webp";
   }
 
   const registry = loadRegistry();
@@ -456,7 +511,9 @@ function inspectProject(projectDir, config = {}) {
   if (externalUrls.size > 0) {
     warnings.push(`检测到 ${externalUrls.size} 个外部 URL 引用，YouTube Playables / 抖音 / 小红书等平台通常要求资源完全离线化。`);
   }
-  if (!coverCandidate && !config.cover) {
+  if (hasWebpCover && coverCandidate === "cover.webp" && !config.cover) {
+    warnings.push("检测到 OpenGame 默认封面 cover.webp；抖音小站、TapTap、Bilibili Toy 上传封面通常要求 PNG/JPG，建议另存一份 cover.png。");
+  } else if (!coverCandidate && !config.cover) {
     warnings.push("未检测到默认封面图（cover.png / cover.jpg）且配置中未指定 cover。");
   }
   if (detectedKind === "h5-web" && entryFile === "dist/index.html") {
@@ -478,15 +535,25 @@ function inspectProject(projectDir, config = {}) {
     projectDir: absDir,
     effectiveRoot,
     detectedKind,
+    isOpenGame,
     entryFile,
+    inferredTitle,
+    inferredSummary,
     fileCount: files.length,
     totalBytes,
     totalSizeMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
     indexHtmlBytes,
     coverCandidate,
     signals: {
+      isOpenGame,
+      hasDesignMd,
+      hasGameJson,
+      hasWebpCover,
+      webpAssetCount,
       hasYtGameSdk,
       hasDySdk,
+      hasCrazyGamesSdk,
+      hasTelegramSdk,
       hasFeedDetailSplit,
       externalUrlCount: externalUrls.size,
       externalUrlSamples: Array.from(externalUrls).slice(0, 8)
@@ -672,6 +739,19 @@ function probePlatformAuth(platform, binPath, cache) {
     return { status: "unknown", loggedIn: null, detail: text.slice(0, 140) || "状态未知" };
   }
 
+  if (platform.id === "itch-io") {
+    const hasEnv = Boolean(process.env.BUTLER_API_KEY && String(process.env.BUTLER_API_KEY).trim());
+    const credPaths = [
+      path.join(os.homedir(), ".config", "itch", "butler_creds"),
+      process.env.APPDATA ? path.join(process.env.APPDATA, "itch", "butler_creds") : null
+    ].filter(Boolean);
+    const hasCredFile = credPaths.some((p) => fs.existsSync(p));
+    if (hasEnv || hasCredFile) {
+      return { status: "logged_in", loggedIn: true, account: hasEnv ? "BUTLER_API_KEY 已设置" : "已存在 butler 登录凭证" };
+    }
+    return { status: "not_logged_in", loggedIn: false, detail: "未登录（运行 `butler login` 或设置 BUTLER_API_KEY）" };
+  }
+
   return { status: "web_portal", loggedIn: null, detail: "网页后台登录" };
 }
 
@@ -794,6 +874,7 @@ function runLoginHelper(registry, platforms, { dryRun = false } = {}) {
     else if (item.id === "taptap-maker" || item.id === "taptap-play") loginArgs = ["auth", "login"];
     else if (item.id === "douyin-xiaozhan") loginArgs = ["login", "--json"];
     else if (item.id === "douyin-interest-card") loginArgs = ["login", "--platform", "creator", "--json"];
+    else if (item.id === "itch-io") loginArgs = ["login"];
 
     if (dryRun) {
       actions.push({ platformId: item.id, name: item.name, status: "planned_login", command: `${item.uploadCli?.name || binPath} ${loginArgs.join(" ")}` });
@@ -846,7 +927,7 @@ function appendPublishHistory(outDir, report, config) {
     execute: report.execute,
     confirmSubmit: report.confirmSubmit,
     projectDir: report.inspection.projectDir,
-    title: config.title || path.basename(report.inspection.projectDir),
+    title: config.title || report.inspection.inferredTitle || path.basename(report.inspection.projectDir),
     version: config.version || "1.0.0",
     summary: report.summary,
     platforms: platformsSummary
@@ -1032,8 +1113,8 @@ function uploadRobloxPlace({ universeId, placeId, placeFilePath, versionType, ap
 // ============================================================================
 
 function writeUploadChecklist(platform, outDir, inspection, config, zipInfo, warnings) {
-  const title = config.title || path.basename(inspection.projectDir);
-  const summary = config.summary || "（待补充游戏简介）";
+  const title = config.title || inspection.inferredTitle || path.basename(inspection.projectDir);
+  const summary = config.summary || inspection.inferredSummary || "（待补充游戏简介）";
   const lines = [
     `# ${platform.name} 发布核对清单`,
     "",
@@ -1070,8 +1151,8 @@ function escapeHtml(str) {
 }
 
 function writeLaunchpadHtml(outDir, report, config) {
-  const title = config.title || path.basename(report.inspection.projectDir);
-  const summary = config.summary || "一款 AI 小游戏作品";
+  const title = config.title || report.inspection.inferredTitle || path.basename(report.inspection.projectDir);
+  const summary = config.summary || report.inspection.inferredSummary || "一款 AI 小游戏作品";
   const version = config.version || "1.0.0";
 
   const statusMeta = {
@@ -1234,6 +1315,15 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
   if (platform.id === "youtube-playables" && !inspection.signals.hasYtGameSdk) {
     warnings.push("未在源码中检测到 `ytgame` / `firstFrameReady` 调用，YouTube Playables 正式提审前需接入官方 Playables SDK。");
   }
+  if (platform.id === "crazygames" && !inspection.signals.hasCrazyGamesSdk) {
+    warnings.push("未检测到 CrazyGames SDK；Basic Launch 可直接提交，如需广告分成与云存档建议接入 CrazyGames SDK v3。");
+  }
+  if (platform.id === "telegram-miniapp" && !inspection.signals.hasTelegramSdk) {
+    warnings.push("未检测到 Telegram WebApp SDK（telegram-web-app.js），建议引入以支持全屏适配、触觉反馈与分享，并部署至 HTTPS 静态托管后用 @BotFather 绑定。");
+  }
+  if (platform.id === "wechat-minigame" && inspection.totalSizeMB > 4) {
+    warnings.push(`当前未压缩体积 ${inspection.totalSizeMB} MB，超过微信小游戏 4 MB 主包上限，建议启用分包加载或远程资源托管。`);
+  }
   if (platform.id === "douyin-xiaozhan" && inspection.detectedKind === "h5-web" && !inspection.signals.hasFeedDetailSplit) {
     warnings.push("未检测到 Feed/详情拆页（scenes/feed.js 与 scenes/detail.js），正式上传抖音小站前请按抖音小站容器规范完成适配与双 DPR 自检。");
   }
@@ -1260,7 +1350,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
   }
 
   fs.mkdirSync(platOutDir, { recursive: true });
-  const rawSlug = config.title || path.basename(inspection.projectDir);
+  const rawSlug = config.title || inspection.inferredTitle || path.basename(inspection.projectDir);
   const gameSlug = String(rawSlug).replace(/[^\w\u4e00-\u9fa5-]+/g, "_").replace(/^_+|_+$/g, "") || "game";
 
   const buildZip = () => {
@@ -1284,8 +1374,8 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
           platformId: platform.id,
           platformName: platform.name,
           tier: platform.tier,
-          title: config.title || path.basename(inspection.projectDir),
-          summary: config.summary || "",
+          title: config.title || inspection.inferredTitle || path.basename(inspection.projectDir),
+          summary: config.summary || inspection.inferredSummary || "",
           version: config.version || "1.0.0",
           artifact: zipInfo,
           guidePath,
@@ -1414,7 +1504,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
   const manifestPath = path.join(platOutDir, "manifest.json");
 
   let zipInfo = null;
-  if (inspection.detectedKind === "h5-web" && (mode === "pack" || platform.id === "taptap-maker" || platform.id === "taptap-play")) {
+  if (inspection.detectedKind === "h5-web" && (mode === "pack" || platform.id === "taptap-maker" || platform.id === "taptap-play" || platform.id === "itch-io")) {
     zipInfo = buildZip();
   }
 
@@ -1557,7 +1647,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
     }
     args.push(targetPath);
 
-    const title = config.title || "";
+    const title = config.title || inspection.inferredTitle || "";
     if (title) args.push("--title", String(title));
     args.push("--category", String(platCfg.category || "GAME"));
     if (platCfg.visibility) args.push("--visibility", String(platCfg.visibility));
@@ -1616,8 +1706,9 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
     if (platCfg.taskId) {
       uploadArgs.push("--task", String(platCfg.taskId));
     } else if (!hasExistingState) {
-      if (config.title) uploadArgs.push("--title", String(config.title));
-      const coverPath = config.cover || inspection.coverCandidate;
+      const dyTitle = config.title || inspection.inferredTitle;
+      if (dyTitle) uploadArgs.push("--title", String(dyTitle));
+      const coverPath = config.cover || (inspection.coverCandidate && !inspection.coverCandidate.toLowerCase().endsWith(".webp") ? inspection.coverCandidate : null);
       if (coverPath) uploadArgs.push("--cover", path.resolve(inspection.projectDir, coverPath));
     }
     if (platCfg.firstScreen) {
@@ -1726,6 +1817,63 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
     };
   }
 
+  // 6) itch.io (official butler CLI + ZIP fallback)
+  if (platform.id === "itch-io") {
+    if (!zipInfo) zipInfo = buildZip();
+    const rawTarget = String(platCfg.target || "").trim();
+    const channel = String(platCfg.channel || "html5").trim();
+    if (!rawTarget) {
+      const guidePath = writeUploadChecklist(platform, platOutDir, inspection, config, zipInfo, warnings);
+      return {
+        platformId: platform.id,
+        name: platform.name,
+        tier: platform.tier,
+        portalUrl: platform.portalUrl,
+        status: "needs_config",
+        artifact: zipInfo,
+        guidePath,
+        manifestPath,
+        warnings,
+        reason: "已打包标准 HTML5 ZIP，但缺少 platforms.itch-io.target（格式：username/game-slug 或 username/game-slug:html5）。",
+        nextAction: "在 publish.config.json 补充 platforms.itch-io.target 后重跑，或直接通过 Launchpad 上传 ZIP 至 https://itch.io/game/new。"
+      };
+    }
+
+    const targetSpec = rawTarget.includes(":") ? rawTarget : `${rawTarget}:${channel}`;
+    if (!confirmSubmit) {
+      return {
+        platformId: platform.id,
+        name: platform.name,
+        tier: platform.tier,
+        portalUrl: platform.portalUrl,
+        status: "ready",
+        artifact: zipInfo,
+        manifestPath,
+        warnings,
+        targetSpec,
+        nextAction: `butler push 会直接更新 itch.io 目标频道（${targetSpec}）。确认无误后追加 --confirm-submit 执行推送。`
+      };
+    }
+
+    const pushArgs = ["push", zipInfo.zipPath, targetSpec];
+    if (config.version) pushArgs.push("--userversion", String(config.version));
+    const res = runCommandSafe(binPath, pushArgs, { cwd: platOutDir, timeoutMs: 300000 });
+    const needsAuth = res.exitCode !== 0 && /login|api key|credential|unauthorized/i.test(`${res.stdout}\n${res.stderr}`);
+    return {
+      platformId: platform.id,
+      name: platform.name,
+      tier: platform.tier,
+      portalUrl: platform.portalUrl,
+      status: res.exitCode === 0 ? "submitted" : (needsAuth ? "needs_auth" : "failed"),
+      artifact: zipInfo,
+      targetSpec,
+      command: `butler ${pushArgs.join(" ")}`,
+      commandResult: res,
+      warnings,
+      nextAction: needsAuth ? "请先执行 `butler login` 或设置 BUTLER_API_KEY 后重试。" : undefined
+    };
+  }
+
   return { platformId: platform.id, name: platform.name, tier: platform.tier, portalUrl: platform.portalUrl, status: "failed", reason: `未实现的平台适配器：${platform.id}` };
 }
 
@@ -1734,7 +1882,7 @@ async function executeForPlatform(platform, { inspection, config, outRoot, mode,
 // ============================================================================
 
 function printHumanList(registry) {
-  console.log("=== 13 个 AI 小游戏平台 ===");
+  console.log(`=== ${registry.platforms.length} 个 AI 小游戏平台 ===`);
   for (const p of registry.platforms) {
     console.log(`${String(p.order).padStart(2, "0")}. [${p.tier}] ${p.id.padEnd(22)} ${p.name} — ${p.tierLabel}`);
   }
@@ -1936,7 +2084,8 @@ async function main() {
         console.log(JSON.stringify(info, null, 2));
       } else {
         console.log(`项目目录: ${info.projectDir}`);
-        console.log(`识别类型: ${info.detectedKind} (入口: ${info.entryFile || "无"})`);
+        console.log(`识别类型: ${info.detectedKind}${info.isOpenGame ? " (OpenGame 模板)" : ""} (入口: ${info.entryFile || "无"})`);
+        if (info.inferredTitle) console.log(`自动识别标题: ${info.inferredTitle}`);
         console.log(`文件数: ${info.fileCount} | 总大小: ${info.totalSizeMB} MB`);
         console.log(`兼容平台 (${info.compatiblePlatforms.length}): ${info.compatiblePlatforms.map((p) => p.id).join(", ")}`);
         if (info.warnings.length > 0) {

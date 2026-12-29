@@ -29,12 +29,14 @@ function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test("list --json returns all 13 platforms and 7 presets", () => {
+test("list --json returns all 17 platforms and 9 presets", () => {
   const res = runCli(["list", "--json"]);
   assert.equal(res.exitCode, 0);
   const data = JSON.parse(res.stdout);
-  assert.equal(data.platforms.length, 13);
-  assert.equal(Object.keys(data.presets).length, 7);
+  assert.equal(data.platforms.length, 17);
+  assert.equal(Object.keys(data.presets).length, 9);
+  assert.ok(data.presets["opengame-combo"]);
+  assert.ok(data.presets["indie-web"]);
 });
 
 test("unknown platform returns exit code 2 with ok:false", () => {
@@ -164,4 +166,60 @@ test("login --dry-run runs safely without launching browsers", () => {
   const data = JSON.parse(res.stdout);
   assert.equal(data.dryRun, true);
   assert.equal(data.actions.length, 2);
+});
+
+test("OpenGame project auto-detection extracts title/summary, flags cover.webp, and packs opengame-combo + new platforms", () => {
+  const tmp = makeTempDir("amp-opengame-test-");
+  const out = path.join(tmp, "out");
+  try {
+    fs.writeFileSync(path.join(tmp, "index.html"), "<html><title>Fallback Title</title><body><canvas></canvas></body></html>", "utf8");
+    fs.writeFileSync(path.join(tmp, "DESIGN.md"), "# Skyline Courier Remix\n\nFast 3D rooftop delivery arcade game built with OpenGame.\n", "utf8");
+    fs.writeFileSync(path.join(tmp, "game.json"), JSON.stringify({ title: "Skyline Courier Remix", description: "3D rooftop delivery remix" }), "utf8");
+    fs.writeFileSync(path.join(tmp, "cover.webp"), "RIFFxxxxWEBPVP8 ", "utf8");
+    fs.writeFileSync(path.join(tmp, "sdk.js"), "window.OpenGameSDK = {};", "utf8");
+
+    const inspRes = runCli(["inspect", tmp, "--json"]);
+    assert.equal(inspRes.exitCode, 0);
+    const insp = JSON.parse(inspRes.stdout);
+    assert.equal(insp.detectedKind, "h5-web");
+    assert.equal(insp.isOpenGame, true);
+    assert.equal(insp.inferredTitle, "Skyline Courier Remix");
+    assert.equal(insp.inferredSummary, "3D rooftop delivery remix");
+    assert.equal(insp.coverCandidate, "cover.webp");
+    assert.equal(insp.signals.hasWebpCover, true);
+    assert.ok(insp.warnings.some((w) => w.includes("cover.webp")));
+
+    const packRes = runCli([
+      "pack",
+      tmp,
+      "--platforms",
+      "itch-io,crazygames,wechat-minigame,telegram-miniapp",
+      "--out",
+      out,
+      "--json"
+    ]);
+    assert.equal(packRes.exitCode, 0);
+    const report = JSON.parse(packRes.stdout);
+    assert.equal(report.ok, true);
+    assert.equal(report.results.length, 4);
+
+    const itch = report.results.find((r) => r.platformId === "itch-io");
+    assert.ok(itch.artifact && fs.existsSync(itch.artifact.zipPath));
+
+    const cg = report.results.find((r) => r.platformId === "crazygames");
+    assert.equal(cg.status, "packaged");
+    assert.ok(cg.warnings.some((w) => w.includes("CrazyGames SDK")));
+
+    const tg = report.results.find((r) => r.platformId === "telegram-miniapp");
+    assert.equal(tg.status, "packaged");
+    assert.ok(tg.warnings.some((w) => w.includes("Telegram WebApp SDK")));
+
+    const wx = report.results.find((r) => r.platformId === "wechat-minigame");
+    assert.equal(wx.status, "packaged");
+
+    const lpHtml = fs.readFileSync(report.launchpadPath, "utf8");
+    assert.ok(lpHtml.includes("Skyline Courier Remix"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

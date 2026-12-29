@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI 小游戏多平台一键发布 Skill — ai-minigame-publisher</title>
-<meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 13 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox 等）。" />
+<meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 17 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox、itch.io、CrazyGames、微信小游戏、Telegram Mini App 等），原生兼容 OpenGame 工程。" />
 <style>
   :root {
     color-scheme: dark;
@@ -142,8 +142,8 @@
   </div>
 
   <section class="hero">
-    <span class="hero-tag" id="heroTag">MIT 开源 · 零外部依赖 · 覆盖 13 个 AI 小游戏平台</span>
-    <h1 id="heroTitle">一句话装给 AI Agent，一键发布 13 个 AI 小游戏平台</h1>
+    <span class="hero-tag" id="heroTag">MIT 开源 · 零外部依赖 · 覆盖 17 个平台 · 原生兼容 OpenGame</span>
+    <h1 id="heroTitle">一句话装给 AI Agent，一键发布 17 个小游戏平台</h1>
     <p class="lead" id="heroLead">
       兼容 Antigravity、Claude Code、Codex、Cursor 等 Agent。自动识别游戏工程、一键补装缺失的官方 CLI、支持官方 CLI / Open Cloud API 自动上传与二次确认送审，并为无 CLI 的网页平台自动生成本地可视化一键发布台。
     </p>
@@ -237,14 +237,20 @@ const PLATFORMS = [
   { id: "google-playground", name: "Google Playground", en: "Google Playground", tier: "B", note: "静态 Web ZIP + Cloud Run 指引", noteEn: "Static web ZIP + Cloud Run guide" },
   { id: "tencent-youdianling", name: "腾讯游点灵", en: "Tencent Youdianling", tier: "C", note: "云端工作台交接包 + Launchpad", noteEn: "Studio handoff bundle + Launchpad" },
   { id: "netease-xingxia", name: "网易星匣", en: "NetEase Xingxia", tier: "C", note: "剧情源码归档 + 内测协同清单", noteEn: "Narrative archive + onboarding guide" },
-  { id: "unity-spark", name: "Unity Spark", en: "Unity Spark", tier: "C", note: "浏览器引擎交接包 + Unity Play 入口", noteEn: "Web engine handoff + Unity Play portal" }
+  { id: "unity-spark", name: "Unity Spark", en: "Unity Spark", tier: "C", note: "浏览器引擎交接包 + Unity Play 入口", noteEn: "Web engine handoff + Unity Play portal" },
+  { id: "itch-io", name: "itch.io", en: "itch.io", tier: "A", note: "官方 butler CLI 推送 / HTML5 ZIP 回退", noteEn: "Official butler CLI push / HTML5 ZIP fallback" },
+  { id: "crazygames", name: "CrazyGames", en: "CrazyGames", tier: "B", note: "检查 SDK v3 信号 + 合规 ZIP", noteEn: "CrazyGames SDK v3 check + compliant ZIP" },
+  { id: "wechat-minigame", name: "微信小游戏", en: "WeChat Mini Game", tier: "B", note: "4MB 主包检测 + 微信开发者工具资源包", noteEn: "4MB main bundle check + WeChat DevTools ZIP" },
+  { id: "telegram-miniapp", name: "Telegram Mini App", en: "Telegram Mini App", tier: "B", note: "WebApp SDK 检测 + BotFather 绑定指引", noteEn: "Telegram WebApp SDK scan + BotFather guide" }
 ];
 
 const PRESETS = [
-  { id: "cn-h5", zh: "国内 H5（6）", en: "CN H5 (6)", list: ["douyin-xiaozhan","bilibili-toy","taptap-maker","taptap-play","xiaohongshu-widget","douyin-interest-card"] },
-  { id: "cli-auto", zh: "官方 CLI 直发（7）", en: "CLI/API Auto (7)", list: ["douyin-xiaozhan","douyin-interest-card","bilibili-toy","taptap-maker","taptap-play","roblox-build","meta-horizon"] },
-  { id: "global", zh: "出海全球（5）", en: "Global (5)", list: ["google-playground","youtube-playables","unity-spark","roblox-build","meta-horizon"] },
-  { id: "all", zh: "全部 13 个", en: "All 13", list: PLATFORMS.map(p => p.id) }
+  { id: "opengame-combo", zh: "OpenGame 黄金组合（6）", en: "OpenGame Combo (6)", list: ["bilibili-toy","taptap-play","douyin-xiaozhan","youtube-playables","itch-io","crazygames"] },
+  { id: "cn-h5", zh: "国内 H5（7）", en: "CN H5 (7)", list: ["douyin-xiaozhan","bilibili-toy","taptap-maker","taptap-play","xiaohongshu-widget","douyin-interest-card","wechat-minigame"] },
+  { id: "cli-auto", zh: "官方 CLI 直发（8）", en: "CLI/API Auto (8)", list: ["douyin-xiaozhan","douyin-interest-card","bilibili-toy","taptap-maker","taptap-play","roblox-build","meta-horizon","itch-io"] },
+  { id: "indie-web", zh: "独立 Web 出海（5）", en: "Indie Web (5)", list: ["itch-io","crazygames","youtube-playables","google-playground","telegram-miniapp"] },
+  { id: "global", zh: "出海全球（8）", en: "Global (8)", list: ["google-playground","youtube-playables","unity-spark","roblox-build","meta-horizon","itch-io","crazygames","telegram-miniapp"] },
+  { id: "all", zh: "全部 17 个", en: "All 17", list: PLATFORMS.map(p => p.id) }
 ];
 
 const INSTALL_SNIPPETS = {
@@ -340,11 +346,11 @@ function renderOutputs() {
 function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.getElementById("heroTag").textContent = lang === "zh"
-    ? "MIT 开源 · 零外部依赖 · 覆盖 13 个 AI 小游戏平台"
-    : "MIT Open Source · Zero Dependencies · 13 AI Mini-Game Platforms";
+    ? "MIT 开源 · 零外部依赖 · 覆盖 17 个平台 · 原生兼容 OpenGame"
+    : "MIT Open Source · Zero Dependencies · 17 Platforms · OpenGame Ready";
   document.getElementById("heroTitle").textContent = lang === "zh"
-    ? "一句话装给 AI Agent，一键发布 13 个 AI 小游戏平台"
-    : "One Sentence to Install, One Click to Publish Across 13 Mini-Game Platforms";
+    ? "一句话装给 AI Agent，一键发布 17 个小游戏平台"
+    : "One Sentence to Install, One Click to Publish Across 17 Mini-Game Platforms";
   document.getElementById("heroLead").textContent = lang === "zh"
     ? "兼容 Antigravity、Claude Code、Codex、Cursor 等 Agent。自动识别游戏工程、一键补装缺失的官方 CLI、支持官方 CLI / Open Cloud API 自动上传与二次确认送审，并为无 CLI 的网页平台自动生成本地可视化一键发布台。"
     : "Works with Antigravity, Claude Code, Codex, and Cursor. Detects your game project, installs missing official CLIs, uploads previews via official CLIs/APIs with a safety gate, and generates a local visual launchpad for web portals.";
@@ -377,7 +383,7 @@ document.getElementById("langToggle").onclick = () => { lang = lang === "zh" ? "
 
 // Pure client-side local folder inspector (zero network upload)
 const ACCEPTED_BY_KIND = {
-  "h5-web": ["taptap-maker","taptap-play","bilibili-toy","douyin-xiaozhan","xiaohongshu-widget","tencent-youdianling","netease-xingxia","google-playground","unity-spark","youtube-playables","meta-horizon"],
+  "h5-web": ["taptap-maker","taptap-play","bilibili-toy","douyin-xiaozhan","xiaohongshu-widget","tencent-youdianling","netease-xingxia","google-playground","unity-spark","youtube-playables","meta-horizon","itch-io","crazygames","wechat-minigame","telegram-miniapp"],
   "douyin-xiaozhan-standard": ["douyin-xiaozhan"],
   "douyin-interest-card": ["douyin-interest-card"],
   "roblox-place": ["roblox-build"],
@@ -419,6 +425,9 @@ async function inspectLocalFiles(fileList) {
   else if (relSet.has("ProjectSettings/ProjectVersion.txt")) kind = "unity";
   else if (relSet.has("index.html") || relSet.has("dist/index.html")) kind = "h5-web";
 
+  const isOpenGame = kind === "h5-web" && (relSet.has("DESIGN.md") && (relSet.has("game.json") || relSet.has("cover.webp") || relSet.has("sdk.js")));
+  const hasWebpCover = relSet.has("cover.webp");
+
   const extUrls = new Set();
   let hasYt = false;
   let hasCover = norm.some(x => /^(cover|icon)\.(png|jpe?g)$/i.test(x.rel));
@@ -436,14 +445,17 @@ async function inspectLocalFiles(fileList) {
     }
   }
 
-  const compatible = ACCEPTED_BY_KIND[kind] || ACCEPTED_BY_KIND.unknown;
+  const compatible = isOpenGame
+    ? ["bilibili-toy","taptap-play","douyin-xiaozhan","youtube-playables","itch-io","crazygames"]
+    : (ACCEPTED_BY_KIND[kind] || ACCEPTED_BY_KIND.unknown);
   selected = new Set(compatible);
   renderPlatforms();
   renderOutputs();
 
   const warns = [];
   if (extUrls.size > 0) warns.push(lang === "zh" ? `检测到 ${extUrls.size} 个外部 URL（抖音/小红书/YouTube Playables 通常要求资源完全离线化）。` : `Found ${extUrls.size} external URLs (offline bundling recommended for Douyin / YouTube Playables).`);
-  if (!hasCover) warns.push(lang === "zh" ? "未发现默认封面图（cover.png / cover.jpg）。" : "No default cover image found (cover.png / cover.jpg).");
+  if (hasWebpCover && !hasCover) warns.push(lang === "zh" ? "检测到 OpenGame 默认封面 cover.webp；发抖音小站 / TapTap / Bilibili 建议另存一份 cover.png。" : "Detected OpenGame cover.webp; save a cover.png for Douyin Xiaozhan / TapTap / Bilibili.");
+  else if (!hasCover) warns.push(lang === "zh" ? "未发现默认封面图（cover.png / cover.jpg）。" : "No default cover image found (cover.png / cover.jpg).");
   if (indexBytes > 1024 * 1024) warns.push(lang === "zh" ? `index.html 体积 ${(indexBytes / 1048576).toFixed(2)} MB，超过 Bilibili Toy 的 1 MB 上限。` : `index.html is ${(indexBytes / 1048576).toFixed(2)} MB (exceeds Bilibili Toy's 1 MB limit).`);
   if (kind === "h5-web" && !hasYt) warns.push(lang === "zh" ? "未检测到 ytgame SDK，如发 YouTube Playables 需补接官方 SDK。" : "No ytgame SDK detected (required before submitting to YouTube Playables).");
 
@@ -452,7 +464,7 @@ async function inspectLocalFiles(fileList) {
   outEl.innerHTML = `
     <div class="inspect-metrics">
       <div class="metric">${lang === "zh" ? "项目" : "Folder"}: <strong>${esc(hasRootPrefix ? firstParts[0] : "local-project")}</strong></div>
-      <div class="metric">${lang === "zh" ? "识别类型" : "Kind"}: <strong>${esc(kind)}</strong></div>
+      <div class="metric">${lang === "zh" ? "识别类型" : "Kind"}: <strong>${esc(kind)}${isOpenGame ? " · OpenGame" : ""}</strong></div>
       <div class="metric">${lang === "zh" ? "文件数" : "Files"}: <strong>${norm.length}</strong></div>
       <div class="metric">${lang === "zh" ? "总大小" : "Size"}: <strong>${totalMB} MB</strong></div>
       <div class="metric">${lang === "zh" ? "已自动勾选兼容平台" : "Compatible Platforms"}: <strong>${compatible.length}</strong></div>

@@ -1,15 +1,15 @@
 ---
 name: ai-minigame-publisher
 description: >-
-  开箱即用的 AI 小游戏多平台一键发布与按需选择发布技能，覆盖全部 13 个主流平台：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、小红书小工具、腾讯游点灵、网易星匣、Google Playground、Unity Spark、YouTube Playables Builder、Roblox Build、Meta Horizon Create。安装本技能即可自动识别工程、自动补装缺失的官方 CLI、批量打包合规产物、对支持 CLI/API 的平台自动上传与提审，并通过浏览器辅助或本地一键发布台（launchpad.html）完成无 CLI 网页后台的快速上架。当用户说“一键发布小游戏”“多平台发布”“选几个平台发布”“帮我发到这几个平台”时启用本技能。
+  开箱即用的 AI 小游戏多平台一键发布与按需选择发布技能，覆盖全部 17 个主流平台（13 个 AI 小游戏平台 + itch.io、CrazyGames、微信小游戏、Telegram Mini App），并原生兼容 OpenGame（nexu-io/opengame）工程自动识别。安装本技能即可自动识别工程、自动补装缺失的官方 CLI、批量打包合规产物、对支持 CLI/API 的平台自动上传与提审，并通过浏览器辅助或本地一键发布台（launchpad.html）完成无 CLI 网页后台的快速上架。当用户说“一键发布小游戏”“多平台发布”“选几个平台发布”“帮我发到这几个平台”“把 OpenGame 游戏发出去”时启用本技能。
 ---
 
 # AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
 
-本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 13 个平台统一收口到一条闭环流水线里：
+本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 **17 个平台**统一收口到一条闭环流水线里，并原生支持 **OpenGame**（`nexu-io/opengame`）模板自动识别：
 
-- **Tier A（官方 CLI / Open Cloud API 全自动直发，7 个）**：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、Roblox Build、Meta Horizon（原生 APK 模式）。
-- **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，3 个）**：小红书小工具、YouTube Playables Builder、Google Playground。
+- **Tier A（官方 CLI / Open Cloud API 全自动直发，8 个）**：TapTap Maker、TapTap Play、Bilibili Toy、抖音兴趣卡、抖音小站、Roblox Build、Meta Horizon（原生 APK 模式）、itch.io（官方 `butler` CLI / ZIP 回退）。
+- **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，6 个）**：小红书小工具、YouTube Playables Builder、Google Playground、CrazyGames、微信小游戏、Telegram Mini App。
 - **Tier C（云端工作台交接包 + 浏览器辅助 / 一键发布台，3 个）**：腾讯游点灵、网易星匣、Unity Spark。
 
 **边界原则**：绝不绕过任何平台登录/验证码，绝不伪造未公开私有接口或抓取 Cookie；所有远端提审/上线动作必须经过一次明确的用户确认。
@@ -24,12 +24,12 @@ node <skill-dir>/scripts/publish.mjs <command> [args...]
 
 | 子命令 | 用途 |
 | :--- | :--- |
-| `list [--json]` | 列出全部 13 个平台及 7 组一键发布预设（`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
+| `list [--json]` | 列出全部 17 个平台及 9 组一键发布预设（含 `opengame-combo`、`indie-web`、`all`、`cli-auto`、`cn-h5`、`global`、`traffic-viral`、`monetize-ads`、`story-narrative`） |
 | `doctor [--platforms a,b \| --preset name] [--auth] [--json]` | 体检本机官方 CLI、配套技能及环境变量是否就绪；加 `--auth` 可同时探测各平台真实登录态与资格 |
 | `setup [--platforms a,b \| --preset name] [--yes] [--json]` | **一键自动补装**缺失的官方 CLI（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap CLI）；不带 `--yes` 只打印安装计划，加 `--yes` 自动安装并复检 |
 | `login [--platforms a,b \| --preset name] [--dry-run] [--json]` | **统一登录引导**：跳过已登录平台，按顺序为未登录平台拉起官方授权链接或登录命令 |
 | `scan <rootDir> [--depth 2] [--json]` | 递归扫描多项目父目录（如存放多个小游戏的文件夹），自动列出全部可发布子工程及兼容平台数 |
-| `inspect <projectDir> [--json]` | 自动探测游戏工程类型、入口文件、包体大小、外链风险和兼容平台（若传入父目录也会自动回传子工程列表） |
+| `inspect <projectDir> [--json]` | 自动探测游戏工程类型（含 OpenGame `DESIGN.md`/`game.json`/`cover.webp`）、入口文件、包体大小、外链风险和兼容平台 |
 | `plan <projectDir> (--platforms \| --preset) [--out dir] [--json]` | 只读预览发布计划 |
 | `pack <projectDir> (--platforms \| --preset) [--out dir] [--open] [--json]` | 批量打包合规 ZIP + 交接包 + 生成可视化 `launchpad.html` 一键发布台 |
 | `run <projectDir> (--platforms \| --preset) [--out dir] [--execute] [--confirm-submit] [--open] [--json]` | 统一发布入口（默认规划打包；`--execute` 上传草稿/预览；`--confirm-submit` 正式提审/上线），自动写入 `publish-history.json` 台账 |
@@ -52,11 +52,11 @@ node <skill-dir>/scripts/publish.mjs inspect "<projectDir>" --json
 node <skill-dir>/scripts/publish.mjs doctor --json
 ```
 
-如果工程目录下没有 `publish.config.json`，**不要停下来让用户手写 JSON**：直接根据目录名、HTML `<title>`、README 或用户一句话自动拟定标题、简介和版本号，并在第 3 步统一确认。
+如果工程目录下没有 `publish.config.json`，**不要停下来让用户手写 JSON**：`inspect` 会自动读取 OpenGame 的 `game.json` / `DESIGN.md` 或 HTML `<title>` 推导 `inferredTitle` / `inferredSummary`（并在检测到 `cover.webp` 时给出转 PNG 提示），在第 3 步统一确认即可。
 
 ### 第 2 步：确定目标平台（一键预设 / 按需多选）+ 自动补装缺失 CLI
 
-1. 若用户说了“全部发布”→ 用 `--preset all`；说了“国内 H5 全发”→ `--preset cn-h5`；说了“出海”→ `--preset global`；点了具体平台名→ 映射到 `--platforms`。
+1. 若用户说了“全部发布”→ 用 `--preset all`；说了“OpenGame 组合发布”→ 用 `--preset opengame-combo`；说了“独立 Web 出海”→ 用 `--preset indie-web`；说了“国内 H5 全发”→ 用 `--preset cn-h5`；说了“出海”→ 用 `--preset global`；点了具体平台名→ 映射到 `--platforms`。
 2. 若用户未指定平台，列出与当前工程兼容的平台和推荐预设（详见 [references/platform-matrix.md](./references/platform-matrix.md)），让用户一次勾选确认。
 3. 如果所选平台中存在 `status: "needs_cli"` 且 `autoInstallSupported: true` 的官方 CLI（如 `toy`、`taptap-cli`、`douyin-interact-bridge-cli`、`interest-card-cli`）：
    - 先用 `setup --platforms <ids> --json` 展示将执行的官方安装命令；
@@ -75,7 +75,7 @@ node <skill-dir>/scripts/publish.mjs doctor --json
    ```
    这一步会同步完成：
    - 所有 Tier B / Tier C 平台的合规 ZIP 打包、清单生成和可视化 `<outDir>/launchpad.html` 一键发布台；
-   - 所有已登录 Tier A 平台的预览/草稿上传（Bilibili Toy 生成预览链接、TapTap 上传包体、抖音小站上传草稿、抖音兴趣卡跑 `publish check`、Roblox 上传 `Saved` 版本）。
+   - 所有已登录 Tier A 平台的预览/草稿上传（Bilibili Toy 生成预览链接、TapTap 上传包体、抖音小站上传草稿、抖音兴趣卡跑 `publish check`、Roblox 上传 `Saved` 版本；`itch-io` 的 `butler push` 会直接更新线上频道，默认先停在 `ready` 等确认）。
 2. **仅需一次总确认，即可正式送审全部 CLI 平台**：
    把本次将正式提交的平台名单、作品标题、简介、版本号和封面路径集中展示给用户确认；用户确认后执行：
    ```bash
@@ -84,7 +84,7 @@ node <skill-dir>/scripts/publish.mjs doctor --json
 
 ### 第 5 步：无 CLI 网页平台的最后一公里收口（浏览器辅助 / Launchpad）
 
-对于没有公开上传 CLI 的网页平台（小红书小工具、YouTube Playables、Google Playground、腾讯游点灵、网易星匣、Unity Spark，以及未填 AppID 的 TapTap）：
+对于没有公开上传 CLI 的网页平台（小红书小工具、YouTube Playables、Google Playground、CrazyGames、微信小游戏、Telegram Mini App、腾讯游点灵、网易星匣、Unity Spark，以及未填 AppID 的 TapTap / 未填 target 的 itch.io）：
 1. **如果当前 Agent 具备浏览器操作能力（Browser 工具）且用户希望代填**：
    - 打开该平台 `portalUrl`，若未登录则请用户在浏览器里自行完成账号登录（绝不索要密码、绝不绕过验证码）；
    - 登录后自动填入标题、简介，上传 `<outDir>/<platformId>/` 里已打好的标准 ZIP 与封面图；
@@ -98,7 +98,8 @@ node <skill-dir>/scripts/publish.mjs doctor --json
 
 ## 按需查阅的参考手册
 
-- [references/platform-matrix.md](./references/platform-matrix.md)：13 平台分级矩阵与 7 组一键预设。
-- [references/cli-adapters.md](./references/cli-adapters.md)：Tier A 官方 CLI/API 实测参数与授权细节。
+- [references/platform-matrix.md](./references/platform-matrix.md)：17 平台分级矩阵与 9 组一键预设。
+- [references/opengame-integration.md](./references/opengame-integration.md)：配合 OpenGame（3 分钟造 3D/H5 游戏 + 一键多端发布）端到端实战手册。
+- [references/cli-adapters.md](./references/cli-adapters.md)：Tier A 官方 CLI/API（含 `butler`）实测参数与授权细节。
 - [references/package-and-handoff.md](./references/package-and-handoff.md)：Tier B 打包体检项与 Tier C 工作台交接规范。
 - [references/troubleshooting.md](./references/troubleshooting.md)：Windows BOM、`taptap-cli` 相对路径与 `@file.json`、`toy` 1MB 限制、抖音小站退出码等实战排障速查表。

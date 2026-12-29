@@ -7,7 +7,7 @@
 [![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
 
-An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 13 platforms** in one command—or pick any subset on demand.
+An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **publish AI mini-games to 17 platforms** (13 AI mini-game platforms + itch.io, CrazyGames, WeChat Mini Game, Telegram Mini App) in one command—or pick any subset on demand, with built-in auto-detection for **[OpenGame](https://github.com/nexu-io/opengame)** projects.
 
 It automatically detects your project type, installs missing official platform CLIs, validates and builds clean ZIP packages, uploads via official CLIs / Open Cloud APIs with a two-step confirmation gate, and generates an offline visual publish dashboard (`launchpad.html`) for web-only portals.
 
@@ -64,15 +64,31 @@ The skill automatically:
 
 ---
 
-## Supported 13 Platforms
+## Supported 17 Platforms
 
 | Tier | Platforms | Automation Mode |
 | :--- | :--- | :--- |
-| **Tier A: Official CLI / Open API (7)** | **Douyin Xiaozhan**, **Douyin Interest Card**, **Bilibili Toy**, **TapTap Maker**, **TapTap Play**, **Roblox Build** (Open Cloud API), **Meta Horizon** (`.apk` via `ovr-platform-util`) | Automated check, package, preview upload, and confirmed submission |
-| **Tier B: Validated ZIP + Launchpad / Browser Assist (3)** | **Xiaohongshu Widget**, **YouTube Playables Builder**, **Google Playground** | Scans external URLs & SDK hooks (`ytgame`), builds clean ZIPs + `launchpad.html` |
+| **Tier A: Official CLI / Open API (8)** | **Douyin Xiaozhan**, **Douyin Interest Card**, **Bilibili Toy**, **TapTap Maker**, **TapTap Play**, **Roblox Build** (Open Cloud API), **Meta Horizon** (`.apk` via `ovr-platform-util`), **itch.io** (official `butler` CLI / ZIP fallback) | Automated check, package, preview upload, and confirmed submission |
+| **Tier B: Validated ZIP + Launchpad / Browser Assist (6)** | **Xiaohongshu Widget**, **YouTube Playables Builder**, **Google Playground**, **CrazyGames**, **WeChat Mini Game**, **Telegram Mini App** | Scans external URLs, size caps & SDK hooks (`ytgame` / CrazyGames / Telegram), builds clean ZIPs + `launchpad.html` |
 | **Tier C: Studio Handoff Bundle (3)** | **Tencent Youdianling (CraftBuddy)**, **NetEase Xingxia**, **Unity Spark** | Generates clean source archive + `HANDOFF_GUIDE.md` + portal shortcut |
 
-Built-in presets (`--preset`): `all`, `cli-auto`, `cn-h5`, `global`, `traffic-viral`, `monetize-ads`, `story-narrative`.
+Built-in presets (`--preset`): `all` (17), `opengame-combo` (6), `cli-auto` (8), `cn-h5` (7), `global` (8), `indie-web` (5), `traffic-viral`, `monetize-ads`, `story-narrative`.
+
+---
+
+## Using with OpenGame (3-Minute 3D/H5 Game + Multi-Platform Publish)
+
+Pair **[OpenGame](https://github.com/nexu-io/opengame)** (`nexu-io/opengame`, upstream game creation/remix) with **`ai-minigame-publisher`** (downstream inspection, packaging, and publishing):
+
+1. **Auto-detects OpenGame projects**: `inspect` recognizes `DESIGN.md`, `game.json`, `cover.webp`, and `sdk.js`, automatically infers title & summary, and flags `cover.webp` when PNG/JPG is needed for CN portals.
+2. **Dedicated `--preset opengame-combo`**: targets **Bilibili Toy, TapTap Play, Douyin Xiaozhan, YouTube Playables, itch.io, and CrazyGames** in one shot.
+3. **Run immediately**:
+   ```bash
+   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect ./my-opengame-project
+   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-opengame-project --preset opengame-combo --execute --open
+   ```
+
+See the full walkthrough in [OpenGame Integration Guide](./.agents/skills/ai-minigame-publisher/references/opengame-integration.md).
 
 ---
 
@@ -81,7 +97,7 @@ Built-in presets (`--preset`): `all`, `cli-auto`, `cn-h5`, `global`, `traffic-vi
 Try it immediately with the included `examples/demo-h5` sample game:
 
 ```bash
-# List all 13 platforms and 7 presets
+# List all 17 platforms and 9 presets
 node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
 
 # Check installed CLIs, env vars, and live login state (--auth)

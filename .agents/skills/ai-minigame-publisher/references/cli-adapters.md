@@ -64,3 +64,12 @@
 
 - **原生 APK 模式**：`ovr-platform-util upload-gear-build --app_id $META_APP_ID --app_secret $META_APP_SECRET --apk <path> --channel <alpha|beta|rc|prod> --notes "<notes>"`
 - **H5 / 创意原型模式**：自动切换为 Horizon Create 交接包 + `launchpad.html` 一键跳转工作台。
+
+## 7. itch.io (`itch-io`)
+
+- **官方 CLI**：`butler`（从 https://itch.io/docs/butler/ 安装）
+- **登录授权**：`butler login` 或设置环境变量 `BUTLER_API_KEY`
+- **配置字段**：在 `publish.config.json` 中填写 `platforms.itch-io.target`（如 `username/game-slug` 或 `username/game-slug:html5`）及可选 `channel`（默认 `html5`）。
+- **安全门禁与回退**：
+  - 未安装 `butler` 或未填写 `target` 时，自动打出标准 HTML5 ZIP 与 `UPLOAD_CHECKLIST.md`，通过 `launchpad.html` 一键打开 `https://itch.io/game/new` 上传。
+  - 因为 `butler push` 会直接更新线上频道，`--execute` 默认停在 `ready` 状态；仅追加 `--confirm-submit` 后才执行 `butler push <zip> <user>/<game>:<channel> [--userversion <version>]`。

@@ -1,4 +1,4 @@
-# 13 平台能力矩阵与选型指南
+# 17 平台能力矩阵与选型指南
 
 所有平台元数据以 [../resources/platforms.json](../resources/platforms.json) 为准。
 
@@ -19,15 +19,21 @@
 | 11 | `youtube-playables` | YouTube Playables Builder | **B** | `h5-web` | 无公开 CLI | 自动校验 `ytgame` SDK 与离线化，打合规 ZIP + 浏览器辅助上传 |
 | 12 | `roblox-build` | Roblox Build | **A** | `roblox-place` | 内置无需安装 | 内置 Node HTTPS 直调 Roblox Open Cloud API |
 | 13 | `meta-horizon` | Meta Horizon Create | **A** | `meta-apk`, `h5-web` | 手动下载官方包 | `.apk` 走 `ovr-platform-util`；H5 自动切换交接包 + Launchpad |
+| 14 | `itch-io` | itch.io | **A** | `h5-web` | 手动下载 `butler` | 已配置 `target` 且安装 `butler` 时支持 `--confirm-submit` 直推；否则产出标准 HTML5 ZIP + Launchpad |
+| 15 | `crazygames` | CrazyGames | **B** | `h5-web` | 无公开 CLI | 自动校验离线化与 CrazyGames SDK 信号，打合规 ZIP + Developer Portal |
+| 16 | `wechat-minigame` | 微信小游戏 | **B** | `h5-web` | 可选 `miniprogram-ci` | 自动校验 4MB 主包 / 20MB 总包体告警，打干净资源包衔接微信开发者工具 |
+| 17 | `telegram-miniapp` | Telegram Mini App | **B** | `h5-web` | 无公开 CLI | 自动校验 Telegram WebApp SDK 信号，产出静态 Web ZIP + `@BotFather` 绑定指引 |
 
 ## 二、一键发布预设（`--preset`）
 
 | Preset 名称 | 覆盖平台 | 适用场景 |
 | :--- | :--- | :--- |
-| `all` | 全部 13 个平台 | 一次打通全平台兼容检测、打包、CLI 直发与 Launchpad 汇总 |
-| `cli-auto` | 7 个 Tier A 平台 | 仅跑有官方 CLI 或 Open Cloud API 的全自动直发平台 |
-| `cn-h5` | 抖音小站、Bilibili Toy、TapTap Maker、TapTap Play、小红书小工具、抖音兴趣卡 | 单个 HTML5 / Canvas 2D / Three.js 游戏发国内多平台 |
-| `global` | Google Playground、YouTube Playables、Unity Spark、Roblox Build、Meta Horizon | 海外发行与全球长线分发 |
-| `traffic-viral` | 抖音兴趣卡、抖音小站、小红书小工具、Bilibili Toy | 测试题、社区梗、晒图强裂变涨粉 |
-| `monetize-ads` | TapTap Maker、TapTap Play、YouTube Playables | 广告流水分成优先 |
-| `story-narrative` | 网易星匣、抖音小站、Bilibili Toy | 互动小说、文字冒险、恋爱/人生模拟 |
+| `all` | 全部 17 个平台 | 一次打通全平台兼容检测、打包、CLI 直发与 Launchpad 汇总 |
+| `opengame-combo` | Bilibili Toy、TapTap Play、抖音小站、YouTube Playables、itch.io、CrazyGames（6 个） | 配合 OpenGame 造完/换皮游戏后，一键发往国内+出海 6 大高流量变现平台 |
+| `cli-auto` | 8 个 Tier A 平台（含 `itch-io`） | 仅跑有官方 CLI 或 Open Cloud API 的全自动直发平台 |
+| `cn-h5` | 抖音小站、Bilibili Toy、TapTap Maker、TapTap Play、小红书小工具、抖音兴趣卡、微信小游戏（7 个） | 单个 HTML5 / Canvas 2D / Three.js 游戏发国内多平台 |
+| `global` | Google Playground、YouTube Playables、Unity Spark、Roblox Build、Meta Horizon、itch.io、CrazyGames、Telegram Mini App（8 个） | 海外发行与全球长线分发 |
+| `indie-web` | itch.io、CrazyGames、YouTube Playables、Google Playground、Telegram Mini App（5 个） | 独立 H5 / Three.js Web 游戏全网出海 |
+| `traffic-viral` | 抖音兴趣卡、抖音小站、小红书小工具、Bilibili Toy（4 个） | 测试题、社区梗、晒图强裂变涨粉 |
+| `monetize-ads` | TapTap Maker、TapTap Play、YouTube Playables、CrazyGames（4 个） | 广告流水分成优先 |
+| `story-narrative` | 网易星匣、抖音小站、Bilibili Toy（3 个） | 互动小说、文字冒险、恋爱/人生模拟 |
