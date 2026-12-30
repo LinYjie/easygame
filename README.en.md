@@ -41,26 +41,36 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh
 
 ---
 
-## v2.2 Beginner-Friendly Visual Studio (Templates + QR/Key Login + Visual AI Setup + One-Click Publish)
+## 3-Step Visual Walkthrough (Auto-Opens `http://127.0.0.1:4173` After Install)
 
-Double-click **`start-studio.bat`** (Windows) / **`start-studio.command`** (macOS), or run one command to open `http://127.0.0.1:4173`:
+No terminal memorization needed—just click through the local Visual Studio (or double-click `start-studio.bat` / `start-studio.command` anytime):
 
-```bash
-node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
-```
+### Step 1: Pick a Free OpenGame Template (36 Curated + 400+ On Demand)
+Browse 36 curated templates instantly or click **Load All 400+ Templates**, pull a single game in one click, or switch to any existing local game folder.
 
-- **Curated + Full 400+ OpenGame Catalog**: Browse 36 curated hits instantly, dynamically load all 400+ templates from [nexu-io/opengame](https://github.com/nexu-io/opengame), or open any existing local game folder path.
-- **No-LLM Customization**: Edit title, summary, accent color, intro banner, and convert `cover.webp` → `cover.png` right in the browser with live gameplay preview and 1-click undo.
-- **Visual Platform Login & Key Vault**: QR/OAuth interactive login modals with auto-polling for Douyin / Bilibili Toy / TapTap (plus 1-click TapTap `devId` lookup), and visual Key/Token forms for Roblox / itch.io / Meta Horizon (stored strictly in local `~/.easygame/platform-credentials.json`, auto-migrating from legacy `~/.ai-minigame-publisher/`).
-- **Visual AI Setup with Live Connection Test (Optional)**: Pick from 7 ready presets (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama) and verify connectivity in one click—or leave AI off completely.
+![Step 1: Pick an OpenGame Template](./docs/assets/studio-1-templates.png)
 
----
+### Step 2: Rename, Convert Cover & Play Live (Works With Zero AI)
+Edit title, description, theme color, convert `cover.webp` → `cover.png` in one click, and test live in the right-hand preview iframe.
 
-## Visual Launchpad Preview (`launchpad.html`)
+![Step 2: Customize & Play Live Without Any LLM](./docs/assets/studio-2-customize.png)
 
-Every `pack` or `run` generates an offline visual dashboard with one-click copy buttons and direct portal links:
+### Step 3: Select Platforms (or Select All), Scan QR / Paste Key & Publish
+Scan QR / authorize CLI platforms (Douyin, Bilibili Toy, TapTap), paste API keys visually (Roblox, itch.io, Meta), or bundle clean ZIPs for web portals—then click **Pack & Upload Preview** or **Confirm & Submit Live**.
+
+![Step 3: Select Platforms, QR/Key Login & One-Click Publish](./docs/assets/studio-3-publish.png)
+
+### Optional: Visual AI Setup With 1-Click Connection Test
+Pick from 7 providers (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama), paste your key (stored strictly in local `~/.easygame/`), test connectivity, and modify games in one sentence—or keep AI off completely.
+
+![Optional: Visual AI Setup](./docs/assets/studio-4-ai-config.png)
+
+<details>
+<summary>View Offline Launchpad Preview (launchpad.html)</summary>
 
 ![AI Mini-Game Publisher Launchpad Preview](./docs/assets/launchpad-preview.png)
+
+</details>
 
 ---
 

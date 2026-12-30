@@ -211,9 +211,26 @@
   </section>
 
   <section class="section">
-    <h2 id="secPreview">离线一键发布台实拍预览（launchpad.html）</h2>
+    <h2 id="secPreview">工作台实拍：3 步选模板 → 扫码/填 Key → 一键发布（http://127.0.0.1:4173）</h2>
     <div class="box">
-      <img class="preview-img" src="./assets/launchpad-preview.png" alt="AI Mini-Game Publisher Launchpad Preview" loading="lazy" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+        <div>
+          <strong style="font-size:14px;">① 选 36 精选 / 400+ 免费模板</strong>
+          <img class="preview-img" src="./assets/studio-1-templates.png" alt="Step 1: OpenGame Templates" loading="lazy" />
+        </div>
+        <div>
+          <strong style="font-size:14px;">② 零 AI 改名字转封面 + 实时试玩</strong>
+          <img class="preview-img" src="./assets/studio-2-customize.png" alt="Step 2: Customize & Play" loading="lazy" />
+        </div>
+        <div>
+          <strong style="font-size:14px;">③ 扫码/填 Key 登录 + 全选一键发布</strong>
+          <img class="preview-img" src="./assets/studio-3-publish.png" alt="Step 3: Login & Publish" loading="lazy" />
+        </div>
+        <div>
+          <strong style="font-size:14px;">④ 可选：小白可视化 AI 配置与测通</strong>
+          <img class="preview-img" src="./assets/studio-4-ai-config.png" alt="Step 4: Visual AI Setup" loading="lazy" />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -369,7 +386,7 @@ function applyLang() {
   document.getElementById("secDrop").textContent = lang === "zh" ? "本地小游戏一键体检（纯浏览器计算，绝不上传文件）" : "Local Mini-Game Inspector (100% In-Browser, Zero Uploads)";
   document.getElementById("dropTitle").textContent = lang === "zh" ? "把你的小游戏文件夹拖到这里，或点击选择文件夹" : "Drop your mini-game folder here, or click to pick a folder";
   document.getElementById("dropSub").textContent = lang === "zh" ? "纯前端本地扫描工程类型、体积、外链风险与 SDK 接入情况，自动勾选兼容平台并生成发布口令" : "Scans project type, bundle size, external URLs, and SDK signals locally, then auto-selects compatible platforms below";
-  document.getElementById("secPreview").textContent = lang === "zh" ? "离线一键发布台实拍预览（launchpad.html）" : "Offline Launchpad Preview (launchpad.html)";
+  document.getElementById("secPreview").textContent = lang === "zh" ? "工作台实拍：3 步选模板 → 扫码/填 Key → 一键发布（http://127.0.0.1:4173）" : "Visual Studio Screenshots: Pick Template -> Login -> One-Click Publish";
   document.getElementById("secPick").textContent = lang === "zh" ? "交互式选择平台（自动生成 Agent 口令 & CLI 命令）" : "Interactive Platform Picker (Generates Agent Prompt & CLI Command)";
   document.getElementById("lblAgentPrompt").textContent = lang === "zh" ? "直接发给 AI Agent：" : "Send to your AI Agent:";
   document.getElementById("lblCliCmd").textContent = lang === "zh" ? "命令行直接执行（预览 / 打包）：" : "Run directly via CLI (preview / pack):";

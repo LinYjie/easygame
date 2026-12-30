@@ -39,29 +39,39 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh
 
 ---
 
-## v2.2 小白可视化工作台（选模板 + 扫码/填 Key 登录 + 可视化配 AI + 一键发布）
+## 看图 3 步上手（装完自动打开 `http://127.0.0.1:4173`，零代码点一点就上架）
 
-装好后直接双击仓库里的 **`start-studio.bat`**（Windows）/ **`start-studio.command`**（macOS），或运行下面一行命令（也可以直接对 AI Agent 说 **“打开 EasyGame 可视化工作台”**），浏览器会自动打开 `http://127.0.0.1:4173`：
+不用记任何命令，装完自动弹出浏览器工作台（也可双击仓库里的 `start-studio.bat` / `start-studio.command` 打开）：
 
-```bash
-node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
-```
+### 第 1 步：直接挑一个免费游戏模板（内置 36 个爆款，点一下还能拉取全部 400+ 个）
+看到喜欢的模板点 **「一键拉取并试玩」** 就自动下到本地；如果电脑里已经有做好的小游戏，也可以直接粘贴文件夹路径切换进去。
 
-- **① 选游戏（36 个精选秒开 + 动态拉取 400+ OpenGame 模板）**：也可直接粘贴你电脑里已有小游戏的文件夹路径一键导入。
-- **② 改名字与封面（零 AI 就能用）**：改标题、简介、配色、开局标语，浏览器内置 **一键将 `cover.webp` 无损转 `cover.png`** 与一键还原原版备份，右侧实时试玩。
-- **③ 可视化平台登录 & 填 Key（告别命令行环境变量）**：
-  - 抖音小站、抖音兴趣卡、B 站 Toy、TapTap：点平台卡片上的 **「📱 扫码/授权登录」** 弹窗直达官方扫码页，并自动检测登录变绿；TapTap 还支持 **一键读取开发者 ID**；
-  - Roblox、itch.io、Meta Horizon：点 **「🔑 填写 Key / Token」** 在表单中可视化保存（仅存本机 `~/.easygame/platform-credentials.json`，自动继承旧版 `~/.ai-minigame-publisher/` 凭证），附官网领 Key 直达入口；
-  - 勾选单个、套用预设或点击 **「☑ 一键全选 (17)」** 后，一键点蓝按钮上传预览，或点绿按钮二次确认正式提交上架。
-- **④ 可视化 AI 助手配置（完全可选）**：顶部独立 AI 配置页内置 DeepSeek、硅基流动、通义千问、火山豆包、OpenAI、OpenRouter、本地 Ollama 7 家卡片一键选，支持 **「🧪 一键测试连接」** 实时验证通不通。
+![第 1 步：直接选 OpenGame 免费模板](./docs/assets/studio-1-templates.png)
 
----
+### 第 2 步：改个名字、1 秒转封面，右侧直接试玩（不配 AI 也能用！）
+左边填游戏名字、一句话简介、选配色；如果模板带的是 `cover.webp`，点一下橙色按钮 **「一键把 cover.webp 转为 cover.png」** 就能兼容抖音/B 站/TapTap，改完右边马上试玩。
 
-## 可视化一键发布台预览（`launchpad.html`）
+![第 2 步：零大模型改名字、转封面并实时试玩](./docs/assets/studio-2-customize.png)
 
-每次执行打包或发布都会自动生成离线可用的 `launchpad.html`，支持一键复制标题/简介/ZIP 路径并直达各平台官方后台：
+### 第 3 步：勾选平台（可一键全选）、扫码或填 Key 登录、点一下就发布
+- **抖音小站 / 抖音兴趣卡 / B 站 Toy / TapTap**：点卡片上的 **「📱 扫码/授权登录」**，扫码亮绿灯就能一键直发；
+- **Roblox / itch.io / Meta**：点 **「🔑 填 Key / 密钥」** 可视化填进去就行，不用敲环境变量；
+- **小红书 / YouTube / CrazyGames / 微信小游戏等网页平台**：自动打好标准合规 ZIP，点 **「打开官方后台」** 直接上传；
+- 勾好想发的平台（或点 **「☑ 一键全选 (17)」**），先点蓝色 **「🚀 一键打包 + 上传预览」** 看效果，没问题再点绿色 **「✅ 确认并正式上架提交」**！
+
+![第 3 步：选平台、扫码/填 Key 登录、一键点击发布](./docs/assets/studio-3-publish.png)
+
+### 可选加分项：可视化配置 AI 助手（不配也能正常发，配了能一句话改游戏）
+想把英文模板一键汉化、换画风或调难度？点顶部 **「AI 助手配置」**，挑一家熟悉的模型（DeepSeek / 硅基流动 / 通义千问 / 豆包 / OpenAI / OpenRouter / 本地免费 Ollama），贴上 API Key 点 **「🧪 一键测试连接」** 绿灯通过就能用。所有 Key 只存在你电脑本地 `~/.easygame/`，绝不上传。
+
+![可选：小白可视化 AI 助手配置与一键测通](./docs/assets/studio-4-ai-config.png)
+
+<details>
+<summary>点击查看离线一键发布台（launchpad.html）预览图</summary>
 
 ![AI 小游戏多平台一键发布台预览](./docs/assets/launchpad-preview.png)
+
+</details>
 
 ---
 

@@ -1470,6 +1470,10 @@ document.getElementById("copySharePromptBtn").onclick = copyShareInstallPrompt;
     if (STATE.projects.length > 0) {
       await selectProject(STATE.projects[0].name, false);
     }
+    const initTab = new URLSearchParams(window.location.search).get("tab");
+    if (["templates","customize","publish","ai"].includes(initTab)) {
+      switchTab(initTab);
+    }
   } catch (err) {
     toast("初始化工作台失败：" + err.message, true);
   }
