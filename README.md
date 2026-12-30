@@ -173,6 +173,22 @@ node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bi
   - 打包器默认自动排除 `.env*`、`.git`、`node_modules`、`publish.config.json` 等敏感或临时文件，防止密钥被打进游戏包。
 - **免责声明**：本工具仅编排各平台官方 CLI、公开 Open API 与本地标准打包，不绕过任何平台登录或审核机制；各平台名称与商标归对应厂商所有，上线规则与分成政策请以各平台官方最新公告为准。
 
+## 技术栈与开源致谢
+
+本项目坚持 **零第三方 npm 运行时依赖**，仅组合成熟开源项目、Web 原生标准与各平台官方工具链：
+
+| 类别 | 项目 / 技术 | 开源协议 / 来源 | 在本项目中的作用 |
+| :--- | :--- | :--- | :--- |
+| **开源游戏模板生态** | **[nexu-io/opengame](https://github.com/nexu-io/opengame)** | Apache-2.0 | 提供 400+ 开源 H5 / 3D 小游戏模板生态；本工作台内置 36 个精选索引，按需拉取单个模板并自动识别 `DESIGN.md` / `game.json` / `cover.webp` |
+| **核心运行时与测试** | **[Node.js 18+](https://nodejs.org/)**（内置 `http`/`https`/`zlib`/`crypto`/`node:test`） | MIT | 零第三方 npm 依赖实现多平台编排器、标准 PKZIP 打包器、SHA-256 校验、本地可视化工作台服务端与自动化测试 |
+| **前端与图片转换** | **原生 HTML5 / CSS3 / Vanilla JS / Canvas API** | W3C 标准 | 离线可用的可视化工作台（`studio-ui.html`）、发布台（`launchpad.html`）与在线体检页；利用浏览器 `<canvas>` 零依赖将 `cover.webp` 无损转为 `cover.png` |
+| **按需模板拉取** | **[Git](https://git-scm.com/)（`sparse-checkout`）+ GitHub REST API** | GPL-2.0 / GitHub API | 仅稀疏拉取选中的单个 OpenGame 模板目录（无需克隆整个 ~1.9 GB 仓库），无 Git 时自动回退 API 下载 |
+| **可选 AI 接口生态** | **OpenAI Chat Completions 兼容协议 / [Ollama](https://github.com/ollama/ollama)** | 开放协议 / MIT | 可选对接 DeepSeek、硅基流动、通义千问、火山豆包、OpenAI、OpenRouter、本地免费 Ollama 及任意自定义中转接口 |
+| **官方平台工具链** | **[itch.io butler](https://github.com/itchio/butler)**、**`@taptap/cli`**、**`toy`**、**`douyin-interact-bridge-cli`**、**`@open-dy/interest-card-cli`**、**Roblox Open Cloud API**、**`ovr-platform-util`** | MIT / 各平台官方发布 | 按需由用户从官方源安装调用，不内嵌任何第三方闭源二进制文件 |
+| **CI / 在线站 / 图表** | **GitHub Actions**、**GitHub Pages**、**[Star History](https://github.com/star-history/star-history)** | GitHub / MIT | Ubuntu + Windows 双系统 CI、自动打 Release ZIP、静态交互站与 Star 趋势图 |
+
+> 特别感谢 **[OpenGame (`nexu-io/opengame`)](https://github.com/nexu-io/opengame)** 社区贡献的丰富开源小游戏模板（遵循 Apache-2.0 协议）；用户基于模板二次创作与上架时，请遵守对应模板协议及各发行平台规范。
+
 ## 社区交流（LINUX DO）
 
 欢迎来自 **[LINUX DO](https://linux.do/t/topic/3433653)** 社区的佬友们体验、反馈与共建：
