@@ -65,9 +65,29 @@ for BASE in "${TARGETS[@]}"; do
   echo "[OK] Installed '$SKILL_NAME' -> $DEST"
 done
 
+MAIN_SCRIPT="$HOME/.agents/skills/$SKILL_NAME/scripts/publish.mjs"
+DEFAULT_WS="$HOME/easygame-workspace"
+
 echo ""
-echo "Done! EasyGame (formerly ai-minigame-publisher) is ready. Two easy ways to start:"
-echo "  1) Visual Studio UI (recommended for beginners):"
-echo "     node \"$HOME/.agents/skills/$SKILL_NAME/scripts/publish.mjs\" studio"
-echo "  2) Or open your AI Agent and say:"
-echo '     "打开 EasyGame 可视化工作台" / "一键发布我的小游戏"'
+echo "Done! EasyGame (formerly ai-minigame-publisher) is installed."
+echo "  Workspace : $DEFAULT_WS"
+echo "  Manual run: node \"$MAIN_SCRIPT\" studio --workspace \"$DEFAULT_WS\""
+
+if [ "${NO_OPEN_STUDIO:-0}" != "1" ] && [ "${CI:-false}" != "true" ]; then
+  if command -v node >/dev/null 2>&1; then
+    if curl -fsS --max-time 2 http://127.0.0.1:4173/api/state >/dev/null 2>&1; then
+      echo "[OK] EasyGame Studio is already running -> http://127.0.0.1:4173"
+      if command -v open >/dev/null 2>&1; then open "http://127.0.0.1:4173" >/dev/null 2>&1 || true
+      elif command -v xdg-open >/dev/null 2>&1; then xdg-open "http://127.0.0.1:4173" >/dev/null 2>&1 || true
+      fi
+    else
+      mkdir -p "$DEFAULT_WS"
+      echo "[OK] Launching EasyGame Visual Studio in background (set NO_OPEN_STUDIO=1 to skip)..."
+      nohup node "$MAIN_SCRIPT" studio --workspace "$DEFAULT_WS" >/tmp/easygame-studio.log 2>&1 &
+      disown >/dev/null 2>&1 || true
+      echo "  Studio URL: http://127.0.0.1:4173  (log: /tmp/easygame-studio.log)"
+    fi
+  else
+    echo "[TIP] Node.js 18+ not found. Install from https://nodejs.org/ then run start-studio.command."
+  fi
+fi

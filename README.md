@@ -18,7 +18,7 @@
 不想开终端？把下面这句话**直接复制发给你的 AI Agent**（Antigravity、Claude Code、Codex、Cursor 等），它会自动识别你的系统并装好：
 
 ```text
-帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame 里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后帮我打开可视化工作台或检查哪些游戏平台已就绪。
+帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame 里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 EasyGame 可视化工作台（start-studio / http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。
 ```
 
 ### 或者在终端一行命令安装
@@ -35,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh
 
 > 也可以先 `git clone https://github.com/paipiange2/easygame.git`，再直接运行仓库根目录的 `install.ps1` / `install.sh` 离线安装。
 > 如果国内直连 GitHub 较慢，可先设置加速镜像前缀（例如 PowerShell：`$env:GITHUB_PROXY="https://ghfast.top/"`；macOS/Linux：`GITHUB_PROXY=https://ghfast.top/`），下载失败时也会自动回退 `git clone`。
-> 脚本会自动安装到 `~/.agents/skills/easygame`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/easygame`），若检测到旧版 `ai-minigame-publisher` 会自动清理迁移。
+> 脚本会自动安装到 `~/.agents/skills/easygame`（若本机装有 Claude Code，也会同步安装到 `~/.claude/skills/easygame`），若检测到旧版 `ai-minigame-publisher` 会自动清理迁移，并**默认自动在后台启动并打开 EasyGame 可视化工作台（`http://127.0.0.1:4173`）**；若不想自动弹出，可先设置 `NO_OPEN_STUDIO=1`。
 
 ---
 

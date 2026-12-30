@@ -23,8 +23,16 @@ for BASE in "${TARGETS[@]}"; do
 done
 
 MAIN_SCRIPT="$HOME/.agents/skills/$SKILL_NAME/scripts/publish.mjs"
+DEFAULT_WS="$HOME/easygame-workspace"
 echo ""
 echo "Next steps:"
-echo "  1) Inspect local environment : node \"$MAIN_SCRIPT\" doctor"
-echo "  2) Auto-install missing CLIs : node \"$MAIN_SCRIPT\" setup --preset cli-auto --yes"
-echo "  3) Ask your AI agent         : 一键发布我的小游戏"
+echo "  1) Visual Studio UI          : node \"$MAIN_SCRIPT\" studio --workspace \"$DEFAULT_WS\""
+echo "  2) Inspect local environment : node \"$MAIN_SCRIPT\" doctor"
+echo "  3) Auto-install missing CLIs : node \"$MAIN_SCRIPT\" setup --preset cli-auto --yes"
+
+if [ "${NO_OPEN_STUDIO:-0}" != "1" ] && [ "${CI:-false}" != "true" ] && command -v node >/dev/null 2>&1; then
+  mkdir -p "$DEFAULT_WS"
+  echo "[OK] Launching EasyGame Visual Studio..."
+  nohup node "$MAIN_SCRIPT" studio --workspace "$DEFAULT_WS" >/tmp/easygame-studio.log 2>&1 &
+  disown >/dev/null 2>&1 || true
+fi

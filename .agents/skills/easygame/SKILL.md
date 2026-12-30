@@ -25,6 +25,8 @@ author: "paipiange2"
 - **Tier B（自动体检打包标准 ZIP + 浏览器辅助 / 一键发布台，6 个）**：小红书小工具、YouTube Playables Builder、Google Playground、CrazyGames、微信小游戏、Telegram Mini App。
 - **Tier C（云端工作台交接包 + 浏览器辅助 / 一键发布台，3 个）**：腾讯游点灵、网易星匣、Unity Spark。
 
+**默认小白快捷入口**：当用户刚安装完本技能、说“打开 EasyGame / 打开工作台 / 开始用”或未指定具体命令行参数时，优先在后台启动本地可视化工作台（`node <skill-dir>/scripts/publish.mjs studio`）并把 `http://127.0.0.1:4173` 发给用户，让用户直接点选模板、扫码/填 Key 登录、可视化配 AI 并一键发布。
+
 **边界原则**：绝不绕过任何平台登录/验证码，绝不伪造未公开私有接口或抓取 Cookie；所有远端提审/上线动作必须经过一次明确的用户确认。
 
 ---

@@ -20,7 +20,7 @@ It automatically detects your project type, installs missing official platform C
 Copy and paste this sentence directly to your AI Agent (Antigravity, Claude Code, Codex, Cursor, etc.):
 
 ```text
-Install the easygame skill from https://github.com/paipiange2/easygame by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch the visual studio or run doctor to show which game platforms are ready.
+Install the easygame skill from https://github.com/paipiange2/easygame by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch and open the EasyGame Visual Studio (http://127.0.0.1:4173) in the background so I can immediately pick a template, sign in, and publish.
 ```
 
 ### Or Install via Terminal
@@ -37,7 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh
 
 > You can also `git clone https://github.com/paipiange2/easygame.git` and run `install.ps1` / `install.sh` offline.
 > If GitHub download is slow in your region, set `GITHUB_PROXY` (or let the script auto-fallback to `git clone`).
-> Installs into `~/.agents/skills/easygame` (and mirrors into `~/.claude/skills/easygame` when `~/.claude` exists), automatically cleaning up any legacy `ai-minigame-publisher` skill folder.
+> Installs into `~/.agents/skills/easygame` (and mirrors into `~/.claude/skills/easygame` when `~/.claude` exists), automatically cleaning up any legacy `ai-minigame-publisher` skill folder, and **automatically launches EasyGame Visual Studio (`http://127.0.0.1:4173`) in the background** (set `NO_OPEN_STUDIO=1` to skip auto-open).
 
 ---
 

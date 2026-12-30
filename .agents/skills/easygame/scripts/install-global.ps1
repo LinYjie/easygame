@@ -28,8 +28,19 @@ foreach ($Base in $Targets) {
 }
 
 $MainScript = Join-Path (Join-Path $Targets[0] $SkillName) 'scripts\publish.mjs'
+$DefaultWs = Join-Path $env:USERPROFILE 'easygame-workspace'
 Write-Host ""
 Write-Host "Next steps:"
-Write-Host "  1) Visual Studio UI          : node `"$MainScript`" studio"
+Write-Host "  1) Visual Studio UI          : node `"$MainScript`" studio --workspace `"$DefaultWs`""
 Write-Host "  2) Inspect local environment : node `"$MainScript`" doctor"
 Write-Host "  3) Auto-install missing CLIs : node `"$MainScript`" setup --preset cli-auto --yes"
+
+$SkipLaunch = ($env:NO_OPEN_STUDIO -eq '1') -or ($env:CI -eq 'true')
+if (-not $SkipLaunch) {
+    $NodeBin = Get-Command node -ErrorAction SilentlyContinue
+    if ($NodeBin) {
+        New-Item -ItemType Directory -Force -Path $DefaultWs | Out-Null
+        Write-Host "[OK] Launching EasyGame Visual Studio..."
+        Start-Process -FilePath $NodeBin.Source -ArgumentList @($MainScript, 'studio', '--workspace', $DefaultWs)
+    }
+}

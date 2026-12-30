@@ -77,12 +77,36 @@ try {
         Write-Host "[OK] Installed '$SkillName' -> $Dest"
     }
 
+    $MainScript = Join-Path (Join-Path $Targets[0] $SkillName) 'scripts\publish.mjs'
+    $DefaultWs = Join-Path $env:USERPROFILE 'easygame-workspace'
+
     Write-Host ""
-    Write-Host "Done! EasyGame (formerly ai-minigame-publisher) is ready. Two easy ways to start:"
-    Write-Host "  1) Visual Studio UI (recommended for beginners):"
-    Write-Host "     node `"$env:USERPROFILE\.agents\skills\$SkillName\scripts\publish.mjs`" studio"
-    Write-Host "  2) Or open your AI Agent and say:"
-    Write-Host '     "Open EasyGame visual studio" / "Publish my mini-game"'
+    Write-Host "Done! EasyGame (formerly ai-minigame-publisher) is installed."
+    Write-Host "  Workspace : $DefaultWs"
+    Write-Host "  Manual run: node `"$MainScript`" studio --workspace `"$DefaultWs`""
+
+    $SkipLaunch = ($env:NO_OPEN_STUDIO -eq '1') -or ($env:CI -eq 'true')
+    if (-not $SkipLaunch) {
+        $NodeBin = Get-Command node -ErrorAction SilentlyContinue
+        if ($NodeBin) {
+            $AlreadyUp = $false
+            try {
+                $Ping = Invoke-WebRequest -Uri 'http://127.0.0.1:4173/api/state' -UseBasicParsing -TimeoutSec 2
+                if ($Ping.StatusCode -eq 200) { $AlreadyUp = $true }
+            } catch {}
+
+            if ($AlreadyUp) {
+                Write-Host "[OK] EasyGame Studio is already running -> opening http://127.0.0.1:4173 ..."
+                Start-Process 'http://127.0.0.1:4173'
+            } else {
+                New-Item -ItemType Directory -Force -Path $DefaultWs | Out-Null
+                Write-Host "[OK] Launching EasyGame Visual Studio in background (set `$env:NO_OPEN_STUDIO='1' to skip)..."
+                Start-Process -FilePath $NodeBin.Source -ArgumentList @($MainScript, 'studio', '--workspace', $DefaultWs)
+            }
+        } else {
+            Write-Host "[TIP] Node.js 18+ not found. Install Node.js from https://nodejs.org/ then double-click start-studio.bat."
+        }
+    }
 } finally {
     if ($TempDir -and (Test-Path $TempDir)) {
         Remove-Item -Recurse -Force $TempDir
