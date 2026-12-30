@@ -1,4 +1,4 @@
-# EasyGame — AI Mini-Game Multi-Platform Studio & Publisher (formerly `ai-minigame-publisher`)
+# 拍片哥EasyGame — AI Mini-Game Multi-Platform Studio & Publisher (formerly `ai-minigame-publisher`)
 
 [简体中文](./README.md) | **English** | [Live Online Site](https://paipiange2.github.io/easygame/) | [Changelog](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
 

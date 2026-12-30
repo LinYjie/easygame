@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>EasyGame — AI 小游戏多平台一键发布与可视化工作台（原 ai-minigame-publisher）</title>
+<title>拍片哥EasyGame — AI 小游戏多平台一键发布与可视化工作台（原 ai-minigame-publisher）</title>
 <meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 17 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox、itch.io、CrazyGames、微信小游戏、Telegram Mini App 等），原生兼容 OpenGame 工程。" />
 <style>
   :root {
@@ -131,7 +131,7 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span><span>EasyGame</span><span style="font-size:12px;color:var(--muted);font-weight:500;">(原 ai-minigame-publisher)</span></div>
+    <div class="brand"><span class="dot"></span><span>拍片哥EasyGame</span><span style="font-size:12px;color:var(--muted);font-weight:500;">(原 ai-minigame-publisher)</span></div>
     <div class="nav">
       <a class="pill-link linuxdo" href="https://linux.do/t/topic/3433653" target="_blank" rel="noopener">Linux.do 社区</a>
       <a class="pill-link" href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">GitHub</a>
@@ -146,7 +146,7 @@
   </div>
 
   <section class="hero">
-    <span class="hero-tag" id="heroTag">EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
+    <span class="hero-tag" id="heroTag">拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
     <h1 id="heroTitle">小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台</h1>
     <p class="lead" id="heroLead">
       双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。
@@ -276,7 +276,7 @@ const PRESETS = [
 
 const INSTALL_SNIPPETS = {
   zh: {
-    agent: "帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame （在线主页：https://paipiange2.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。",
+    agent: "帮我安装 拍片哥EasyGame（GitHub 仓库：https://github.com/paipiange2/easygame ，在线主页：https://paipiange2.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 拍片哥EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。",
     win: "irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex",
     unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash"
   },
@@ -370,8 +370,8 @@ function applyLang() {
     ? "📢 <strong>更名公告：</strong>本项目已自 v2.2.0 起由 <code>ai-minigame-publisher</code> 正式更名为 <strong><code>easygame</code>（当前最新版本）</strong>；历史版本记录均完整保留，老用户重新安装会自动迁移旧目录与本地 Key。"
     : "📢 <strong>Renamed to <code>easygame</code> (Latest):</strong> Formerly <code>ai-minigame-publisher</code> (v1.0–v2.1). All history is preserved and re-installing automatically migrates legacy skill folders & local credentials.";
   document.getElementById("heroTag").textContent = lang === "zh"
-    ? "EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
-    : "EasyGame v2.2 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
+    ? "拍片哥EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
+    : "拍片哥EasyGame v2.2 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
   document.getElementById("heroTitle").textContent = lang === "zh"
     ? "小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台"
     : "Beginner-Friendly Visual Studio: 400+ Templates, Visual Login & 1-Click Publish";

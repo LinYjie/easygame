@@ -1326,7 +1326,7 @@ export async function startStudioServer({ port = 4173, workspaceDir = process.cw
 
   const migrated = migrateLegacyUserData();
   const url = `http://127.0.0.1:${chosenPort}`;
-  console.log(`\n🚀 EasyGame AI 小游戏可视化发布工作台 v2.2 已启动：${url}`);
+  console.log(`\n🚀 拍片哥EasyGame — AI 小游戏可视化发布工作台 v2.2 已启动：${url}`);
   console.log(`📁 当前工作区：${path.resolve(workspaceDir)}`);
   if (migrated.length > 0) {
     console.log(`♻️ 已自动继承旧版 ~/.ai-minigame-publisher/ 配置：${migrated.join(", ")} -> ~/.easygame/`);
