@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
-const PUBLISH_MJS = path.join(REPO_ROOT, ".agents", "skills", "ai-minigame-publisher", "scripts", "publish.mjs");
+const PUBLISH_MJS = path.join(REPO_ROOT, ".agents", "skills", "easygame", "scripts", "publish.mjs");
 
 function runCli(args, { env = {} } = {}) {
   const res = spawnSync(process.execPath, [PUBLISH_MJS, ...args], {
@@ -226,7 +226,7 @@ test("OpenGame project auto-detection extracts title/summary, flags cover.webp, 
 });
 
 test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restore, masked LLM config, and publish pack", async () => {
-  const { createStudioServer } = await import("../.agents/skills/ai-minigame-publisher/scripts/studio.mjs");
+  const { createStudioServer, migrateLegacyUserData } = await import("../.agents/skills/easygame/scripts/studio.mjs");
   const tmpWs = makeTempDir("amp-studio-ws-");
   const tmpCfgDir = makeTempDir("amp-studio-cfg-");
   const settingsPath = path.join(tmpCfgDir, "studio-settings.json");
@@ -402,6 +402,20 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
       body: JSON.stringify({ projectName: "../escape", title: "Hack" })
     });
     assert.equal(badRes.status, 400);
+
+    // 13. Legacy ~/.ai-minigame-publisher -> ~/.easygame auto-migration
+    const legDir = makeTempDir("amp-legacy-data-");
+    const newDir = makeTempDir("amp-new-data-");
+    try {
+      fs.writeFileSync(path.join(legDir, "studio-settings.json"), JSON.stringify({ enabled: true, model: "deepseek-chat" }), "utf8");
+      fs.writeFileSync(path.join(legDir, "platform-credentials.json"), JSON.stringify({ taptapDevId: "7788" }), "utf8");
+      const migrated = migrateLegacyUserData(newDir, legDir);
+      assert.equal(migrated.length, 2);
+      assert.equal(JSON.parse(fs.readFileSync(path.join(newDir, "platform-credentials.json"), "utf8")).taptapDevId, "7788");
+    } finally {
+      fs.rmSync(legDir, { recursive: true, force: true });
+      fs.rmSync(newDir, { recursive: true, force: true });
+    }
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpWs, { recursive: true, force: true });

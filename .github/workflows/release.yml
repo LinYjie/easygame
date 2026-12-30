@@ -20,10 +20,11 @@ jobs:
 
       - name: Verify & build skill package
         run: |
-          node --check .agents/skills/ai-minigame-publisher/scripts/publish.mjs
-          node --check .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
-          node .agents/skills/ai-minigame-publisher/scripts/package-skill.mjs
-          sha256sum dist/ai-minigame-publisher-skill.zip > dist/SHA256SUMS.txt
+          node --check .agents/skills/easygame/scripts/publish.mjs
+          node --check .agents/skills/easygame/scripts/studio.mjs
+          node --check .agents/skills/easygame/scripts/package-skill.mjs
+          node .agents/skills/easygame/scripts/package-skill.mjs
+          sha256sum dist/easygame-skill.zip > dist/SHA256SUMS.txt
           cat dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -32,7 +33,7 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/ai-minigame-publisher-skill.zip dist/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" dist/easygame-skill.zip dist/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" dist/ai-minigame-publisher-skill.zip dist/SHA256SUMS.txt --generate-notes --title "$TAG"
+            gh release create "$TAG" dist/easygame-skill.zip dist/SHA256SUMS.txt --generate-notes --title "$TAG"
           fi

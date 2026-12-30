@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SKILL_NAME="ai-minigame-publisher"
-REPO="${REPO:-paipiange2/ai-minigame-publisher}"
+SKILL_NAME="easygame"
+LEGACY_SKILL_NAME="ai-minigame-publisher"
+REPO="${REPO:-paipiange2/easygame}"
 BRANCH="${BRANCH:-main}"
 PROXY="${GITHUB_PROXY:-}"
 if [ -n "$PROXY" ]; then
@@ -53,6 +54,11 @@ fi
 
 for BASE in "${TARGETS[@]}"; do
   mkdir -p "$BASE"
+  LEGACY_DEST="$BASE/$LEGACY_SKILL_NAME"
+  if [ -d "$LEGACY_DEST" ]; then
+    rm -rf "$LEGACY_DEST"
+    echo "[Migrated] Removed legacy '$LEGACY_SKILL_NAME' -> upgraded to '$SKILL_NAME'"
+  fi
   DEST="$BASE/$SKILL_NAME"
   rm -rf "$DEST"
   cp -R "$SOURCE_DIR" "$DEST"
@@ -60,8 +66,8 @@ for BASE in "${TARGETS[@]}"; do
 done
 
 echo ""
-echo "Done! Two easy ways to start:"
+echo "Done! EasyGame (formerly ai-minigame-publisher) is ready. Two easy ways to start:"
 echo "  1) Visual Studio UI (recommended for beginners):"
 echo "     node \"$HOME/.agents/skills/$SKILL_NAME/scripts/publish.mjs\" studio"
 echo "  2) Or open your AI Agent and say:"
-echo '     "打开小游戏可视化工作台" / "一键发布我的小游戏"'
+echo '     "打开 EasyGame 可视化工作台" / "一键发布我的小游戏"'

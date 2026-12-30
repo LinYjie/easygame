@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local Visual Studio Server for ai-minigame-publisher (v2.1.0)
+ * Local Visual Studio Server for easygame (formerly ai-minigame-publisher, v2.2.0)
  * - Zero external npm dependencies (Node 18+ built-ins only)
  * - Beginner-friendly visual platform auth (QR/OAuth interactive login + local Key/Token vault)
  * - Beginner-friendly visual AI configuration with live connection test (optional; zero-LLM works out of the box)
@@ -24,7 +24,8 @@ const FEATURED_PATH = path.join(SKILL_ROOT, "resources", "opengame-featured.json
 const PLATFORMS_PATH = path.join(SKILL_ROOT, "resources", "platforms.json");
 const STUDIO_UI_PATH = path.join(SKILL_ROOT, "resources", "studio-ui.html");
 
-const USER_DATA_DIR = path.join(os.homedir(), ".ai-minigame-publisher");
+const USER_DATA_DIR = path.join(os.homedir(), ".easygame");
+const LEGACY_USER_DATA_DIR = path.join(os.homedir(), ".ai-minigame-publisher");
 const SETTINGS_PATH = path.join(USER_DATA_DIR, "studio-settings.json");
 const CREDENTIALS_PATH = path.join(USER_DATA_DIR, "platform-credentials.json");
 const CATALOG_CACHE_PATH = path.join(USER_DATA_DIR, "opengame-catalog-cache.json");
@@ -59,8 +60,28 @@ const MIME_TYPES = {
   ".md": "text/markdown; charset=utf-8"
 };
 
+export function migrateLegacyUserData(targetDir = USER_DATA_DIR, legacyDir = LEGACY_USER_DATA_DIR) {
+  fs.mkdirSync(targetDir, { recursive: true });
+  if (!legacyDir || path.resolve(targetDir) === path.resolve(legacyDir) || !fs.existsSync(legacyDir)) {
+    return [];
+  }
+  const migrated = [];
+  for (const name of ["studio-settings.json", "platform-credentials.json", "opengame-catalog-cache.json"]) {
+    const src = path.join(legacyDir, name);
+    const dst = path.join(targetDir, name);
+    if (fs.existsSync(src) && !fs.existsSync(dst)) {
+      try {
+        fs.copyFileSync(src, dst);
+        try { fs.chmodSync(dst, 0o600); } catch { /* Windows chmod noop */ }
+        migrated.push(name);
+      } catch { /* ignore copy errors */ }
+    }
+  }
+  return migrated;
+}
+
 function ensureUserDataDir() {
-  fs.mkdirSync(USER_DATA_DIR, { recursive: true });
+  migrateLegacyUserData(USER_DATA_DIR, LEGACY_USER_DATA_DIR);
 }
 
 function readJsonClean(filePath, fallback = null) {
@@ -104,6 +125,7 @@ function maskSecret(val) {
 // ============================================================================
 
 export function loadLlmSettings(settingsPath = SETTINGS_PATH) {
+  if (settingsPath === SETTINGS_PATH) ensureUserDataDir();
   const saved = readJsonClean(settingsPath, {}) || {};
   return {
     enabled: Boolean(saved.enabled),
@@ -143,6 +165,7 @@ export function saveLlmSettings(patch, settingsPath = SETTINGS_PATH) {
 }
 
 export function loadPlatformCredentials(credPath = CREDENTIALS_PATH) {
+  if (credPath === CREDENTIALS_PATH) ensureUserDataDir();
   const saved = readJsonClean(credPath, {}) || {};
   return {
     robloxApiKey: String(saved.robloxApiKey || "").trim(),
@@ -224,7 +247,7 @@ function httpRequest(urlStr, { method = "GET", headers = {}, body = null, timeou
         path: u.pathname + u.search,
         method,
         headers: {
-          "User-Agent": "ai-minigame-publisher-studio/2.1",
+          "User-Agent": "easygame-studio/2.2",
           ...headers
         },
         timeout: timeoutMs
@@ -1099,7 +1122,9 @@ export function createStudioServer({
         const cached = readJsonClean(CATALOG_CACHE_PATH, null);
         return sendJson(res, 200, {
           ok: true,
-          version: "2.1.0",
+          version: "2.2.0",
+          skillName: "easygame",
+          legacySkillName: "ai-minigame-publisher",
           workspaceDir: absWorkspace,
           featured,
           catalogCacheCount: cached?.count || 0,
@@ -1299,10 +1324,14 @@ export async function startStudioServer({ port = 4173, workspaceDir = process.cw
     tryListen();
   });
 
+  const migrated = migrateLegacyUserData();
   const url = `http://127.0.0.1:${chosenPort}`;
-  console.log(`\n🚀 AI 小游戏可视化发布工作台 v2.1 已启动：${url}`);
+  console.log(`\n🚀 EasyGame AI 小游戏可视化发布工作台 v2.2 已启动：${url}`);
   console.log(`📁 当前工作区：${path.resolve(workspaceDir)}`);
-  console.log(`🔐 账号登录/Key 与 AI 配置均保存在本机 ~/.ai-minigame-publisher/，不会上传或写入项目仓库。`);
+  if (migrated.length > 0) {
+    console.log(`♻️ 已自动继承旧版 ~/.ai-minigame-publisher/ 配置：${migrated.join(", ")} -> ~/.easygame/`);
+  }
+  console.log(`🔐 账号登录/Key 与 AI 配置均保存在本机 ~/.easygame/，不会上传或写入项目仓库。`);
   console.log(`按 Ctrl+C 停止工作台。\n`);
 
   if (openBrowser) {

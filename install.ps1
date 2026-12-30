@@ -1,7 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
-$SkillName = 'ai-minigame-publisher'
-$Repo = if ($env:REPO) { $env:REPO } else { 'paipiange2/ai-minigame-publisher' }
+$SkillName = 'easygame'
+$LegacySkillName = 'ai-minigame-publisher'
+$Repo = if ($env:REPO) { $env:REPO } else { 'paipiange2/easygame' }
 $Branch = if ($env:BRANCH) { $env:BRANCH } else { 'main' }
 $Proxy = if ($env:GITHUB_PROXY) { $env:GITHUB_PROXY.TrimEnd('/') + '/' } else { '' }
 
@@ -63,6 +64,11 @@ try {
 
     foreach ($Base in $Targets) {
         New-Item -ItemType Directory -Force -Path $Base | Out-Null
+        $LegacyDest = Join-Path $Base $LegacySkillName
+        if (Test-Path $LegacyDest) {
+            Remove-Item -Recurse -Force $LegacyDest
+            Write-Host "[Migrated] Removed legacy '$LegacySkillName' -> upgraded to '$SkillName'"
+        }
         $Dest = Join-Path $Base $SkillName
         if (Test-Path $Dest) {
             Remove-Item -Recurse -Force $Dest
@@ -72,11 +78,11 @@ try {
     }
 
     Write-Host ""
-    Write-Host "Done! Two easy ways to start:"
+    Write-Host "Done! EasyGame (formerly ai-minigame-publisher) is ready. Two easy ways to start:"
     Write-Host "  1) Visual Studio UI (recommended for beginners):"
     Write-Host "     node `"$env:USERPROFILE\.agents\skills\$SkillName\scripts\publish.mjs`" studio"
     Write-Host "  2) Or open your AI Agent and say:"
-    Write-Host '     "Open AI mini-game visual studio" / "Publish my mini-game"'
+    Write-Host '     "Open EasyGame visual studio" / "Publish my mini-game"'
 } finally {
     if ($TempDir -and (Test-Path $TempDir)) {
         Remove-Item -Recurse -Force $TempDir

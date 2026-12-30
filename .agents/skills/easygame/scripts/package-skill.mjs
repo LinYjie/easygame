@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Package ai-minigame-publisher into a clean, shareable skill archive (.zip)
+ * Package easygame (formerly ai-minigame-publisher) into a clean, shareable skill archive (.zip)
  * so anyone can extract and run install-global.ps1 / install-global.sh.
  */
 
@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SKILL_ROOT = path.resolve(__dirname, "..");
 const WORKSPACE_ROOT = path.resolve(SKILL_ROOT, "..", "..", "..");
-const OUT_ZIP = path.join(WORKSPACE_ROOT, "dist", "ai-minigame-publisher-skill.zip");
+const OUT_ZIP = path.join(WORKSPACE_ROOT, "dist", "easygame-skill.zip");
 
-const info = createZipFromDir(SKILL_ROOT, OUT_ZIP, { prefixDir: "ai-minigame-publisher" });
+const info = createZipFromDir(SKILL_ROOT, OUT_ZIP, { prefixDir: "easygame" });
 console.log(JSON.stringify({ ok: true, ...info }, null, 2));

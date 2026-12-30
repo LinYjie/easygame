@@ -7,10 +7,11 @@ if errorlevel 1 (
   exit /b 1
 )
 set "SCRIPT_DIR=%~dp0"
-set "PUB=%SCRIPT_DIR%.agents\skills\ai-minigame-publisher\scripts\publish.mjs"
+set "PUB=%SCRIPT_DIR%.agents\skills\easygame\scripts\publish.mjs"
+if not exist "%PUB%" set "PUB=%USERPROFILE%\.agents\skills\easygame\scripts\publish.mjs"
 if not exist "%PUB%" set "PUB=%USERPROFILE%\.agents\skills\ai-minigame-publisher\scripts\publish.mjs"
 if not exist "%PUB%" (
-  echo [ERROR] Could not find ai-minigame-publisher. Please run install.ps1 first.
+  echo [ERROR] Could not find easygame skill. Please run install.ps1 first.
   pause
   exit /b 1
 )

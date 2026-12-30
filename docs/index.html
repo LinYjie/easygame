@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI 小游戏多平台一键发布 Skill — ai-minigame-publisher</title>
+<title>EasyGame — AI 小游戏多平台一键发布与可视化工作台（原 ai-minigame-publisher）</title>
 <meta name="description" content="开箱即用的 AI Agent Skill：一键发布或按需选择发布 AI 小游戏到 17 个国内外主流平台（抖音小站、抖音兴趣卡、Bilibili Toy、TapTap、小红书、YouTube Playables、Roblox、itch.io、CrazyGames、微信小游戏、Telegram Mini App 等），原生兼容 OpenGame 工程。" />
 <style>
   :root {
@@ -131,18 +131,22 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span><span>ai-minigame-publisher</span></div>
+    <div class="brand"><span class="dot"></span><span>EasyGame</span><span style="font-size:12px;color:var(--muted);font-weight:500;">(原 ai-minigame-publisher)</span></div>
     <div class="nav">
       <a class="pill-link linuxdo" href="https://linux.do/t/topic/3433653" target="_blank" rel="noopener">Linux.do 社区</a>
-      <a class="pill-link" href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">GitHub</a>
-      <a class="pill-link" href="https://github.com/paipiange2/ai-minigame-publisher/releases/latest" target="_blank" rel="noopener">Release ZIP</a>
+      <a class="pill-link" href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill-link" href="https://github.com/paipiange2/easygame/releases/latest" target="_blank" rel="noopener">Release ZIP</a>
       <a class="pill-link" href="./demo/" target="_blank" rel="noopener" id="navDemo">在线试玩 Demo</a>
       <button class="pill-link" id="langToggle">EN / 中文</button>
     </div>
   </div>
 
+  <div style="margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);font-size:13px;color:#d1fae5;" id="renameNotice">
+    📢 <strong>更名公告：</strong>本项目已自 v2.2.0 起由 <code>ai-minigame-publisher</code> 正式更名为 <strong><code>easygame</code>（当前最新版本）</strong>；历史版本记录均完整保留，老用户重新安装会自动迁移旧目录与本地 Key。
+  </div>
+
   <section class="hero">
-    <span class="hero-tag" id="heroTag">v2.1 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
+    <span class="hero-tag" id="heroTag">EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布</span>
     <h1 id="heroTitle">小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台</h1>
     <p class="lead" id="heroLead">
       双击 start-studio.bat 或发一句话给 AI Agent 即可打开本地可视化工作台：内置 36 个 OpenGame 精选模板 + 动态拉取 400+ 全部目录，可视化扫码登录与填 Key、可视化配置并测试 AI 模型（不配 AI 也能用），勾选或全选一键发布。
@@ -151,7 +155,7 @@
       <button class="btn primary" id="quickCopyAgent">复制「一句话发给 Agent 安装」</button>
       <a class="btn orange" href="https://linux.do/t/topic/3433653" target="_blank" rel="noopener" id="ctaLinuxdo">前往 Linux.do 交流讨论</a>
       <a class="btn" href="./demo/" target="_blank" rel="noopener" id="ctaDemo">试玩内置示例小游戏</a>
-      <a class="btn" href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">Star on GitHub</a>
+      <a class="btn" href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">Star on GitHub</a>
     </div>
   </section>
 
@@ -217,8 +221,8 @@
     <div>MIT License · 零隐私密钥收集 · 仅调用各平台官方 CLI、公开 API 与本地标准打包</div>
     <div>
       <a href="https://linux.do/t/topic/3433653" target="_blank" rel="noopener">Linux.do</a> ·
-      <a href="https://github.com/paipiange2/ai-minigame-publisher" target="_blank" rel="noopener">GitHub Repo</a> ·
-      <a href="https://github.com/paipiange2/ai-minigame-publisher/issues" target="_blank" rel="noopener">Issues &amp; PRs</a>
+      <a href="https://github.com/paipiange2/easygame" target="_blank" rel="noopener">GitHub Repo</a> ·
+      <a href="https://github.com/paipiange2/easygame/issues" target="_blank" rel="noopener">Issues &amp; PRs</a>
     </div>
   </footer>
 </div>
@@ -255,14 +259,14 @@ const PRESETS = [
 
 const INSTALL_SNIPPETS = {
   zh: {
-    agent: "帮我安装 GitHub 仓库 https://github.com/paipiange2/ai-minigame-publisher 里的 ai-minigame-publisher Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后帮我检查哪些游戏平台已就绪。",
-    win: "irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex",
-    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash"
+    agent: "帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame 里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后帮我打开可视化工作台或检查哪些游戏平台已就绪。",
+    win: "irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex",
+    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash"
   },
   en: {
-    agent: "Install the ai-minigame-publisher skill from https://github.com/paipiange2/ai-minigame-publisher by running install.ps1 (Windows) or install.sh (macOS/Linux), then run doctor to show which game platforms are ready.",
-    win: "irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex",
-    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash"
+    agent: "Install the easygame skill from https://github.com/paipiange2/easygame by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch the visual studio or run doctor to show which game platforms are ready.",
+    win: "irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex",
+    unix: "curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash"
   }
 };
 
@@ -337,17 +341,20 @@ function renderOutputs() {
   const ids = list.map(p => p.id).join(",");
   const names = list.map(p => lang === "zh" ? p.name : p.en).join(lang === "zh" ? "、" : ", ");
   document.getElementById("genAgentPrompt").textContent = lang === "zh"
-    ? `用 ai-minigame-publisher 帮我把当前小游戏发布到：${names}（先检查环境、打包并上传预览，等我确认后再正式送审）。`
-    : `Use ai-minigame-publisher to publish this mini-game to: ${names} (check environment, pack and upload preview first, and wait for my confirmation before final submit).`;
+    ? `用 easygame 帮我把当前小游戏发布到：${names}（先检查环境、打包并上传预览，等我确认后再正式送审）。`
+    : `Use easygame to publish this mini-game to: ${names} (check environment, pack and upload preview first, and wait for my confirmation before final submit).`;
   document.getElementById("genCliCmd").textContent =
-    `node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "${ids}" --execute --open`;
+    `node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "${ids}" --execute --open`;
 }
 
 function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.getElementById("renameNotice").innerHTML = lang === "zh"
+    ? "📢 <strong>更名公告：</strong>本项目已自 v2.2.0 起由 <code>ai-minigame-publisher</code> 正式更名为 <strong><code>easygame</code>（当前最新版本）</strong>；历史版本记录均完整保留，老用户重新安装会自动迁移旧目录与本地 Key。"
+    : "📢 <strong>Renamed to <code>easygame</code> (Latest):</strong> Formerly <code>ai-minigame-publisher</code> (v1.0–v2.1). All history is preserved and re-installing automatically migrates legacy skill folders & local credentials.";
   document.getElementById("heroTag").textContent = lang === "zh"
-    ? "v2.1 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
-    : "v2.1 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
+    ? "EasyGame v2.2 · 小白可视化工作台 · 扫码/填 Key 登录 · 可视化配 AI · 17 平台一键发布"
+    : "EasyGame v2.2 · Beginner Visual Studio · QR/Key Login · Visual AI Setup · 17 Platforms";
   document.getElementById("heroTitle").textContent = lang === "zh"
     ? "小白也能用：选 400+ 模板、扫码/填 Key 登录、一键发 17 平台"
     : "Beginner-Friendly Visual Studio: 400+ Templates, Visual Login & 1-Click Publish";

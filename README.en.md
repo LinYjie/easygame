@@ -1,11 +1,13 @@
-# AI Mini-Game Multi-Platform Publisher Skill (`ai-minigame-publisher`)
+# EasyGame — AI Mini-Game Multi-Platform Studio & Publisher (formerly `ai-minigame-publisher`)
 
-[简体中文](./README.md) | **English** | [Live Online Site](https://paipiange2.github.io/ai-minigame-publisher/) | [Linux.do](https://linux.do/t/topic/3433653)
+[简体中文](./README.md) | **English** | [Live Online Site](https://paipiange2.github.io/easygame/) | [Changelog](./CHANGELOG.md) | [Linux.do](https://linux.do/t/topic/3433653)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-blue.svg)](#requirements--security)
-[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/ai-minigame-publisher/)
+[![Online](https://img.shields.io/badge/Online-GitHub%20Pages-0ea5e9.svg)](https://paipiange2.github.io/easygame/)
 [![Community: Linux.do](https://img.shields.io/badge/Community-Linux.do-orange.svg)](https://linux.do/t/topic/3433653)
+
+> **Migration Notice (`easygame` is the latest official version)**: Starting from **v2.2.0**, `ai-minigame-publisher` has been renamed to **`easygame`**. All historical releases (`v1.0.0` – `v2.1.0`) and commit records remain intact in [CHANGELOG.md](./CHANGELOG.md). Existing installations continue to work; re-running the installer automatically upgrades to `~/.agents/skills/easygame`, cleans up the legacy folder, and inherits saved local keys from `~/.ai-minigame-publisher/` into `~/.easygame/`.
 
 An out-of-the-box, zero-dependency Agent Skill (compatible with Antigravity, Claude Code, Codex, Cursor, and other `~/.agents/skills/` agents) that lets you **browse 400+ OpenGame templates, customize with or without an LLM, and publish AI mini-games to 17 platforms** (select one, a preset, or select all) via the built-in **v2.0 Local Studio UI (`publish.mjs studio`)** or CLI.
 
@@ -18,38 +20,38 @@ It automatically detects your project type, installs missing official platform C
 Copy and paste this sentence directly to your AI Agent (Antigravity, Claude Code, Codex, Cursor, etc.):
 
 ```text
-Install the ai-minigame-publisher skill from https://github.com/paipiange2/ai-minigame-publisher by running install.ps1 (Windows) or install.sh (macOS/Linux), then run doctor to show which game platforms are ready.
+Install the easygame skill from https://github.com/paipiange2/easygame by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch the visual studio or run doctor to show which game platforms are ready.
 ```
 
 ### Or Install via Terminal
 
 #### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/paipiange2/easygame/main/install.ps1 | iex
 ```
 
 #### macOS / Linux
 ```bash
-curl -fsSL https://raw.githubusercontent.com/paipiange2/ai-minigame-publisher/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh | bash
 ```
 
-> You can also `git clone https://github.com/paipiange2/ai-minigame-publisher.git` and run `install.ps1` / `install.sh` offline.
+> You can also `git clone https://github.com/paipiange2/easygame.git` and run `install.ps1` / `install.sh` offline.
 > If GitHub download is slow in your region, set `GITHUB_PROXY` (or let the script auto-fallback to `git clone`).
-> Installs into `~/.agents/skills/ai-minigame-publisher` (and mirrors into `~/.claude/skills/ai-minigame-publisher` when `~/.claude` exists).
+> Installs into `~/.agents/skills/easygame` (and mirrors into `~/.claude/skills/easygame` when `~/.claude` exists), automatically cleaning up any legacy `ai-minigame-publisher` skill folder.
 
 ---
 
-## v2.1 Beginner-Friendly Visual Studio (Templates + QR/Key Login + Visual AI Setup + One-Click Publish)
+## v2.2 Beginner-Friendly Visual Studio (Templates + QR/Key Login + Visual AI Setup + One-Click Publish)
 
 Double-click **`start-studio.bat`** (Windows) / **`start-studio.command`** (macOS), or run one command to open `http://127.0.0.1:4173`:
 
 ```bash
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
 ```
 
 - **Curated + Full 400+ OpenGame Catalog**: Browse 36 curated hits instantly, dynamically load all 400+ templates from [nexu-io/opengame](https://github.com/nexu-io/opengame), or open any existing local game folder path.
 - **No-LLM Customization**: Edit title, summary, accent color, intro banner, and convert `cover.webp` → `cover.png` right in the browser with live gameplay preview and 1-click undo.
-- **Visual Platform Login & Key Vault**: QR/OAuth interactive login modals with auto-polling for Douyin / Bilibili Toy / TapTap (plus 1-click TapTap `devId` lookup), and visual Key/Token forms for Roblox / itch.io / Meta Horizon (stored strictly in local `~/.ai-minigame-publisher/platform-credentials.json`, never inside your repo).
+- **Visual Platform Login & Key Vault**: QR/OAuth interactive login modals with auto-polling for Douyin / Bilibili Toy / TapTap (plus 1-click TapTap `devId` lookup), and visual Key/Token forms for Roblox / itch.io / Meta Horizon (stored strictly in local `~/.easygame/platform-credentials.json`, auto-migrating from legacy `~/.ai-minigame-publisher/`).
 - **Visual AI Setup with Live Connection Test (Optional)**: Pick from 7 ready presets (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama) and verify connectivity in one click—or leave AI off completely.
 
 ---
@@ -99,11 +101,11 @@ Pair **[OpenGame](https://github.com/nexu-io/opengame)** (`nexu-io/opengame`, up
 2. **Dedicated `--preset opengame-combo`**: targets **Bilibili Toy, TapTap Play, Douyin Xiaozhan, YouTube Playables, itch.io, and CrazyGames** in one shot.
 3. **Run immediately**:
    ```bash
-   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs inspect ./my-opengame-project
-   node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-opengame-project --preset opengame-combo --execute --open
+   node ~/.agents/skills/easygame/scripts/publish.mjs inspect ./my-opengame-project
+   node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-opengame-project --preset opengame-combo --execute --open
    ```
 
-See the full walkthrough in [OpenGame Integration Guide](./.agents/skills/ai-minigame-publisher/references/opengame-integration.md).
+See the full walkthrough in [OpenGame Integration Guide](./.agents/skills/easygame/references/opengame-integration.md).
 
 ---
 
@@ -113,37 +115,37 @@ Try it immediately with the included `examples/demo-h5` sample game:
 
 ```bash
 # Launch the local visual studio (browse 400+ OpenGame templates, customize, select-all & publish)
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs studio --workspace ./my-games
+node ~/.agents/skills/easygame/scripts/publish.mjs studio --workspace ./my-games
 
 # List all 17 platforms and 9 presets
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs list
+node ~/.agents/skills/easygame/scripts/publish.mjs list
 
 # Check installed CLIs, env vars, and live login state (--auth)
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs doctor --auth
+node ~/.agents/skills/easygame/scripts/publish.mjs doctor --auth
 
 # Auto-install missing official CLIs
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs setup --preset cli-auto --yes
+node ~/.agents/skills/easygame/scripts/publish.mjs setup --preset cli-auto --yes
 
 # Guided login for unauthenticated platforms (skips already logged-in ones)
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs login --preset cli-auto
+node ~/.agents/skills/easygame/scripts/publish.mjs login --preset cli-auto
 
 # Scan a parent folder containing multiple mini-game subprojects
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs scan ./my-games-folder
+node ~/.agents/skills/easygame/scripts/publish.mjs scan ./my-games-folder
 
 # Pack all platforms for the demo game and open launchpad.html
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
+node ~/.agents/skills/easygame/scripts/publish.mjs pack ./examples/demo-h5 --preset all --open
 
 # Inspect multi-platform publish history & live auth status
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs status ./dist-publish --live
+node ~/.agents/skills/easygame/scripts/publish.mjs status ./dist-publish --live
 
 # Dry-run / create a new TapTap draft app to obtain an appId
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <devId>
+node ~/.agents/skills/easygame/scripts/publish.mjs create-taptap-draft ./my-game --dev-id <devId>
 
 # Upload preview / draft to selected platforms (does NOT submit live)
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,youtube-playables" --execute
+node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play,youtube-playables" --execute
 
 # Submit for review / publish live after explicit confirmation
-node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play" --execute --confirm-submit
+node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bilibili-toy,taptap-play" --execute --confirm-submit
 ```
 
 ---
@@ -161,7 +163,7 @@ node ~/.agents/skills/ai-minigame-publisher/scripts/publish.mjs run ./my-game --
 
 Shared and discussed with the **[LINUX DO](https://linux.do/t/topic/3433653)** developer community:
 
-- Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do/t/topic/3433653) or [GitHub Issues](https://github.com/paipiange2/ai-minigame-publisher/issues).
+- Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do/t/topic/3433653) or [GitHub Issues](https://github.com/paipiange2/easygame/issues).
 - Pull requests adding new official platform CLIs or packaging checks are always welcome.
 
 ## License

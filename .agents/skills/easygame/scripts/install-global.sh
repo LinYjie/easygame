@@ -12,6 +12,10 @@ fi
 
 for BASE in "${TARGETS[@]}"; do
   mkdir -p "$BASE"
+  if [ "$SKILL_NAME" != "ai-minigame-publisher" ] && [ -d "$BASE/ai-minigame-publisher" ]; then
+    rm -rf "$BASE/ai-minigame-publisher"
+    echo "[Migrated] Removed legacy 'ai-minigame-publisher' -> upgraded to '$SKILL_NAME'"
+  fi
   DEST="$BASE/$SKILL_NAME"
   rm -rf "$DEST"
   cp -R "$SKILL_SOURCE" "$DEST"

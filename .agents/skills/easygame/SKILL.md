@@ -1,8 +1,8 @@
 ---
-name: ai-minigame-publisher
-display_name: AI 小游戏多平台一键发布
-display_name_en: AI Minigame Multi-Platform Publisher
-description: 开箱即用的 AI 小游戏多平台一键发布与本地可视化工作台技能（v2.0），覆盖全部 17 个主流平台，内置 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮试玩、可选大模型一句话二创、支持勾选/全选一键上架）。当用户说“一键发布小游戏”“打开小游戏工作台”“看看 OpenGame 模板”“多平台发布”“选几个平台发布”“把 OpenGame 游戏发出去”时启用本技能。
+name: easygame
+display_name: EasyGame — AI 小游戏多平台一键发布与工作台
+display_name_en: EasyGame — AI Mini-Game Multi-Platform Studio & Publisher
+description: 开箱即用的 AI 小游戏多平台一键发布与本地可视化工作台技能（EasyGame v2.2，原 ai-minigame-publisher），覆盖全部 17 个主流平台，内置 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、扫码/填 Key 登录、零大模型改皮试玩、可选可视化 AI 配置与一句话二创、支持勾选/全选一键上架）。当用户说“打开 EasyGame”“一键发布小游戏”“打开小游戏工作台”“看看 OpenGame 模板”“多平台发布”“选几个平台发布”“把 OpenGame 游戏发出去”时启用本技能。
 description_zh: 内置本地 Studio 工作台（36 个精选 OpenGame 模板 + 动态拉取全部 400+ 目录、零大模型改皮与可选大模型二创），并把小游戏一键打包发布到 17 个国内外平台。
 description_en: Built-in Local Studio (36 curated + 400+ dynamic OpenGame templates, no-LLM customization & optional LLM remix) plus multi-select / select-all publishing across 17 platforms.
 examples_zh:
@@ -17,7 +17,7 @@ version: 1.3.0
 author: "paipiange2"
 ---
 
-# AI 小游戏多平台一键发布 Skill (`ai-minigame-publisher`)
+# EasyGame — AI 小游戏多平台一键发布 Skill (`easygame`，原 `ai-minigame-publisher`)
 
 本技能专为“**装完即用、一键发布或按需多选发布**”设计，内置零依赖 Node.js 编排器（仅需 Node 18+），把 **17 个平台**统一收口到一条闭环流水线里，并原生支持 **OpenGame**（`nexu-io/opengame`）模板自动识别：
 
