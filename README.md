@@ -18,7 +18,7 @@
 不想开终端？把下面这句话**直接复制发给你的 AI Agent**（Antigravity、Claude Code、Codex、Cursor 等），它会自动识别你的系统并装好：
 
 ```text
-帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame 里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 EasyGame 可视化工作台（start-studio / http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。
+帮我安装 GitHub 仓库 https://github.com/paipiange2/easygame （在线主页：https://paipiange2.github.io/easygame/）里的 easygame Skill（按我当前系统运行仓库根目录的 install.ps1 或 install.sh），装完后直接帮我后台启动并打开 EasyGame 可视化工作台（http://127.0.0.1:4173），让我立刻能在浏览器里选模板、扫码或填 Key 登录并一键发布。
 ```
 
 ### 或者在终端一行命令安装

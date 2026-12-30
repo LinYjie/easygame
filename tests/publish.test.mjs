@@ -250,6 +250,8 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
     assert.equal(uiRes.status, 200);
     const uiHtml = await uiRes.text();
     assert.ok(uiHtml.includes("AI 小游戏一键发布工作台"));
+    assert.ok(uiHtml.includes("https://github.com/paipiange2/easygame"));
+    assert.ok(uiHtml.includes("copySharePromptBtn"));
 
     // 2. State endpoint: 36 featured templates, 17 platforms, 9 presets, zero-LLM default
     const st = await (await fetch(`${baseUrl}/api/state`)).json();

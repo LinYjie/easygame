@@ -20,7 +20,7 @@ It automatically detects your project type, installs missing official platform C
 Copy and paste this sentence directly to your AI Agent (Antigravity, Claude Code, Codex, Cursor, etc.):
 
 ```text
-Install the easygame skill from https://github.com/paipiange2/easygame by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch and open the EasyGame Visual Studio (http://127.0.0.1:4173) in the background so I can immediately pick a template, sign in, and publish.
+Install the easygame skill from GitHub https://github.com/paipiange2/easygame (docs: https://paipiange2.github.io/easygame/) by running install.ps1 (Windows) or install.sh (macOS/Linux), then launch and open the EasyGame Visual Studio (http://127.0.0.1:4173) in the background so I can immediately pick a template, sign in, and publish.
 ```
 
 ### Or Install via Terminal
