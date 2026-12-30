@@ -364,18 +364,39 @@ test("Studio HTTP server supports curated catalog, no-LLM customize/cover/restor
     assert.equal(rbxLogin.ok, true);
     assert.equal(rbxLogin.alreadyLoggedIn, true);
 
-    // 10. Visual AI connection test against local mock OpenAI server
+    // 10. Visual AI connection test + custom model list fetch against local mock OpenAI server
     const mockLlm = http.createServer((req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
+      if (req.url === "/v1/models") {
+        return res.end(JSON.stringify({ data: [{ id: "custom-model-a" }, { id: "custom-model-b" }] }));
+      }
       res.end(JSON.stringify({ choices: [{ message: { content: "OK" } }] }));
     });
     await new Promise((resolve) => mockLlm.listen(0, "127.0.0.1", resolve));
     try {
       const llmPort = mockLlm.address().port;
+      const customSave = await (await fetch(`${baseUrl}/api/llm/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: true, provider: "custom", baseUrl: `http://127.0.0.1:${llmPort}/v1`, model: "custom-model-a", apiKey: "custom_relay_key_99" })
+      })).json();
+      assert.equal(customSave.ok, true);
+      assert.equal(customSave.llm.provider, "custom");
+      assert.equal(customSave.llm.model, "custom-model-a");
+
+      const modelsRes = await (await fetch(`${baseUrl}/api/llm/models`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      })).json();
+      assert.equal(modelsRes.ok, true);
+      assert.equal(modelsRes.count, 2);
+      assert.ok(modelsRes.models.includes("custom-model-a"));
+
       const testRes = await (await fetch(`${baseUrl}/api/llm/test`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ baseUrl: `http://127.0.0.1:${llmPort}/v1`, model: "mock-model", apiKey: "mock_key_1234" })
+        body: JSON.stringify({})
       })).json();
       assert.equal(testRes.ok, true);
       assert.equal(testRes.reply, "OK");

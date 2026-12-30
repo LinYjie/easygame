@@ -439,21 +439,28 @@
         </label>
       </div>
 
-      <h3 style="margin-top:16px;">第 1 步：点选一家你常用的 AI 服务商（自动填好接口和推荐模型）</h3>
+      <h3 style="margin-top:16px;">第 1 步：选一家常用服务商，或直接点「⚙️ 自定义 API」填任意中转/私有接口</h3>
       <div class="prov-grid" id="providerGrid"></div>
 
-      <h3 style="margin-top:16px;">第 2 步：粘贴你的 API Key，点一下「测试连接」</h3>
+      <h3 style="margin-top:16px;">第 2 步：填写或自定义 Base URL、Model 与 API Key（全部可自由修改）</h3>
       <div class="grid-2" style="margin-top:8px;">
-        <label class="field">接口地址（Base URL，选上面卡片会自动填好）
-          <input class="input" id="llmBaseUrl" placeholder="https://api.deepseek.com/v1" />
+        <label class="field">接口地址（API Base URL，支持任意 OpenAI 兼容地址或完整 /chat/completions）
+          <input class="input" id="llmBaseUrl" placeholder="例如：https://your-relay.com/v1 或 https://api.deepseek.com/v1" />
         </label>
-        <label class="field">模型名称（Model）
-          <input class="input" id="llmModel" placeholder="deepseek-chat" />
+        <label class="field">模型名称（Model，可自由输入任意模型 ID，或点下方按钮自动拉取）
+          <div class="row-start" style="flex-wrap:nowrap;">
+            <input class="input" id="llmModel" list="llmModelList" placeholder="例如：deepseek-chat / gpt-4.1 / claude-sonnet-4-5" />
+            <button class="btn sm" type="button" id="fetchModelsBtn" style="white-space:nowrap;">拉取模型</button>
+          </div>
+          <datalist id="llmModelList"></datalist>
         </label>
       </div>
       <div style="margin-top:12px;">
         <label class="field">API Key <span id="llmKeyHint" class="small st-ok"></span>
-          <input class="input" id="llmApiKey" type="password" placeholder="把官网复制的 sk-... 粘贴在这里（留空表示保留已存 Key；本地 Ollama 填 ollama 即可）" />
+          <div class="row-start" style="flex-wrap:nowrap;">
+            <input class="input" id="llmApiKey" type="password" placeholder="粘贴任意平台或中转站的 API Key（留空表示保留已存 Key；本地 Ollama 填 ollama）" />
+            <button class="btn sm" type="button" id="toggleKeyVisBtn" style="white-space:nowrap;">👁 显示</button>
+          </div>
         </label>
       </div>
 
@@ -531,7 +538,8 @@ const AI_PROVIDERS = [
   { id: "doubao", name: "字节火山豆包", desc: "火山方舟 OpenAI 兼容接口", url: "https://ark.cn-beijing.volces.com/api/v3", model: "doubao-1-5-pro-32k-250115", keyUrl: "https://console.volcengine.com/ark" },
   { id: "openai", name: "OpenAI 官方", desc: "GPT-4o / GPT-4o-mini", url: "https://api.openai.com/v1", model: "gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys" },
   { id: "openrouter", name: "OpenRouter", desc: "一个 Key 用遍 Claude/Gemini", url: "https://openrouter.ai/api/v1", model: "anthropic/claude-3.5-sonnet", keyUrl: "https://openrouter.ai/keys" },
-  { id: "ollama", name: "本地 Ollama（免费）", desc: "不花钱，纯本机离线运行", url: "http://127.0.0.1:11434/v1", model: "qwen2.5-coder:7b", keyUrl: "https://ollama.com/" }
+  { id: "ollama", name: "本地 Ollama（免费）", desc: "不花钱，纯本机离线运行", url: "http://127.0.0.1:11434/v1", model: "qwen2.5-coder:7b", keyUrl: "https://ollama.com/" },
+  { id: "custom", name: "⚙️ 自定义 API（中转/私有）", desc: "任意兼容接口，Base URL / Key / Model 全自由填", url: "", model: "", keyUrl: null }
 ];
 
 const PLATFORM_AUTH_UI = {
@@ -625,7 +633,9 @@ function renderAiConfig() {
     <div class="prov-card ${STATE.llm.provider === p.id ? "active" : ""}" data-prov="${esc(p.id)}">
       <strong style="font-size:13px;">${esc(p.name)}</strong>
       <div class="muted small" style="flex:1;">${esc(p.desc)}</div>
-      <a class="small" href="${esc(p.keyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">去官网领 Key →</a>
+      ${p.keyUrl
+        ? `<a class="small" href="${esc(p.keyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">去官网领 Key →</a>`
+        : `<span class="small" style="color:var(--accent);">全字段自由自定义 ✎</span>`}
     </div>
   `).join("");
   grid.querySelectorAll("[data-prov]").forEach(card => {
@@ -634,6 +644,12 @@ function renderAiConfig() {
       if (!p) return;
       STATE.llm.provider = p.id;
       document.getElementById("llmEnabled").checked = true;
+      if (p.id === "custom") {
+        renderAiProviderHighlight();
+        document.getElementById("llmBaseUrl").focus();
+        toast("已切换自定义 API：可自由填写任意 Base URL、Model 与 API Key");
+        return;
+      }
       document.getElementById("llmBaseUrl").value = p.url;
       document.getElementById("llmModel").value = p.model;
       renderAiProviderHighlight();
@@ -1295,6 +1311,46 @@ document.getElementById("runAiModifyBtn").onclick = async () => {
     toast("AI 修改失败：" + err.message, true);
   } finally {
     btn.disabled = false;
+  }
+};
+
+document.getElementById("toggleKeyVisBtn").onclick = () => {
+  const inp = document.getElementById("llmApiKey");
+  const btn = document.getElementById("toggleKeyVisBtn");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  btn.textContent = show ? "🙈 隐藏" : "👁 显示";
+};
+
+function syncCustomProviderHighlight() {
+  const curUrl = document.getElementById("llmBaseUrl").value.trim();
+  const match = AI_PROVIDERS.find(p => p.id !== "custom" && p.url === curUrl);
+  STATE.llm.provider = match ? match.id : "custom";
+  renderAiProviderHighlight();
+}
+document.getElementById("llmBaseUrl").addEventListener("input", syncCustomProviderHighlight);
+
+document.getElementById("fetchModelsBtn").onclick = async () => {
+  const btn = document.getElementById("fetchModelsBtn");
+  btn.disabled = true; btn.textContent = "拉取中...";
+  try {
+    const res = await api("/api/llm/models", {
+      method: "POST",
+      body: JSON.stringify({
+        baseUrl: document.getElementById("llmBaseUrl").value,
+        apiKey: document.getElementById("llmApiKey").value
+      })
+    });
+    const dl = document.getElementById("llmModelList");
+    dl.innerHTML = (res.models || []).map(m => `<option value="${esc(m)}"></option>`).join("");
+    if (res.models?.length > 0 && !document.getElementById("llmModel").value.trim()) {
+      document.getElementById("llmModel").value = res.models[0];
+    }
+    toast(`已拉取 ${res.count} 个可用模型，可在输入框下拉选择或自由填写`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = "拉取模型";
   }
 };
 

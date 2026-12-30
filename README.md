@@ -62,7 +62,7 @@ curl -fsSL https://raw.githubusercontent.com/paipiange2/easygame/main/install.sh
 ![第 3 步：选平台、扫码/填 Key 登录、一键点击发布](./docs/assets/studio-3-publish.png)
 
 ### 可选加分项：可视化配置 AI 助手（不配也能正常发，配了能一句话改游戏）
-想把英文模板一键汉化、换画风或调难度？点顶部 **「AI 助手配置」**，挑一家熟悉的模型（DeepSeek / 硅基流动 / 通义千问 / 豆包 / OpenAI / OpenRouter / 本地免费 Ollama），贴上 API Key 点 **「🧪 一键测试连接」** 绿灯通过就能用。所有 Key 只存在你电脑本地 `~/.easygame/`，绝不上传。
+想把英文模板一键汉化、换画风或调难度？点顶部 **「AI 助手配置」**，挑一家熟悉的模型（DeepSeek / 硅基流动 / 通义千问 / 豆包 / OpenAI / OpenRouter / 本地免费 Ollama），或直接点 **「⚙️ 自定义 API」** 自由填写任意中转站/私有部署的 **Base URL、API Key、Model**（支持一键自动拉取模型列表与 **「🧪 一键测试连接」**）。所有 Key 只存在你电脑本地 `~/.easygame/`，绝不上传。
 
 ![可选：小白可视化 AI 助手配置与一键测通](./docs/assets/studio-4-ai-config.png)
 

@@ -850,6 +850,33 @@ function restoreProjectBackup(projectDir, credPath = CREDENTIALS_PATH) {
   return { ok: true, restoredFiles, inspection: insp.json || null };
 }
 
+function buildModelsUrl(baseUrl) {
+  const clean = String(baseUrl || "").trim().replace(/\/+$/, "");
+  if (!clean) throw new Error("大模型接口地址（Base URL）不能为空。");
+  if (/\/chat\/completions$/i.test(clean)) return clean.replace(/\/chat\/completions$/i, "/models");
+  if (/\/models$/i.test(clean)) return clean;
+  return `${clean}/models`;
+}
+
+async function fetchLlmModels(override, settingsPath = SETTINGS_PATH) {
+  const saved = loadLlmSettings(settingsPath);
+  const baseUrl = String(override?.baseUrl || saved.baseUrl || "").trim();
+  const apiKey = String(override?.apiKey || saved.apiKey || "").trim();
+  if (!baseUrl) throw new Error("请先填写接口地址（Base URL）。");
+  const endpoint = buildModelsUrl(baseUrl);
+  const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+  const resp = await httpRequest(endpoint, { method: "GET", headers, timeoutMs: 20000 });
+  if (resp.statusCode < 200 || resp.statusCode >= 300) {
+    throw new Error(`拉取模型列表失败（HTTP ${resp.statusCode}），可直接手动输入任意模型名称。`);
+  }
+  const parsed = JSON.parse(resp.text);
+  const list = Array.isArray(parsed?.data)
+    ? parsed.data.map((m) => m?.id).filter(Boolean)
+    : (Array.isArray(parsed?.models) ? parsed.models.map((m) => m?.name || m?.id).filter(Boolean) : []);
+  const unique = Array.from(new Set(list)).sort();
+  return { ok: true, count: unique.length, models: unique.slice(0, 200) };
+}
+
 function buildChatCompletionsUrl(baseUrl) {
   const clean = String(baseUrl || "").trim().replace(/\/+$/, "");
   if (!clean) throw new Error("大模型接口地址（Base URL）不能为空。");
@@ -1212,6 +1239,11 @@ export function createStudioServer({
       if (req.method === "POST" && pathname === "/api/llm/test") {
         const body = JSON.parse((await readRequestBody(req)) || "{}");
         return sendJson(res, 200, await testLlmConnection(body, settingsPath));
+      }
+
+      if (req.method === "POST" && pathname === "/api/llm/models") {
+        const body = JSON.parse((await readRequestBody(req)) || "{}");
+        return sendJson(res, 200, await fetchLlmModels(body, settingsPath));
       }
 
       if (req.method === "GET" && pathname === "/api/credentials") {

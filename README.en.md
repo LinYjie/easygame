@@ -61,7 +61,7 @@ Scan QR / authorize CLI platforms (Douyin, Bilibili Toy, TapTap), paste API keys
 ![Step 3: Select Platforms, QR/Key Login & One-Click Publish](./docs/assets/studio-3-publish.png)
 
 ### Optional: Visual AI Setup With 1-Click Connection Test
-Pick from 7 providers (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama), paste your key (stored strictly in local `~/.easygame/`), test connectivity, and modify games in one sentence—or keep AI off completely.
+Pick from 7 preset providers (DeepSeek, SiliconFlow, Qwen, Doubao, OpenAI, OpenRouter, local Ollama) or choose **Custom API** to freely configure any OpenAI-compatible **Base URL, API Key, and Model** (with 1-click model list fetch and live connection test)—all stored strictly in local `~/.easygame/`, or keep AI off completely.
 
 ![Optional: Visual AI Setup](./docs/assets/studio-4-ai-config.png)
 
