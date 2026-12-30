@@ -180,6 +180,16 @@ node ~/.agents/skills/easygame/scripts/publish.mjs run ./my-game --platforms "bi
 - 使用中遇到任意平台的 CLI 参数变更、打包报错或适配问题，欢迎在 [LINUX DO](https://linux.do/t/topic/3433653) 讨论帖回复或提交 [GitHub Issue](https://github.com/paipiange2/easygame/issues)。
 - 如果你手头有新的 AI 小游戏平台官方 CLI / 开放 API，欢迎直接提 PR 补充到 `resources/platforms.json` 与 `scripts/publish.mjs`。
 
+## Star History
+
+<a href="https://www.star-history.com/#paipiange2/easygame&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date" />
+ </picture>
+</a>
+
 ## License
 
 [MIT](./LICENSE)

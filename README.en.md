@@ -176,6 +176,16 @@ Shared and discussed with the **[LINUX DO](https://linux.do/t/topic/3433653)** d
 - Feedback, platform CLI updates, and bug reports are welcome via [LINUX DO](https://linux.do/t/topic/3433653) or [GitHub Issues](https://github.com/paipiange2/easygame/issues).
 - Pull requests adding new official platform CLIs or packaging checks are always welcome.
 
+## Star History
+
+<a href="https://www.star-history.com/#paipiange2/easygame&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=paipiange2/easygame&type=Date" />
+ </picture>
+</a>
+
 ## License
 
 [MIT](./LICENSE)
